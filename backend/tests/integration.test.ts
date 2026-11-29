@@ -18,6 +18,12 @@ let coffeeId: string;
 let extraId: string;
 const createdSales: string[] = [];
 
+function testSalesCount() {
+  return prisma.sale.count({
+    where: { items: { some: { productId: { in: [breadId, coffeeId] } } } },
+  });
+}
+
 before(async () => {
   if (!withDb) return;
   const suffix = Date.now();
@@ -78,21 +84,21 @@ dbTest('checkout uses database prices and ignores client prices', async () => {
 });
 
 dbTest('insufficient stock is rejected without writing a sale', async () => {
-  const before = await prisma.sale.count();
+  const before = await testSalesCount();
   const result = await processCheckout({
     items: [{ productId: breadId, quantity: 999 }],
     paymentMethod: 'CASH',
   });
   assert.equal(result.ok, false);
   assert.match(result.ok ? '' : result.error, /Not enough stock/);
-  assert.equal(await prisma.sale.count(), before);
+  assert.equal(await testSalesCount(), before);
   const product = await prisma.product.findUniqueOrThrow({ where: { id: breadId } });
   assert.equal(product.stockQty, 3);
 });
 
 dbTest('one inactive product rolls back the whole checkout', async () => {
   await prisma.product.update({ where: { id: coffeeId }, data: { active: false } });
-  const before = await prisma.sale.count();
+  const before = await testSalesCount();
   const result = await processCheckout({
     items: [
       { productId: breadId, quantity: 1 },
@@ -103,7 +109,7 @@ dbTest('one inactive product rolls back the whole checkout', async () => {
   await prisma.product.update({ where: { id: coffeeId }, data: { active: true } });
 
   assert.equal(result.ok, false);
-  assert.equal(await prisma.sale.count(), before);
+  assert.equal(await testSalesCount(), before);
   const bread = await prisma.product.findUniqueOrThrow({ where: { id: breadId } });
   assert.equal(bread.stockQty, 3);
 });

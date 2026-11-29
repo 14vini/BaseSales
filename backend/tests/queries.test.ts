@@ -167,6 +167,7 @@ dbTest('recent sales are serializable and include frozen item prices', async () 
   assert.equal(typeof pix.createdAt, 'string');
   assert.ok(Number.isFinite(Date.parse(pix.createdAt)));
   assert.equal(pix.items.length, 2);
-  assert.equal(pix.items[0].unitPriceCents, 1000);
-  assert.ok(pix.items[0].name.startsWith('Dashboard cake'));
+  const cakeLine = pix.items.find((item) => item.name.startsWith('Dashboard cake'));
+  assert.ok(cakeLine);
+  assert.equal(cakeLine.unitPriceCents, 1000);
 });

@@ -76,7 +76,7 @@ export async function getDailyDashboard(now: Date = new Date()): Promise<Dashboa
     }),
     prisma.sale.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 10,
       select: {
         id: true,
