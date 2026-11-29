@@ -1,0 +1,38 @@
+import Link from 'next/link';
+import { prisma } from '@basesales/backend/lib/db';
+import { brandConfig } from '@basesales/backend/lib/brand-config';
+import PosCart from '@/components/pos-cart';
+import { requireSession } from '@/lib/session';
+
+export const dynamic = 'force-dynamic';
+
+export default async function PosPage() {
+  await requireSession();
+  const products = await prisma.product.findMany({
+    where: { active: true },
+    orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    select: {
+      id: true,
+      name: true,
+      category: true,
+      priceCents: true,
+      stockQty: true,
+    },
+  });
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 p-6 md:p-10">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-slate-500">{brandConfig.storeName}</p>
+          <h1 className="text-2xl font-semibold">Point of Sale</h1>
+        </div>
+        <Link href="/products" className="rounded-lg border bg-white px-4 py-2 hover:bg-slate-100">
+          Manage products
+        </Link>
+      </header>
+
+      <PosCart products={products} />
+    </main>
+  );
+}
