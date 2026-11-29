@@ -1,0 +1,59 @@
+// Prisma 7: the datasource URL lives in prisma.config.ts, not here.
+// The generated client is imported from src/generated/prisma (gitignored).
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Must stay in sync with brandConfig.paymentMethods in src/lib/brand-config.ts.
+enum PaymentMethod {
+  PIX
+  CREDIT
+  DEBIT
+  CASH
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  name          String
+  // String on purpose: categories are defined in brand-config.ts, not in the DB.
+  category      String
+  priceCents    Int
+  stockQty      Int
+  minStockAlert Int
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  saleItems SaleItem[]
+
+  @@index([category])
+  @@index([active])
+}
+
+model Sale {
+  id            String        @id @default(cuid())
+  totalCents    Int
+  paymentMethod PaymentMethod
+  createdAt     DateTime      @default(now())
+
+  items SaleItem[]
+}
+
+model SaleItem {
+  id             String @id @default(cuid())
+  saleId         String
+  productId      String
+  quantity       Int
+  unitPriceCents Int
+
+  sale    Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([saleId])
+  @@index([productId])
+}
