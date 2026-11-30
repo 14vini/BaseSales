@@ -43,7 +43,7 @@ const emptyForm: FormState = {
   active: 'true',
 };
 
-const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_4rem_5rem_6rem_4rem_10rem]';
+const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_4rem_5rem_6rem_5rem_13rem]';
 
 function initialFor(value: string) {
   return value.trim().charAt(0).toUpperCase() || 'B';

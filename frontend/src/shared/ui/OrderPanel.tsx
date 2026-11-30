@@ -64,7 +64,7 @@ export default function OrderPanel({
 
       {lines.length === 0 ? (
         <EmptyState
-          className="mt-3"
+          className="mt-3 !rounded-tile !px-4 !py-3"
           title="No items yet"
           description="Add products to start an order."
         />
