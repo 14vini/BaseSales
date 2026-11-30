@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { logout } from '@/app/actions';
-import IconButton from './IconButton';
-import SearchField from './SearchField';
 
 type AppShellProps = {
   children: ReactNode;
@@ -25,8 +23,8 @@ export default function AppShell({
 }: AppShellProps) {
   return (
     <div className="app-canvas min-h-screen w-full font-ui text-ink">
-      <div className="mx-auto flex min-h-screen max-w-[1600px]">
-        <aside className="z-10 flex w-36 shrink-0 flex-col rounded-r-rail bg-ink px-3 py-6 text-white shadow-soft sm:w-44">
+      <div className="mx-auto flex min-h-screen w-full max-w-[1600px]">
+        <aside className="relative z-20 flex w-36 shrink-0 flex-col rounded-r-rail bg-ink px-3 py-6 text-white shadow-[10px_0_34px_-12px_rgba(38,28,18,0.55)] sm:w-44">
           <div aria-hidden="true" className="mb-10 flex flex-col gap-1.5 px-3">
             <span className="h-0.5 w-7 rounded-full bg-white/70" />
             <span className="h-0.5 w-5 rounded-full bg-white/40" />
@@ -57,61 +55,78 @@ export default function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
-          <div className="flex min-h-[calc(100vh-1.5rem)] flex-col overflow-hidden rounded-shell border border-line bg-surface shadow-card sm:min-h-[calc(100vh-2.5rem)] lg:min-h-[calc(100vh-3.5rem)]">
-            <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4 sm:px-7">
-              <div className="flex items-center gap-2.5">
-                <span className="grid h-8 w-8 place-items-center rounded-field bg-accent text-sm font-bold text-ink">
-                  {title.charAt(0)}
-                </span>
-                <span className="wordmark text-lg text-ink">{title}</span>
-              </div>
+          <header className="mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-line bg-surface/95 px-5 py-4 shadow-soft backdrop-blur-sm sm:px-7">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center rounded-field bg-accent text-sm font-bold text-ink">
+                {title.charAt(0)}
+              </span>
+              <span className="wordmark text-lg text-ink">{title}</span>
+            </div>
 
+            {search && (
               <div className="order-3 w-full sm:order-none sm:mx-auto sm:w-auto sm:max-w-xl sm:flex-1">
-                {search ?? <SearchField />}
+                {search}
               </div>
+            )}
 
-              <div className="ml-auto flex items-center gap-2">
-                <IconButton label="Orders">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                    <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" strokeLinejoin="round" />
-                    <path d="M9 8h6M9 12h6" strokeLinecap="round" />
-                  </svg>
-                </IconButton>
-                <IconButton label="Reports">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                    <path d="M4 19h16M7 19v-6M12 19V6M17 19v-9" strokeLinecap="round" />
-                  </svg>
-                </IconButton>
-                <IconButton label="Settings">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" strokeLinecap="round" />
-                  </svg>
-                </IconButton>
-                <div className="ml-2 flex items-center gap-2 border-l border-line pl-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-page-deep text-xs font-bold text-ink">
-                    CA
-                  </span>
-                  <div className="hidden sm:block">
-                    <span className="block text-sm font-medium leading-tight text-ink">Cashier</span>
-                    <form action={logout}>
-                      <button
-                        type="submit"
-                        className="text-xs text-ink-soft hover:text-ink hover:underline"
-                      >
-                        Sign out
-                      </button>
-                    </form>
-                  </div>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5 text-ink-soft" aria-hidden="true">
-                    <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+            <div className="ml-auto flex items-center gap-2">
+              <Link
+                href="/dashboard"
+                aria-label="Orders"
+                title="Orders"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                  <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" strokeLinejoin="round" />
+                  <path d="M9 8h6M9 12h6" strokeLinecap="round" />
+                </svg>
+              </Link>
+              <Link
+                href="/dashboard"
+                aria-label="Reports"
+                title="Reports"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                  <path d="M4 19h16M7 19v-6M12 19V6M17 19v-9" strokeLinecap="round" />
+                </svg>
+              </Link>
+              <Link
+                href="/products"
+                aria-label="Manage products"
+                title="Manage products"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" strokeLinecap="round" />
+                </svg>
+              </Link>
+              <div className="ml-2 flex items-center gap-2 border-l border-line pl-3">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-page-deep text-xs font-bold text-ink">
+                  CA
+                </span>
+                <div className="hidden sm:block">
+                  <span className="block text-sm font-medium leading-tight text-ink">Cashier</span>
                 </div>
+                <form action={logout}>
+                  <button
+                    type="submit"
+                    aria-label="Sign out"
+                    title="Sign out"
+                    className="flex h-9 w-9 items-center justify-center rounded-field text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink sm:h-auto sm:w-auto sm:gap-1 sm:px-1"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
+                      <path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span className="hidden text-xs sm:inline">Sign out</span>
+                  </button>
+                </form>
               </div>
-            </header>
+            </div>
+          </header>
 
-            <main className="flex-1 p-5 sm:p-7">{children}</main>
-          </div>
+          <main>{children}</main>
         </div>
       </div>
     </div>

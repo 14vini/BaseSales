@@ -46,3 +46,5 @@ Não criamos agentes "de contexto" ou "de planejamento" de mentira: são respons
 | T11 design system | 1 coder | tokens `@theme` + 9 componentes em `shared/ui` |
 | T14 POS restyle | 1 coder | `AppShell`, abas horizontais, `ProductCard`, `OrderPanel`, checkout preservado |
 | T15 demais páginas | 1 coder | home, `/products` e `/dashboard` no mesmo design system |
+| T16 review UI | reviewer | 2 bloqueantes (sign-out mobile, doc de radius) + sugestões; correções aplicadas |
+| T17 imagens e densidade | 1 coder | `imageUrl` opcional, cards menores, alerta de estoque alinhado |

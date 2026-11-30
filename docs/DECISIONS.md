@@ -19,5 +19,8 @@
 | D13 | 2026-11-29 | `brandConfig.logoText` + fonte `Outfit`; login full-screen com `hazeglow` (WebGL2, halftone, flow) sobre fallback CSS | fundo fluido na GPU, identidade trocável em um arquivo, sem assets de imagem | ativa |
 | D14 | 2026-11-29 | Sem moldura escura e sem painel dividido no login | direção do usuário: tela cheia e fluida | ativa |
 | D15 | 2026-11-29 | Design system com tokens `@theme` + componentes em `shared/ui`; rail com labels horizontais | consistência entre POS, produtos e dashboard; usuário vetou tabs deitadas | ativa |
+| D16 | 2026-11-30 | `Product.imageUrl: String?` com migration; campo opcional no form; tile com imagem ou emoji | usuário quer imagens opcionais sem infra de storage | ativa |
+| D17 | 2026-11-30 | Sign-out visível em todos os breakpoints dentro do `AppShell` | revisão apontou perda de logout no mobile | ativa |
+| D18 | 2026-11-30 | Sem card grande envolvendo as páginas; rail flutuante com sombra; search só quando há slot funcional | usuário quer canvas limpo e sem controles mortos | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.

@@ -12,7 +12,7 @@ Tela de balcão: montar o carrinho e finalizar a venda, com a identidade visual 
 
 1. `page.tsx` é Server Component: consulta produtos ativos e passa `products` ao `PosCart`.
 2. `PosCart` (client) renderiza `AppShell` com `active="pos"` e um `SearchField` controlado.
-3. `CategoryTabs` filtra por categoria (`All` + `brandConfig.categories`); a busca filtra por nome no cliente.
+3. `CategoryTabs` filtra por categoria (`All` + `brandConfig.categories`); a busca filtra por nome e label de categoria no cliente.
 4. `ProductCard` mostra tile com emoji, botão laranja de adicionar, nome, preço e meta de estoque baixo. Estoque 0 não pode ser adicionado.
 5. `OrderPanel` lista linhas com `QtyStepper`, subtotal, taxa zero, total, `Clear All` e botão escuro "Finalizar Venda".
 6. Pills de pagamento vêm de `brandConfig.paymentMethods`. `processCheckout` recebe só `productId`, `quantity` e `paymentMethod`.

@@ -62,7 +62,7 @@ Cada feature tem seu documento em `docs/features/backend/` ou `docs/features/fro
 ## Invariantes de negócio
 
 1. Todo valor monetário é `Int` em centavos; formatação só na apresentação.
-2. `Product.category` é `String`; categorias vêm de `brandConfig`.
+2. `Product.category` é `String`; categorias vêm de `brandConfig`. `Product.imageUrl` é opcional (`null` mantém o tile emoji).
 3. `processCheckout` valida estoque no servidor, congela `unitPriceCents` vindo do banco e desconta estoque na mesma transação.
 4. Produtos inativos nunca aparecem no PDV nem na lista de estoque baixo.
 5. Resumo do dia usa janela local `[00:00, 00:00 do dia seguinte)`.

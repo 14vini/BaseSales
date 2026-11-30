@@ -76,47 +76,7 @@
   letter-spacing: -0.035em;
 }
 
-/* Static blue fallback behind the WebGL canvas. */
-.login-backdrop {
-  background: linear-gradient(160deg, #6aa4e0 0%, #4d86cf 48%, #3f74bd 100%);
-}
-
-.login-card {
-  animation: card-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.login-error {
-  animation: error-in 0.25s ease-out both;
-}
-
-@keyframes error-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .login-card,
-  .login-error {
-    animation: none !important;
-  }
-
   *,
   *::before,
   *::after {

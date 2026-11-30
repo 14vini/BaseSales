@@ -16,7 +16,7 @@ The visual language comes from the POS reference image: peach canvas, dark rail,
 | `--color-line` | thin warm-gray borders |
 | `--color-accent`, `--color-accent-soft` | orange add buttons and selected states |
 | `--color-stock` | low-stock warning |
-| `--radius-field/tile/card/shell/rail` | 14 / 18 / 20 / 28 / 999px |
+| `--radius-field/tile/card/shell/rail` | 14 / 16 / 20 / 28 / 28px |
 | `--shadow-card`, `--shadow-soft` | layered soft shadows |
 | `--font-ui`, `--font-display`, `--font-elegant` | UI, wordmark, thin serif |
 
@@ -26,7 +26,7 @@ Helper classes: `.app-canvas` (CSS blobs), `.tile-gradient` (product tile placeh
 
 | Component | Role |
 |---|---|
-| `AppShell` | peach canvas, dark horizontal-label rail, top bar with search slot, cashier badge and sign-out action |
+| `AppShell` | peach canvas, floating dark rail with shadow, horizontal labels, floating top bar with optional search slot, cashier badge and sign-out action; pages sit directly on the canvas (no big wrapper card) |
 | `CategoryTabs` | horizontal pills; selected is dark |
 | `ProductCard` | emoji tile, orange add button, name, price, low-stock meta |
 | `QtyStepper` | circular minus/plus with clamping |

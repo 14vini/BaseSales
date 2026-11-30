@@ -19,7 +19,9 @@ Cadastrar/editar produtos e repor estoque rapidamente pela tabela.
 
 ## Visual
 
-Página dentro de `AppShell` (`active="products"`), fundo peach com blobs CSS, cards brancos com cantos arredondados e sombra suave. `stockQty <= minStockAlert` recebe badge amarelo/vermelho. Formulário usa tokens de campo e botões pill; foco e erro com transições suaves. Sem tabs rotacionadas e sem imagens.
+Página dentro de `AppShell` (`active="products"`), fundo peach com blobs CSS, cards brancos com cantos arredondados e sombra suave. `stockQty <= minStockAlert` recebe badge quente (token `--color-stock`). Formulário usa tokens de campo e botões pill; foco e erro com transições suaves. Sem tabs rotacionadas e sem imagens.
+
+O formulário possui um campo opcional **Image URL**: vazio vira `null`; URLs http(s) aparecem como miniatura na linha do produto e no card do POS, senão o tile emoji é usado.
 
 ## Regras
 
