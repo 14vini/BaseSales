@@ -33,3 +33,4 @@ Mensagens imperativas curtas em inglês: `add dashboard queries`, `harden dashbo
 - Não usar `cp .env.example .env` em projeto já configurado (sobrescreve credenciais).
 - Não iniciar segundo `next dev` sem parar o primeiro.
 - Não adicionar comentários explicativos longos no código (só propósito de função).
+- Não colocar credenciais de produção em `.env.example`; elas ficam só no ambiente do host.

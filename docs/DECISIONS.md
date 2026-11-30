@@ -14,5 +14,7 @@
 | D08 | 2026-11-29 | Auth de operador único por env | fora do MVP: multi-usuário e permissões | ativa, temporária |
 | D09 | 2026-11-29 | Clean Architecture enxuta + features | pedido do usuário; sem DI container por ser overengineering | ativa (implementada) |
 | D10 | 2026-11-29 | Shims `lib/*` removidos; frontend usa barrel só em server, subpaths `shared/*` em client | barrel exporta `prisma` e quebraria o bundle do navegador | ativa |
+| D11 | 2026-11-29 | Deploy: `build` roda `db:generate`; host usa `db:deploy` | cliente Prisma é gitignored; schema precisa ser reproduzível | ativa |
+| D12 | 2026-11-29 | Migration inicial criada com `migrate diff` e marcada como applied | banco já existia via `db:push`, sem histórico | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.

@@ -39,13 +39,17 @@ frontend/src/
     pos/components
     products/components
     auth/components
-    dashboard/       (reservado; UI ainda não implementada)
+    dashboard/       (rota em app/dashboard; componentes virão aqui se necessário)
   shared/          session, helpers
 ```
 
 Client Components importam apenas `@basesales/backend/shared/brand-config` e `@basesales/backend/shared/money`. Importar o barrel deles puxaria `prisma`/`pg` para o bundle do navegador (`dns`, `fs`, `net`). Páginas e Server Actions usam o barrel normalmente.
 
 Cada feature tem seu documento em `docs/features/backend/` ou `docs/features/frontend/`, fora de `src/`.
+
+## Deploy
+
+`npm run build` executa `db:generate` antes do `next build`, porque `backend/src/generated/` não é versionado. No host, configurar `DATABASE_URL`, `AUTH_SECRET`, `STORE_USERNAME`, `STORE_PASSWORD` e rodar `npm run db:deploy` para aplicar `backend/prisma/migrations/`. O seed não roda automaticamente no deploy.
 
 ## Regras de dependência
 

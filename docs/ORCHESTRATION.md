@@ -40,3 +40,5 @@ Não criamos agentes "de contexto" ou "de planejamento" de mentira: são respons
 | T4 revisão | reviewer independente | 1 dúvida de escopo (resolvida pelo brief) + 3 sugestões aplicadas |
 | T5 documentação + migração | 2 coders paralelos + consolidação | docs criados; backend e frontend migrados; 17/17 testes; build OK |
 | T6 revisão final | reviewer | pass with suggestions; no blocking defects; 11 doc fixes applied |
+| T7 tela `/dashboard` | 1 coder | concluída; 6 rotas no build; doc da feature criada |
+| T8 deploy prep | orquestrador | `db:generate` no build, `db:deploy`, migration inicial |
