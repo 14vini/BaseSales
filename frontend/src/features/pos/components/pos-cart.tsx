@@ -9,6 +9,12 @@ import {
 } from '@basesales/backend/shared/brand-config';
 import { formatCents } from '@basesales/backend/shared/money';
 import { processCheckout } from '@/app/actions';
+import AppShell from '@/shared/ui/AppShell';
+import CategoryTabs from '@/shared/ui/CategoryTabs';
+import EmptyState from '@/shared/ui/EmptyState';
+import OrderPanel from '@/shared/ui/OrderPanel';
+import ProductCard from '@/shared/ui/ProductCard';
+import SearchField from '@/shared/ui/SearchField';
 
 type PosProduct = {
   id: string;
@@ -18,10 +24,25 @@ type PosProduct = {
   stockQty: number;
 };
 
-type Receipt = { saleId: string; totalCents: number; itemCount: number };
+type Receipt = {
+  saleId: string;
+  totalCents: number;
+  itemCount: number;
+  method: PaymentMethodId;
+};
+
+const categories = [
+  { id: 'all', label: 'All' },
+  ...brandConfig.categories.map((category) => ({
+    id: category.id,
+    label: category.label,
+  })),
+];
 
 export default function PosCart({ products }: { products: PosProduct[] }) {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [query, setQuery] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>(
     brandConfig.paymentMethods[0].id,
   );
@@ -29,30 +50,51 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const byCategory = useMemo(() => {
-    const groups = new Map<string, PosProduct[]>();
-    for (const product of products) {
-      const group = groups.get(product.category) ?? [];
-      group.push(product);
-      groups.set(product.category, group);
-    }
-    return [...groups.entries()];
-  }, [products]);
+  const visibleProducts = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase();
+    return products.filter((product) => {
+      const inCategory = activeCategory === 'all' || product.category === activeCategory;
+      const matchesTerm =
+        !term ||
+        product.name.toLocaleLowerCase().includes(term) ||
+        getCategoryLabel(product.category).toLocaleLowerCase().includes(term);
+      return inCategory && matchesTerm;
+    });
+  }, [products, activeCategory, query]);
 
   const cart = products
     .filter((product) => (quantities[product.id] ?? 0) > 0)
     .map((product) => ({ product, quantity: quantities[product.id] }));
-  const totalCents = cart.reduce(
+  const subtotalCents = cart.reduce(
     (sum, line) => sum + line.product.priceCents * line.quantity,
     0,
   );
 
-  function changeQuantity(id: string, delta: number, max: number) {
+  function changeQuantity(id: string, quantity: number, max: number) {
     setMessage('');
-    setQuantities((current) => {
-      const next = Math.min(max, Math.max(0, (current[id] ?? 0) + delta));
-      return { ...current, [id]: next };
-    });
+    setQuantities((current) => ({
+      ...current,
+      [id]: Math.min(max, Math.max(0, quantity)),
+    }));
+  }
+
+  function addProduct(product: PosProduct) {
+    if (product.stockQty <= 0) return;
+    setMessage('');
+    setQuantities((current) => ({
+      ...current,
+      [product.id]: Math.min(product.stockQty, (current[product.id] ?? 0) + 1),
+    }));
+  }
+
+  function changeCartQuantity(id: string, quantity: number) {
+    const product = products.find((item) => item.id === id);
+    if (product) changeQuantity(id, quantity, product.stockQty);
+  }
+
+  function clearCart() {
+    setQuantities({});
+    setMessage('');
   }
 
   function checkout() {
@@ -66,7 +108,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         paymentMethod,
       });
       if (result.ok) {
-        setReceipt(result.data);
+        setReceipt({ ...result.data, method: paymentMethod });
         setQuantities({});
         setMessage('');
       } else {
@@ -76,110 +118,125 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-      <section className="space-y-6">
-        {byCategory.map(([category, items]) => (
-          <div key={category} className="rounded-xl border bg-white p-5">
-            <h2 className="mb-3 text-lg font-semibold">
-              {getCategoryLabel(category)}
-            </h2>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {items.map((product) => {
-                const quantity = quantities[product.id] ?? 0;
-                return (
-                  <div
+    <AppShell
+      active="pos"
+      title="Point of Sale"
+      search={
+        <SearchField
+          aria-label="Search products"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      }
+    >
+      <div className="space-y-5">
+        <CategoryTabs
+          categories={categories}
+          activeId={activeCategory}
+          onChange={setActiveCategory}
+        />
+
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <section aria-label="Products" className="min-w-0">
+            {visibleProducts.length === 0 ? (
+              <EmptyState
+                title="No products found"
+                description="Try another category or search term."
+              />
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+                {visibleProducts.map((product) => (
+                  <ProductCard
                     key={product.id}
-                    className="flex items-center justify-between gap-3 rounded-lg border p-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{product.name}</p>
-                      <p className="text-sm text-slate-500">
-                        {formatCents(product.priceCents)} · {product.stockQty} in stock
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => changeQuantity(product.id, -1, product.stockQty)}
-                        className="h-8 w-8 rounded border hover:bg-slate-100"
-                        aria-label={`Remove one ${product.name}`}
-                      >
-                        −
-                      </button>
-                      <span className="w-6 text-center text-sm font-medium">{quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => changeQuantity(product.id, 1, product.stockQty)}
-                        disabled={quantity >= product.stockQty}
-                        className="h-8 w-8 rounded border hover:bg-slate-100 disabled:opacity-40"
-                        aria-label={`Add one ${product.name}`}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </section>
+                    product={product}
+                    priceLabel={formatCents(product.priceCents)}
+                    onAdd={() => addProduct(product)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
 
-      <aside className="h-fit space-y-4 rounded-xl border bg-white p-5 lg:sticky lg:top-6">
-        <h2 className="text-lg font-semibold">Current sale</h2>
-        {cart.length === 0 ? (
-          <p className="text-sm text-slate-500">Add products to start a sale.</p>
-        ) : (
-          <ul className="divide-y text-sm">
-            {cart.map(({ product, quantity }) => (
-              <li key={product.id} className="flex justify-between py-2">
-                <span>
-                  {quantity} × {product.name}
-                </span>
-                <span>{formatCents(product.priceCents * quantity)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+          <aside className="space-y-4 xl:sticky xl:top-5">
+            <section aria-label="Payment method" className="rounded-card border border-line bg-surface p-4 shadow-card">
+              <h2 className="text-sm font-semibold text-ink">Payment method</h2>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {brandConfig.paymentMethods.map((method) => {
+                  const selected = method.id === paymentMethod;
+                  return (
+                    <button
+                      key={method.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setPaymentMethod(method.id);
+                        setMessage('');
+                      }}
+                      className={`rounded-full border px-3 py-2.5 text-sm transition-colors ${
+                        selected
+                          ? 'border-accent bg-accent font-semibold text-ink shadow-soft'
+                          : 'border-line bg-surface-soft text-ink-soft hover:border-accent hover:text-ink'
+                      }`}
+                    >
+                      {method.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
 
-        <div className="flex items-center justify-between border-t pt-3">
-          <span className="font-medium">Total</span>
-          <span className="text-xl font-semibold">{formatCents(totalCents)}</span>
+            <OrderPanel
+              title="Current sale"
+              lines={cart.map(({ product, quantity }) => ({
+                id: product.id,
+                name: product.name,
+                subtitle: `${getCategoryLabel(product.category)} · ${formatCents(product.priceCents)} each`,
+                priceLabel: formatCents(product.priceCents * quantity),
+                quantity,
+                max: product.stockQty,
+              }))}
+              subtotalLabel={formatCents(subtotalCents)}
+              taxLabel={formatCents(0)}
+              totalLabel={formatCents(subtotalCents)}
+              onClear={clearCart}
+              onChangeQty={changeCartQuantity}
+              primaryLabel={isPending ? 'Processing…' : 'Finalizar Venda'}
+              onPrimary={checkout}
+              disabled={isPending || cart.length === 0}
+            >
+              <div className="mt-1.5 flex items-center justify-between gap-3">
+                <span className="text-ink-soft">Discount</span>
+                <span className="text-ink">{formatCents(0)}</span>
+              </div>
+            </OrderPanel>
+          </aside>
         </div>
+      </div>
 
-        <label className="block text-sm">
-          Payment method
-          <select
-            value={paymentMethod}
-            onChange={(event) => setPaymentMethod(event.target.value as PaymentMethodId)}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
-          >
-            {brandConfig.paymentMethods.map((method) => (
-              <option key={method.id} value={method.id}>
-                {method.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <button
-          type="button"
-          onClick={checkout}
-          disabled={isPending || cart.length === 0}
-          className="w-full rounded-lg bg-emerald-700 px-4 py-3 font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+      {(message || receipt) && (
+        <div
+          role={message ? 'alert' : 'status'}
+          className={`fixed bottom-5 right-5 z-20 max-w-sm rounded-card border px-4 py-3 text-sm shadow-card ${
+            message
+              ? 'border-stock bg-surface text-stock'
+              : 'border-line bg-surface text-ink'
+          }`}
         >
-          {isPending ? 'Processing…' : 'Charge ' + formatCents(totalCents)}
-        </button>
-
-        {message && <p className="text-sm text-red-600">{message}</p>}
-        {receipt && (
-          <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
-            Sale <strong>{receipt.saleId}</strong> confirmed · {receipt.itemCount} item(s) ·{' '}
-            {getPaymentMethodLabel(paymentMethod)} ·{' '}
-            <strong>{formatCents(receipt.totalCents)}</strong>
-          </div>
-        )}
-      </aside>
-    </div>
+          {message ? (
+            <p className="font-semibold">{message}</p>
+          ) : (
+            <>
+              <p className="font-semibold">Sale {receipt?.saleId} confirmed</p>
+              <p className="mt-0.5 text-ink-soft">
+                {receipt?.itemCount} item(s) · {getPaymentMethodLabel(receipt?.method ?? paymentMethod)} ·{' '}
+                <span className="font-semibold text-ink">
+                  {formatCents(receipt?.totalCents ?? 0)}
+                </span>
+              </p>
+            </>
+          )}
+        </div>
+      )}
+    </AppShell>
   );
 }

@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { brandConfig, prisma } from '@basesales/backend';
+import { prisma } from '@basesales/backend';
 import PosCart from '@/features/pos/components/pos-cart';
 import { requireSession } from '@/shared/session';
 
@@ -19,19 +18,5 @@ export default async function PosPage() {
     },
   });
 
-  return (
-    <main className="mx-auto max-w-6xl space-y-6 p-6 md:p-10">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-slate-500">{brandConfig.storeName}</p>
-          <h1 className="text-2xl font-semibold">Point of Sale</h1>
-        </div>
-        <Link href="/products" className="rounded-lg border bg-white px-4 py-2 hover:bg-slate-100">
-          Manage products
-        </Link>
-      </header>
-
-      <PosCart products={products} />
-    </main>
-  );
+  return <PosCart products={products} />;
 }
