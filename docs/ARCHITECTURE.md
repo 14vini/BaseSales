@@ -16,21 +16,7 @@ navegador → Server Component / Client Component → Server Action (frontend)
           → revalidatePath → UI atualizada
 ```
 
-## Estado atual (antes da migração para Clean Architecture)
-
-```
-backend/src/
-  lib/       db, brand-config, money, validation, errors, auth, stock, action-types
-  actions/   product-actions, pos-actions
-  queries/   dashboard-queries, pos-queries
-  index.ts   API pública
-frontend/src/
-  app/       rotas + actions.ts (Server Actions)
-  components/ pos-cart, product-manager, login-form
-  lib/       session.ts
-```
-
-## Alvo (Clean Architecture enxuta + features)
+## Estrutura atual (migração concluída em 2026-11-29)
 
 ```
 backend/src/
@@ -54,6 +40,8 @@ frontend/src/
     dashboard/       (reservado; UI ainda não implementada)
   shared/          session, helpers
 ```
+
+Client Components importam apenas `@basesales/backend/shared/brand-config` e `@basesales/backend/shared/money`. Importar o barrel deles puxaria `prisma`/`pg` para o bundle do navegador (`dns`, `fs`, `net`). Páginas e Server Actions usam o barrel normalmente.
 
 ## Regras de dependência
 

@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import { brandConfig } from '@basesales/backend/lib/brand-config';
-import { formatCents } from '@basesales/backend/lib/money';
-import { prisma } from '@basesales/backend/lib/db';
+import { brandConfig, formatCents, prisma } from '@basesales/backend';
 import { requireSession } from '@/shared/session';
 
 export const dynamic = 'force-dynamic';

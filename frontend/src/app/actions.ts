@@ -5,21 +5,17 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import {
   checkCredentials,
-  createSession,
-  sessionCookieName,
-} from '@basesales/backend/lib/auth';
-import { processCheckout as runCheckout } from '@basesales/backend/actions/pos-actions';
-import {
   createProduct as runCreateProduct,
+  createSession,
+  processCheckout as runCheckout,
+  readString,
   restockProduct as runRestockProduct,
+  sessionCookieName,
   updateProduct as runUpdateProduct,
-} from '@basesales/backend/actions/product-actions';
-import type {
-  ActionResult,
-  CheckoutInput,
-  CheckoutResultData,
-} from '@basesales/backend/lib/action-types';
-import { readString } from '@basesales/backend/lib/validation';
+  type ActionResult,
+  type CheckoutInput,
+  type CheckoutResultData,
+} from '@basesales/backend';
 import { getSession } from '@/shared/session';
 
 /** Server Actions for the store UI. */

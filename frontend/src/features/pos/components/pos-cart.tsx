@@ -6,8 +6,8 @@ import {
   getCategoryLabel,
   getPaymentMethodLabel,
   type PaymentMethodId,
-} from '@basesales/backend/lib/brand-config';
-import { formatCents } from '@basesales/backend/lib/money';
+} from '@basesales/backend/shared/brand-config';
+import { formatCents } from '@basesales/backend/shared/money';
 import { processCheckout } from '@/app/actions';
 
 type PosProduct = {

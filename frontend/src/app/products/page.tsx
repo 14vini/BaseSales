@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { prisma } from '@basesales/backend/lib/db';
-import { brandConfig } from '@basesales/backend/lib/brand-config';
+import { brandConfig, prisma } from '@basesales/backend';
 import ProductManager from '@/features/products/components/product-manager';
 import { requireSession } from '@/shared/session';
 

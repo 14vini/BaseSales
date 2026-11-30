@@ -4,8 +4,8 @@ import { useState, useTransition, type FormEvent } from 'react';
 import {
   brandConfig,
   getCategoryLabel,
-} from '@basesales/backend/lib/brand-config';
-import { formatCents } from '@basesales/backend/lib/money';
+} from '@basesales/backend/shared/brand-config';
+import { formatCents } from '@basesales/backend/shared/money';
 import { createProduct, restockProduct, updateProduct } from '@/app/actions';
 
 type ProductRow = {

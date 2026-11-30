@@ -12,6 +12,7 @@
 | D06 | 2026-11-29 | Confirmação de reviewer: `recentSales` só do dia | brief diz "últimas vendas do dia" | ativa |
 | D07 | 2026-11-29 | Banco remoto temporário resgatado pelo usuário | sem Postgres local; dados fora do Mac | ativa |
 | D08 | 2026-11-29 | Auth de operador único por env | fora do MVP: multi-usuário e permissões | ativa, temporária |
-| D09 | 2026-11-29 | Clean Architecture enxuta + features | pedido do usuário; sem DI container por ser overengineering | em implementação |
+| D09 | 2026-11-29 | Clean Architecture enxuta + features | pedido do usuário; sem DI container por ser overengineering | ativa (implementada) |
+| D10 | 2026-11-29 | Shims `lib/*` removidos; frontend usa barrel só em server, subpaths `shared/*` em client | barrel exporta `prisma` e quebraria o bundle do navegador | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.

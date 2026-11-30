@@ -1,9 +1,6 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import {
-  sessionCookieName,
-  verifySession,
-} from '@basesales/backend/lib/auth';
+import { sessionCookieName, verifySession } from '@basesales/backend';
 
 /** Function to read the current session. */
 export async function getSession() {

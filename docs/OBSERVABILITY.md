@@ -9,7 +9,8 @@
 | Retrabalho | 1 correção de isolamento de tempo em T3; 3 sugestões do reviewer aplicadas |
 | Acceptance rate | 17/17 testes com banco; 7/7 unitários |
 | Build | `next build` OK, 5 rotas |
-| Commits | 10 + commits desta migração |
+| Commits | 12 + commits desta migração |
+| T5 | 2 coders paralelos; 1 divergência de import aceita; 1 erro de bundle corrigido; 1 panic de Turbopack resolvido por limpeza de cache |
 | Tokens por agente | não medido — sem instrumentação |
 | Cache hit rate | não medido — contexto reutilizado manualmente via `docs/` |
 

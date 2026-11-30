@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { brandConfig } from '@basesales/backend/lib/brand-config';
+import { brandConfig } from '@basesales/backend';
 import { logout } from '@/app/actions';
 import { getSession } from '@/shared/session';
 import './globals.css';

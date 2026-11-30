@@ -38,4 +38,5 @@ Não criamos agentes "de contexto" ou "de planejamento" de mentira: são respons
 | T2 catálogo PDV | coder paralelo | concluída; `getPosCatalog`, `isLowStock` |
 | T3 testes | orquestrador | 17 testes; correção de isolamento temporal |
 | T4 revisão | reviewer independente | 1 dúvida de escopo (resolvida pelo brief) + 3 sugestões aplicadas |
-| T5 documentação + migração | em andamento | este ciclo |
+| T5 documentação + migração | 2 coders paralelos + consolidação | docs criados; backend e frontend migrados; 17/17 testes; build OK |
+| T6 revisão final | reviewer | pendente neste fechamento |
