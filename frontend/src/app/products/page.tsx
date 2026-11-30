@@ -25,9 +25,9 @@ export default async function ProductsPage() {
 
   return (
     <AppShell active="products" title={brandConfig.storeName}>
-      <div className="mx-auto max-w-6xl space-y-4">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0 space-y-0.5">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+          <div className="min-w-0 space-y-1">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
               {brandConfig.storeName}
             </p>

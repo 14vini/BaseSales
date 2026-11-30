@@ -33,7 +33,7 @@ export default async function DashboardPage() {
   return (
     <AppShell active="dashboard" title={brandConfig.storeName}>
       <div className="mx-auto max-w-5xl space-y-5">
-        <header className="flex flex-wrap items-end justify-between gap-3">
+        <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
           <div className="min-w-0 space-y-1">
             <p className={labelClass}>{brandConfig.storeName}</p>
             <h1 className="text-2xl font-bold text-ink sm:text-3xl">Resumo do dia</h1>
@@ -50,16 +50,19 @@ export default async function DashboardPage() {
           </div>
         </header>
 
-        <section className="flex flex-wrap items-baseline gap-x-10 gap-y-3 border-y border-line py-4 sm:gap-x-16">
-          <div className="flex items-baseline gap-2">
+        <section
+          aria-label="Daily metrics"
+          className="grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0"
+        >
+          <div className="space-y-1 py-4 sm:pr-8">
             <span className={labelClass}>Revenue</span>
-            <span className="text-base font-semibold text-ink tabular-nums">
+            <span className="block text-xl font-semibold tabular-nums text-ink sm:text-2xl">
               {formatCents(data.revenueCents)}
             </span>
           </div>
-          <div className="flex items-baseline gap-2">
+          <div className="space-y-1 py-4 sm:pl-8">
             <span className={labelClass}>Sales</span>
-            <span className="text-base font-semibold text-ink tabular-nums">
+            <span className="block text-xl font-semibold tabular-nums text-ink sm:text-2xl">
               {data.salesCount}
             </span>
           </div>
@@ -79,20 +82,23 @@ export default async function DashboardPage() {
             aria-valuenow={goalPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1 w-full bg-surface-soft"
+            className="h-1 w-full overflow-hidden rounded-full bg-surface-soft"
           >
-            <div className="h-full bg-ink" style={{ width: `${goalPercent}%` }} />
+            <div
+              className="h-full rounded-full bg-success transition-[width] duration-500"
+              style={{ width: `${goalPercent}%` }}
+            />
           </div>
         </section>
 
         <CashPanel />
 
-        <section className="rounded-tile border border-line bg-surface-soft p-4">
+        <section aria-label="Daily details" className="rounded-tile border border-line bg-surface p-4 sm:p-5">
           <div className="grid gap-y-5 lg:grid-cols-2 lg:gap-x-8">
             <div className="min-w-0 lg:border-r lg:border-line lg:pr-8">
               <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className={labelClass}>Payment methods</h2>
-                <span className="text-xs text-ink-soft">
+                <span className="text-[11px] tabular-nums text-ink-soft">
                   {data.byPaymentMethod.length} methods
                 </span>
               </header>
@@ -108,10 +114,10 @@ export default async function DashboardPage() {
                       key={method.id}
                       className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5"
                     >
-                      <span className="font-medium text-ink">{method.label}</span>
-                      <span className="text-ink-soft">
+                      <span className="font-semibold text-ink">{method.label}</span>
+                      <span className="text-[11px] tabular-nums text-ink-soft">
                         {method.count} sale(s) ·{' '}
-                        <span className="font-semibold text-ink tabular-nums">
+                        <span className="font-semibold text-ink">
                           {formatCents(method.totalCents)}
                         </span>
                       </span>
@@ -124,7 +130,7 @@ export default async function DashboardPage() {
             <div className="min-w-0">
               <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className={labelClass}>Low stock</h2>
-                <span className="text-xs text-ink-soft">
+                <span className="text-[11px] tabular-nums text-ink-soft">
                   {data.lowStock.length} item(s)
                 </span>
               </header>
@@ -138,12 +144,12 @@ export default async function DashboardPage() {
                       className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5"
                     >
                       <span className="min-w-0">
-                        <span className="font-medium text-ink">{product.name}</span>
-                        <span className="text-ink-soft">
+                        <span className="font-semibold text-ink">{product.name}</span>
+                        <span className="text-[11px] text-ink-soft">
                           {' '}· {getCategoryLabel(product.category)}
                         </span>
                       </span>
-                      <span className="shrink-0 text-xs font-semibold text-ink tabular-nums">
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-ink">
                         {product.stockQty} / {product.minStockAlert}
                       </span>
                     </li>
@@ -156,7 +162,7 @@ export default async function DashboardPage() {
           <div className="mt-5 border-t border-line pt-4">
             <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className={labelClass}>Recent sales</h2>
-              <span className="text-xs text-ink-soft">
+              <span className="text-[11px] tabular-nums text-ink-soft">
                 {recentSales.length} sale(s)
               </span>
             </header>
@@ -167,20 +173,20 @@ export default async function DashboardPage() {
                 {recentSales.map((sale) => (
                   <li key={sale.id} className="py-2.5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                      <span className="text-[13px] font-medium text-ink tabular-nums">
+                      <span className="text-[13px] font-semibold tabular-nums text-ink">
                         {new Date(sale.createdAt).toLocaleTimeString()}
                       </span>
                       <div className="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-0.5">
-                        <span className="text-sm font-semibold text-ink tabular-nums">
+                        <span className="text-sm font-bold tabular-nums text-ink">
                           {formatCents(sale.totalCents)}
                         </span>
                         <VoidButton saleId={sale.id} />
                       </div>
                     </div>
-                    <p className="mt-0.5 text-xs text-ink-soft">
+                    <p className="mt-1 text-[11px] text-ink-soft">
                       {getPaymentMethodLabel(sale.paymentMethod)}
                     </p>
-                    <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-ink-soft">
+                    <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-ink-soft">
                       {sale.items.map((item, index) => (
                         <li key={`${sale.id}-${index}`}>
                           {item.quantity} × {item.name}

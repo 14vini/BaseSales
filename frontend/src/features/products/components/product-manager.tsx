@@ -129,7 +129,7 @@ export default function ProductManager({
           ) : (
             <>
               <div
-                className={`sticky top-0 z-10 hidden items-center gap-3 border-b border-line bg-surface px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft lg:grid ${rowGrid}`}
+                className={`sticky top-0 z-10 hidden items-center gap-3 border-b border-line bg-surface-soft px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink lg:grid ${rowGrid}`}
               >
                 <span>Product</span>
                 <span>Category</span>
@@ -146,7 +146,7 @@ export default function ProductManager({
                   return (
                     <li
                       key={product.id}
-                      className={`min-h-14 border-b border-line px-4 py-3 last:border-b-0 lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${rowGrid}`}
+                      className={`min-h-14 border-b border-line px-4 py-3 transition-colors hover:bg-surface-soft last:border-b-0 lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${rowGrid}`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         {product.imageUrl ? (
@@ -195,19 +195,25 @@ export default function ProductManager({
                           {low && (
                             <span
                               title={`Alert at ${product.minStockAlert}`}
-                              className="rounded-full border border-ink px-1.5 py-px text-[10px] font-semibold leading-4 text-ink"
+                              className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[10px] font-semibold leading-4 text-amber-800 dark:border-amber-700/60 dark:bg-amber-900/20 dark:text-amber-300"
                             >
                               Low · {product.minStockAlert}
                             </span>
                           )}
                         </div>
                         <span
-                          className={`w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                             product.active
-                              ? 'border-ink bg-ink text-white'
+                              ? 'border-success/30 bg-success-soft text-success'
                               : 'border-line bg-surface text-ink-soft'
                           }`}
                         >
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              product.active ? 'bg-success' : 'bg-ink-soft/60'
+                            }`}
+                          />
                           {product.active ? 'Active' : 'Inactive'}
                         </span>
                         <div className="ml-auto flex items-center gap-1.5 lg:ml-0 lg:justify-end">
@@ -249,7 +255,7 @@ export default function ProductManager({
             </>
           )}
         </section>
-        {children}
+        <div className="min-w-0 border-t border-line pt-3">{children}</div>
       </div>
 
       <aside className="h-fit rounded-card border border-line bg-surface xl:sticky xl:top-5">
