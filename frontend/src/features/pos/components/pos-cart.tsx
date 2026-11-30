@@ -61,6 +61,8 @@ const categories = [
 
 const sizes = ['Tall', 'Grande', 'Venti', 'Trenta'];
 
+const favouriteCategoryIds = ['coffee', 'breads'];
+
 const plantMilkModifier = 'Plant milk';
 
 const shortcutHints = [
@@ -98,12 +100,16 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
+  const [cartSheetOpen, setCartSheetOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
+  const cartToggleRef = useRef<HTMLButtonElement>(null);
+  const cartCloseRef = useRef<HTMLButtonElement>(null);
   const scanRef = useRef({ ...emptyScan });
   const syncingRef = useRef(false);
   const successTimerRef = useRef<number | null>(null);
   const addedTimerRef = useRef<number | null>(null);
+  const sheetWasOpenRef = useRef(false);
 
   const phoneDigits = customerPhone.replace(/\D/g, '');
 
@@ -163,6 +169,34 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     [],
   );
 
+  useEffect(() => {
+    if (cartSheetOpen) {
+      sheetWasOpenRef.current = true;
+      cartCloseRef.current?.focus();
+    } else if (sheetWasOpenRef.current) {
+      sheetWasOpenRef.current = false;
+      cartToggleRef.current?.focus();
+    }
+  }, [cartSheetOpen]);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1280px)');
+    function closeOnDesktop() {
+      if (media.matches) setCartSheetOpen(false);
+    }
+    media.addEventListener('change', closeOnDesktop);
+    return () => media.removeEventListener('change', closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    if (!cartSheetOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [cartSheetOpen]);
+
   const visibleProducts = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     return products.filter((product) => {
@@ -174,6 +208,14 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       return inCategory && matchesTerm;
     });
   }, [products, activeCategory, query]);
+
+  const favourites = useMemo(
+    () =>
+      favouriteCategoryIds
+        .flatMap((category) => products.filter((product) => product.category === category))
+        .slice(0, 4),
+    [products],
+  );
 
   const cart = useMemo(
     () =>
@@ -389,6 +431,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
+        if (cartSheetOpen) {
+          setCartSheetOpen(false);
+          return;
+        }
         setQuery('');
         scanRef.current = { ...emptyScan };
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -426,7 +472,38 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [cart.length, checkout, isPending]);
+  }, [cart.length, checkout, isPending, cartSheetOpen]);
+
+  const orderPanel = (
+    <OrderPanel
+      title="Current sale"
+      lines={cart.map(({ product, quantity }) => ({
+        id: product.id,
+        name: product.name,
+        subtitle: `${getCategoryLabel(product.category)} · ${size}${plantMilk ? ` · ${plantMilkModifier}` : ''} · ${formatCents(product.priceCents)} each`,
+        priceLabel: formatCents(product.priceCents * quantity),
+        quantity,
+        max: product.stockQty,
+        imageUrl: product.imageUrl,
+        category: product.category,
+      }))}
+      subtotalLabel={formatCents(subtotalCents)}
+      taxLabel={formatCents(0)}
+      totalLabel={formatCents(subtotalCents)}
+      onClear={clearCart}
+      onChangeQty={changeCartQuantity}
+      primaryLabel={isPending ? 'Processing…' : 'Finalizar Venda'}
+      onPrimary={checkout}
+      disabled={isPending || cart.length === 0}
+      busy={isPending}
+      success={checkoutSuccess}
+    >
+      <div className="mt-1.5 flex items-center justify-between gap-3">
+        <span className="text-ink-soft">Discount</span>
+        <span className="text-ink">{formatCents(0)}</span>
+      </div>
+    </OrderPanel>
+  );
 
   return (
     <AppShell
@@ -444,6 +521,32 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       }
     >
       <div className="space-y-5 pb-24 xl:pb-0">
+        {favourites.length > 0 && (
+          <div role="group" aria-label="Quick add" className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+              Quick add
+            </span>
+            {favourites.map((product) => (
+              <button
+                key={product.id}
+                type="button"
+                onClick={() => addProduct(product)}
+                disabled={product.stockQty <= 0}
+                aria-label={`Quick add ${product.name}`}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink transition-colors hover:border-ink hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+              >
+                <span className="max-w-[8rem] truncate sm:max-w-none">{product.name}</span>
+                <span className="hidden font-semibold text-ink-soft sm:inline">
+                  {formatCents(product.priceCents)}
+                </span>
+                <span aria-hidden="true" className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success-soft text-[11px] font-bold text-success">
+                  +
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <CategoryTabs
           categories={categories}
           activeId={activeCategory}
@@ -553,7 +656,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             )}
           </section>
 
-          <aside className="sticky top-24 self-start max-h-[calc(100vh-7rem)] space-y-4 overflow-y-auto">
+          <aside className="sticky top-24 hidden self-start space-y-4 overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
             <section aria-label="Payment method" className="rounded-card border border-line bg-surface p-4 shadow-soft">
               <h2 className="text-sm font-semibold text-ink">Payment method</h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -582,54 +685,100 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
               </div>
             </section>
 
-            <OrderPanel
-              title="Current sale"
-              lines={cart.map(({ product, quantity }) => ({
-                id: product.id,
-                name: product.name,
-                subtitle: `${getCategoryLabel(product.category)} · ${size}${plantMilk ? ` · ${plantMilkModifier}` : ''} · ${formatCents(product.priceCents)} each`,
-                priceLabel: formatCents(product.priceCents * quantity),
-                quantity,
-                max: product.stockQty,
-                imageUrl: product.imageUrl,
-                category: product.category,
-              }))}
-              subtotalLabel={formatCents(subtotalCents)}
-              taxLabel={formatCents(0)}
-              totalLabel={formatCents(subtotalCents)}
-              onClear={clearCart}
-              onChangeQty={changeCartQuantity}
-              primaryLabel={isPending ? 'Processing…' : 'Finalizar Venda'}
-              onPrimary={checkout}
-              disabled={isPending || cart.length === 0}
-              busy={isPending}
-              success={checkoutSuccess}
-            >
-              <div className="mt-1.5 flex items-center justify-between gap-3">
-                <span className="text-ink-soft">Discount</span>
-                <span className="text-ink">{formatCents(0)}</span>
-              </div>
-            </OrderPanel>
+            {orderPanel}
           </aside>
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-36 right-0 z-30 border-t border-line bg-surface/95 px-4 py-3 shadow-soft backdrop-blur-sm sm:left-44 xl:hidden">
-        <div className="mx-auto flex max-w-[1600px] items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-base font-bold leading-tight text-ink">{formatCents(subtotalCents)}</p>
-            <p className="truncate text-xs text-ink-soft">
-              {getPaymentMethodLabel(paymentMethod)} · {cart.length} item(s)
-            </p>
-          </div>
-          <Button
-            onClick={checkout}
-            disabled={isPending || cart.length === 0}
-            size="sm"
-            className="rounded-full! px-5"
+      <div className="fixed bottom-0 left-16 right-0 z-30 xl:hidden sm:left-44">
+        {cartSheetOpen && (
+          <button
+            type="button"
+            aria-label="Close cart sheet"
+            onClick={() => setCartSheetOpen(false)}
+            className="fixed inset-0 h-full w-full cursor-default bg-ink/30"
+          />
+        )}
+        <div className="relative mx-auto max-w-[1600px] px-3 pb-3">
+          <button
+            ref={cartToggleRef}
+            type="button"
+            aria-label={`Open cart, ${formatCents(subtotalCents)}, ${cart.length} item(s)`}
+            onClick={() => setCartSheetOpen(true)}
+            className={`mx-auto h-14 w-full max-w-md items-center justify-between gap-3 rounded-full border border-line bg-surface px-5 shadow-card ${cartSheetOpen ? 'hidden' : 'flex'}`}
           >
-            {isPending ? 'Processing…' : 'Finalizar Venda'}
-          </Button>
+            <span className="min-w-0 text-left">
+              <span className="block text-sm font-bold leading-tight text-ink">
+                {formatCents(subtotalCents)}
+              </span>
+              <span className="block truncate text-[11px] text-ink-soft">
+                {getPaymentMethodLabel(paymentMethod)} · {cart.length} item(s)
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2 text-ink">
+              <span className="text-xs font-semibold">Cart</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-4 w-4">
+                <path d="m6 15 6-6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </button>
+
+          {cartSheetOpen && (
+            <section
+              id="mobile-cart-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Cart checkout"
+              className="max-h-[80vh] overflow-y-auto rounded-tile border border-line bg-surface p-4 shadow-card"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink">Current sale</p>
+                  <p className="truncate text-xs text-ink-soft">
+                    {getPaymentMethodLabel(paymentMethod)} · {cart.length} item(s)
+                  </p>
+                </div>
+                <button
+                  ref={cartCloseRef}
+                  type="button"
+                  onClick={() => setCartSheetOpen(false)}
+                  aria-label="Collapse cart"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-soft motion-reduce:transition-none"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-4 w-4">
+                    <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <div role="group" aria-label="Payment method" className="mt-3 flex flex-wrap gap-2">
+                {brandConfig.paymentMethods.map((method, index) => {
+                  const selected = method.id === paymentMethod;
+                  return (
+                    <button
+                      key={method.id}
+                      type="button"
+                      aria-pressed={selected}
+                      aria-label={`${method.label} (${index + 1})`}
+                      onClick={() => {
+                        setPaymentMethod(method.id);
+                        setMessage('');
+                      }}
+                      className={`rounded-full border px-3 py-2 text-xs transition-colors motion-reduce:transition-none ${
+                        selected
+                          ? 'border-ink bg-ink font-semibold text-white'
+                          : 'border-line bg-surface text-ink hover:border-ink hover:bg-surface-soft'
+                      }`}
+                    >
+                      {method.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3">{orderPanel}</div>
+            </section>
+          )}
         </div>
       </div>
 
