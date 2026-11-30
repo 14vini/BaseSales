@@ -72,8 +72,9 @@ await clickByText('Finalizar Venda');
 await new Promise((resolve) => setTimeout(resolve, 1200));
 await shot('pos-after-checkout');
 
-for (const route of ['products', 'dashboard']) {
-  await page.goto(`${base}/${route}`, { waitUntil: 'networkidle2' });
+for (const route of ['products', 'dashboard', 'tables', 'delivery', 'history', 'settings']) {
+  const response = await page.goto(`${base}/${route}`, { waitUntil: 'networkidle2' });
+  console.log(`${route} -> ${response?.status()}`);
   await shot(`${route}-desktop`, true);
 }
 

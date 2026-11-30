@@ -28,7 +28,15 @@
 - UI em andamento: seleção de tamanho/extras no PDV, painel de caixa e void no dashboard, histórico de estoque em produtos.
 - ✅ Dark mode e página pública `/order` em andamento paralelo.
 
-## Wave 3 — features maiores (em execução)
+## Wave 4 — operação completa (em execução)
+
+- Perfis ADMIN e CASHIER; caixa sem acesso a metas e valores sensíveis.
+- Mesas/comandas, serviços (Dine In / Take Away / Delivery), fila de delivery.
+- ✅ Backend: perfis ADMIN/CASHIER, mesas, delivery, histórico e recibo (34/34 testes).
+- UI em andamento: `/tables`, `/delivery`, `/settings`, `/history`, recibos e modo de serviço no PDV.
+- Nova hierarquia visual com verde/menta conforme referência (em andamento).
+
+## Wave 3 — features maiores (concluída)
 
 - ✅ Dark mode e link de pedido antecipado (`/order`).
 - ✅ Fidelidade com selos (10 selos = 1 recompensa) no checkout e no dashboard.
