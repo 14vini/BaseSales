@@ -168,9 +168,7 @@ export default function AppShell({ children, active, search }: AppShellProps) {
         </aside>
 
         <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
-          <div className={search ? undefined : 'halftone-compact'}>
-            <HalftoneBand />
-          </div>
+          <HalftoneBand />
 
           {search && (
             <div className="app-shell-search-over-band sticky top-3 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">

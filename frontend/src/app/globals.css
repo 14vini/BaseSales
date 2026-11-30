@@ -86,13 +86,11 @@
   --halftone-band-opacity: 1;
   --halftone-band-top: var(--color-info);
   --halftone-pill-flow: 54px;
-  --halftone-compact-flow: 64px;
 }
 
 @media (min-width: 640px) {
   :root {
     --halftone-band-height: 120px;
-    --halftone-compact-flow: 80px;
   }
 }
 
@@ -221,38 +219,12 @@
   color: var(--color-page);
 }
 
-/* Quiet monochrome canvas. */
+/* Quiet flat canvas — no decorative blobs behind screens. */
 .app-canvas {
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  overflow-x: clip;
   background-color: var(--color-page);
-}
-
-.app-canvas::before,
-.app-canvas::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.28;
-  border-radius: 42% 58% 36% 64% / 56% 40% 60% 44%;
-}
-
-.app-canvas::before {
-  top: -14rem;
-  right: -8rem;
-  width: 48rem;
-  height: 32rem;
-  background: var(--color-page-deep);
-}
-
-.app-canvas::after {
-  bottom: -16rem;
-  left: -10rem;
-  width: 44rem;
-  height: 30rem;
-  background: var(--color-brand-soft);
 }
 
 /* Decorative top strip: the shared halftone clipped to a short band, fading
@@ -288,11 +260,6 @@
 
 .app-shell-after-band {
   margin-top: calc(var(--halftone-band-height) - var(--halftone-pill-flow));
-}
-
-/* Reclaim the faded tail of the band on screens without a search pill. */
-.halftone-compact {
-  margin-bottom: calc(var(--halftone-compact-flow) - var(--halftone-band-height));
 }
 
 /* Soft ambient light drifting behind the navigation rail. */
