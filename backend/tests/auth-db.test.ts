@@ -27,6 +27,7 @@ after(async () => {
 });
 
 dbTest('createOperator stores a hash and findOperatorByEmail loads it', async () => {
+  const wasFirst = (await countOperators()) === 0;
   const operator = await createOperator({
     name: 'Test Operator',
     email,
@@ -34,6 +35,7 @@ dbTest('createOperator stores a hash and findOperatorByEmail loads it', async ()
   });
   operatorId = operator.id;
 
+  assert.equal(operator.role, wasFirst ? 'ADMIN' : 'CASHIER');
   assert.equal(operator.email, email);
   assert.match(operator.passwordHash, /^[0-9a-f]{32}:[0-9a-f]{128}$/);
 
@@ -45,6 +47,19 @@ dbTest('createOperator stores a hash and findOperatorByEmail loads it', async ()
   assert.equal(await findOperatorByEmail(`missing-${email}`), null);
 
   assert.ok((await countOperators()) > 0);
-  const token = await createSession(found!.email);
-  assert.equal((await verifySession(token))?.subject, found!.email);
+  const token = await createSession(found!.email, found!.role);
+  const session = await verifySession(token);
+  assert.equal(session?.subject, found!.email);
+  assert.equal(session?.role, found!.role);
+
+  const adminEmail = `admin-${Date.now()}@example.test`;
+  const admin = await createOperator({
+    name: 'Test Admin',
+    email: adminEmail,
+    password: 'test-password-123',
+    role: 'ADMIN',
+  });
+  assert.equal((await findOperatorByEmail(adminEmail))?.role, 'ADMIN');
+  assert.equal((await verifySession(await createSession(admin.email, admin.role)))?.role, 'ADMIN');
+  await prisma.operator.deleteMany({ where: { id: admin.id } });
 });

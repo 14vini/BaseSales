@@ -9,6 +9,7 @@ export {
   verifyPassword,
   verifySession,
 } from './shared/auth';
+export type { OperatorRoleId } from './shared/auth';
 export {
   countOperators,
   createOperator,
@@ -28,12 +29,15 @@ export type {
 } from './shared/brand-config';
 export { formatCents, fromCents, parsePriceToCents, toCents } from './shared/money';
 export {
+  optionalString,
   readString,
   requireCategory,
+  requireDeliveryStatus,
   requireId,
   requireInt,
   requirePaymentMethod,
   requirePriceCents,
+  requireServiceType,
   requireString,
 } from './shared/validation';
 export { isLowStock } from './shared/stock';
@@ -43,14 +47,26 @@ export {
   ValidationError,
   toErrorMessage,
 } from './shared/errors';
+export {
+  DELIVERY_STATUSES,
+  SERVICE_TYPES,
+} from './shared/action-types';
 export type {
   ActionResult,
   CashSessionResultData,
   CheckoutInput,
   CheckoutLineInput,
   CheckoutResultData,
+  DeliveryOrderView,
+  DeliveryStatusId,
+  DeliveryStatusView,
   LoyaltyCustomerView,
+  ReceiptItemView,
+  SaleHistoryView,
+  SaleReceiptView,
+  ServiceTypeId,
   StockMovementView,
+  TableView,
   VoidSaleInput,
   VoidSaleResultData,
 } from './shared/action-types';
@@ -79,6 +95,9 @@ export type {
 } from './features/loyalty/repository';
 export { processCheckout, voidSale } from './actions/pos-actions';
 export { exportSalesCsv } from './actions/report-actions';
+export { createTable, getTables } from './actions/table-actions';
+export { getDeliveryQueue, setDeliveryStatus } from './actions/delivery-actions';
+export { getSaleReceipt, getSalesHistory } from './actions/sales-actions';
 export { getDailyDashboard } from './queries/dashboard-queries';
 export type {
   DashboardData,

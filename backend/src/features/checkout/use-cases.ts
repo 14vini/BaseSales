@@ -8,9 +8,11 @@ import {
 } from '../../shared/action-types';
 import { CheckoutError, toErrorMessage, ValidationError } from '../../shared/errors';
 import {
+  optionalString,
   requireId,
   requireInt,
   requirePaymentMethod,
+  requireServiceType,
   requireString,
 } from '../../shared/validation';
 import type { CheckoutRepository } from './repository';
@@ -59,6 +61,9 @@ export async function processCheckout(
 
     const paymentMethod = requirePaymentMethod(input.paymentMethod);
     const customerPhone = parseCustomerPhone(input.customerPhone);
+    const serviceType = requireServiceType(input.serviceType);
+    const customerName = optionalString(input.customerName, 'customerName', 80);
+    const tableId = input.tableId === undefined ? undefined : requireId(input.tableId, 'tableId');
 
     const quantities = new Map<string, number>();
     const details = new Map<string, { variantLabel?: string; modifiers?: string }>();
@@ -77,6 +82,11 @@ export async function processCheckout(
     }
 
     const result = await repository.$transaction(async (tx) => {
+      if (tableId) {
+        const table = await repository.findActiveTable(tx, tableId);
+        if (!table) throw new CheckoutError('Table was not found or is inactive.');
+      }
+
       const ids = [...quantities.keys()];
       const products = await repository.findProductsByIds(tx, ids);
       const byId = new Map(products.map((product) => [product.id, product]));
@@ -109,6 +119,10 @@ export async function processCheckout(
       const sale = await repository.createSale(tx, {
         totalCents,
         paymentMethod,
+        serviceType,
+        tableId,
+        customerName,
+        deliveryStatus: serviceType === 'DELIVERY' ? 'PENDING' : undefined,
         items: lines.map(
           ({ productId, quantity, unitPriceCents, variantLabel, modifiers }) => ({
             productId,

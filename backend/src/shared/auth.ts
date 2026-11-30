@@ -6,6 +6,8 @@ const SALT_BYTES = 16;
 const HASH_BYTES = 64;
 const HEX = /^[0-9a-f]+$/i;
 
+export type OperatorRoleId = 'ADMIN' | 'CASHIER';
+
 function derive(password: string, salt: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     scrypt(password, salt, HASH_BYTES, (error, key) => {
@@ -63,10 +65,14 @@ export function sessionCookieName(): string {
 }
 
 /** Function to create a signed session token. */
-export async function createSession(subject: string): Promise<string> {
+export async function createSession(
+  subject: string,
+  role: OperatorRoleId = 'CASHIER',
+): Promise<string> {
   const payload = base64url(
     JSON.stringify({
       sub: subject,
+      role,
       exp: Date.now() + SESSION_HOURS * 60 * 60 * 1000,
     }),
   );
@@ -76,18 +82,25 @@ export async function createSession(subject: string): Promise<string> {
 /** Function to verify a signed session token. */
 export async function verifySession(
   token: string | undefined,
-): Promise<{ subject: string } | null> {
+): Promise<{ subject: string; role: OperatorRoleId } | null> {
   if (!token) return null;
   const [payload, signature] = token.split('.');
   if (!payload || !signature) return null;
   if (!safeEqual(signature, await sign(payload))) return null;
 
   try {
-    const parsed = JSON.parse(fromBase64url(payload)) as { sub?: string; exp?: number };
+    const parsed = JSON.parse(fromBase64url(payload)) as {
+      sub?: string;
+      exp?: number;
+      role?: string;
+    };
     if (!parsed.sub || typeof parsed.exp !== 'number' || parsed.exp < Date.now()) {
       return null;
     }
-    return { subject: parsed.sub };
+    return {
+      subject: parsed.sub,
+      role: parsed.role === 'ADMIN' ? 'ADMIN' : 'CASHIER',
+    };
   } catch {
     return null;
   }

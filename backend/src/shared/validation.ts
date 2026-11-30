@@ -1,3 +1,9 @@
+import {
+  DELIVERY_STATUSES,
+  SERVICE_TYPES,
+  type DeliveryStatusId,
+  type ServiceTypeId,
+} from './action-types';
 import { isCategoryId, isPaymentMethodId, type PaymentMethodId } from './brand-config';
 import { ValidationError } from './errors';
 import { parsePriceToCents } from './money';
@@ -51,6 +57,33 @@ export function requirePriceCents(value: unknown, field = 'price'): number {
     throw new ValidationError(`${field} must be a positive amount.`);
   }
   return cents;
+}
+
+export function optionalString(
+  value: unknown,
+  field: string,
+  maxLength: number,
+): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'string' && value.trim() === '') return undefined;
+  return requireString(value, field, maxLength);
+}
+
+export function requireServiceType(value: unknown): ServiceTypeId {
+  if (value === undefined || value === null || value === '') return 'COUNTER';
+  const serviceType = requireString(value, 'serviceType', 20);
+  if (!SERVICE_TYPES.some((type) => type === serviceType)) {
+    throw new ValidationError('Unknown service type.');
+  }
+  return serviceType as ServiceTypeId;
+}
+
+export function requireDeliveryStatus(value: unknown): DeliveryStatusId {
+  const status = requireString(value, 'status', 20);
+  if (!DELIVERY_STATUSES.some((candidate) => candidate === status)) {
+    throw new ValidationError('Unknown delivery status.');
+  }
+  return status as DeliveryStatusId;
 }
 
 export function requireCategory(value: unknown): string {

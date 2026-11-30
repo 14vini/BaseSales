@@ -22,6 +22,25 @@ enum SaleStatus {
   VOIDED
 }
 
+enum OperatorRole {
+  ADMIN
+  CASHIER
+}
+
+enum ServiceType {
+  COUNTER
+  DINE_IN
+  TAKE_AWAY
+  DELIVERY
+}
+
+enum DeliveryStatus {
+  PENDING
+  PREPARING
+  READY
+  DELIVERED
+}
+
 model Product {
   id            String   @id @default(cuid())
   name          String
@@ -43,23 +62,43 @@ model Product {
 }
 
 model Operator {
-  id           String   @id @default(cuid())
+  id           String       @id @default(cuid())
   name         String
-  email        String   @unique
+  email        String       @unique
   passwordHash String
-  createdAt    DateTime @default(now())
+  role         OperatorRole @default(CASHIER)
+  createdAt    DateTime     @default(now())
+}
+
+model DiningTable {
+  id        String   @id @default(cuid())
+  number    Int      @unique
+  label     String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  sales Sale[]
 }
 
 model Sale {
-  id            String        @id @default(cuid())
-  totalCents    Int
-  paymentMethod PaymentMethod
-  createdAt     DateTime      @default(now())
-  status        SaleStatus    @default(COMPLETED)
-  voidedAt      DateTime?
-  voidReason    String?
+  id             String          @id @default(cuid())
+  totalCents     Int
+  paymentMethod  PaymentMethod
+  createdAt      DateTime        @default(now())
+  status         SaleStatus      @default(COMPLETED)
+  voidedAt       DateTime?
+  voidReason     String?
+  serviceType    ServiceType     @default(COUNTER)
+  tableId        String?
+  table          DiningTable?    @relation(fields: [tableId], references: [id])
+  customerName   String?
+  deliveryStatus DeliveryStatus?
 
   items SaleItem[]
+
+  @@index([tableId])
+  @@index([serviceType])
+  @@index([deliveryStatus])
 }
 
 model SaleItem {

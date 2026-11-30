@@ -1,5 +1,9 @@
 import { Prisma } from '../../generated/prisma/client';
 import { prisma } from '../../infrastructure/prisma';
+import type {
+  DeliveryStatusId,
+  ServiceTypeId,
+} from '../../shared/action-types';
 import type { PaymentMethodId } from '../../shared/brand-config';
 
 /** Opaque handle for an open checkout transaction. */
@@ -25,6 +29,10 @@ export interface CheckoutSaleData {
   totalCents: number;
   paymentMethod: PaymentMethodId;
   items: CheckoutSaleLine[];
+  serviceType?: ServiceTypeId;
+  tableId?: string;
+  customerName?: string;
+  deliveryStatus?: DeliveryStatusId | null;
 }
 
 export interface CheckoutRepository {
@@ -33,6 +41,10 @@ export interface CheckoutRepository {
     tx: CheckoutTransaction,
     ids: string[],
   ): Promise<CheckoutProductRow[]>;
+  findActiveTable(
+    tx: CheckoutTransaction,
+    id: string,
+  ): Promise<{ id: string } | null>;
   createSale(tx: CheckoutTransaction, data: CheckoutSaleData): Promise<{ id: string }>;
   decrementStockIfAvailable(
     tx: CheckoutTransaction,
@@ -63,11 +75,21 @@ export const checkoutRepository: CheckoutRepository = {
       },
     });
   },
+  findActiveTable(tx, id) {
+    return asTransaction(tx).diningTable.findFirst({
+      where: { id, active: true },
+      select: { id: true },
+    });
+  },
   createSale(tx, data) {
     return asTransaction(tx).sale.create({
       data: {
         totalCents: data.totalCents,
         paymentMethod: data.paymentMethod,
+        serviceType: data.serviceType,
+        tableId: data.tableId,
+        customerName: data.customerName,
+        deliveryStatus: data.deliveryStatus,
         items: { create: data.items.map((item) => ({ ...item })) },
       },
       select: { id: true },
