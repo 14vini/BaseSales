@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Outfit } from 'next/font/google';
+import { Outfit } from 'next/font/google';
 import { brandConfig } from '@basesales/backend';
 import './globals.css';
 
@@ -9,19 +9,14 @@ const display = Outfit({
   display: 'swap',
 });
 
-const elegant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: '300',
-  variable: '--font-elegant',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
   title: brandConfig.storeName,
   description: brandConfig.tagline,
 };
 
-const themeScript = `(function(){var t=null;try{t=localStorage.getItem("basesales-theme")}catch(e){}var d=t==="dark"||(t!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()`;
+/* Light is the default. Only an explicit prior choice in localStorage can
+   switch to dark; the OS preference is deliberately not consulted. */
+const themeScript = `(function(){var t=null;try{t=localStorage.getItem("basesales-theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"})()`;
 
 export default function RootLayout({
   children,
@@ -31,7 +26,7 @@ export default function RootLayout({
       lang={brandConfig.locale}
       data-theme="light"
       suppressHydrationWarning
-      className={`${display.variable} ${elegant.variable}`}
+      className={`${display.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

@@ -1,98 +1,145 @@
 @import "tailwindcss";
 
-/* Shared design tokens: warm neutrals, deliberate contrast, stable status hues. */
-@theme {
-  --color-page: #f6f6f3;
-  --color-page-deep: #e9e9e3;
+/* Calm-light token foundation: one green accent on a warm neutral base.
+   Canonical names are the source of truth. Legacy names below are explicit
+   compatibility aliases so components keep building between migration steps.
+   `static` keeps the whole scale in the compiled CSS even before components
+   adopt the newer names; Tailwind otherwise tree-shakes unused tokens. */
+@theme static {
+  /* -- Surfaces, ink and hairlines --------------------------------------- */
+  --color-page: #f7f7f4;
   --color-surface: #ffffff;
-  --color-surface-soft: #f1f1ed;
-  --color-ink: #16161a;
-  --color-ink-soft: #4f5056;
-  --color-line: #d3d3cd;
-  --color-accent: #16161a;
-  --color-accent-soft: #e9e9e4;
-  --color-stock: #16161a;
-  --color-rail: #17171a;
+  --color-surface-soft: #f0f0ec;
+  --color-text-primary: #1c1c1a;
+  --color-text-secondary: #66665f;
+  --color-text-tertiary: #9a9a92;
+  --color-line: #e2e2dc;
+  --color-line-strong: #c9c9c1;
 
-  /* The sale rail is always dark, in both app themes. These fixed foregrounds
-     keep its text, hairlines and prices high-contrast without theme flips. */
-  --color-on-rail: #f5f4f1;
-  --color-on-rail-soft: #b9b8b2;
-  --color-rail-soft: #242428;
-  --color-rail-line: #3b3b3f;
-  --color-rail-brand: #8ee7b2;
-
-  /* Brand green is for navigation, active states and primary actions only.
-     It is deliberately distinct from --color-success, which keeps its status meaning. */
-  --color-brand: #16834b;
-  --color-brand-deep: #0f6b3b;
-  --color-brand-soft: #e7f4eb;
-  --color-brand-line: #bcdfc9;
-  --color-brand-ink: #14663a;
+  /* -- The single accent: brand green ------------------------------------ */
+  --color-brand: #1e7a4b;
+  --color-brand-hover: #176140;
+  --color-brand-pressed: #125033;
+  --color-brand-soft: #e7f3eb;
+  --color-brand-ink: #145c38;
   --color-on-brand: #ffffff;
 
-  /* Brushed steel for interactive controls only — never for status surfaces.
-     Layered stops + a top wash give the glint; rim/shadow tokens carry the edge. */
-  --color-metal-top: #fcfdfe;
-  --color-metal-mid: #e8ecf1;
-  --color-metal-bottom: #d7dde4;
-  --color-metal-top-hover: #ffffff;
-  --color-metal-mid-hover: #f1f4f7;
-  --color-metal-bottom-hover: #e1e7ed;
-  --color-metal-rim: #ffffff;
-  --color-metal-line: #b8c1ca;
-  --color-metal-line-hover: #99a5b0;
-  --color-metal-shadow: rgb(30 40 52 / 0.24);
-  --color-metal-wash: rgb(255 255 255 / 0.55);
-  --color-on-metal: #16161a;
-  --shadow-metal:
-    inset 0 1px 0 var(--color-metal-rim),
-    inset 0 -2px 3px -2px var(--color-metal-shadow),
-    0 6px 18px -12px rgb(0 0 0 / 0.35);
-  --shadow-metal-hover:
-    inset 0 1px 0 var(--color-metal-rim),
-    inset 0 -2px 3px -2px var(--color-metal-shadow),
-    0 10px 24px -14px rgb(0 0 0 / 0.45);
-
-  /* Status hue never flips between themes; only lightness is tuned per theme. */
-  --color-success: #237a4b;
-  --color-success-soft: #e6f4ea;
-  --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
-  --color-warning: #8a5300;
-  --color-warning-soft: #fff4e2;
-  --color-info: #1d5fa8;
-  --color-info-soft: #eaf2fd;
-
-  /* Foreground for solid status fills (Toast, badges). */
-  --color-on-success: #ffffff;
-  --color-on-danger: #ffffff;
+  /* -- Semantics. Success deliberately shares the brand family. ---------- */
+  --color-success: var(--color-brand);
+  --color-success-soft: var(--color-brand-soft);
+  --color-on-success: var(--color-on-brand);
+  --color-warning: #9a6210;
+  --color-warning-soft: #fbf1dc;
   --color-on-warning: #ffffff;
+  --color-danger: #b23a2e;
+  --color-danger-soft: #fbecea;
+  --color-on-danger: #ffffff;
+  --color-info: #3b5a73;
+  --color-info-soft: #eaf0f5;
   --color-on-info: #ffffff;
 
-  /* Loading fill + sheen — quiet, with the faintest mint cast. */
-  --color-skeleton: #e8efe9;
-  --color-skeleton-sheen: #f5f8f5;
+  --color-skeleton: var(--color-surface-soft);
+  --color-skeleton-sheen: var(--color-surface);
 
+  /* -- Type: one family (Outfit), six sizes ------------------------------ */
   --font-ui: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-elegant: var(--font-display);
 
-  --radius-field: 14px;
-  --radius-tile: 16px;
-  --radius-card: 20px;
-  --radius-shell: 28px;
-  --radius-rail: 28px;
+  --text-display: 28px;
+  --text-display--line-height: 32px;
+  --text-display--font-weight: 700;
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  --text-title--font-weight: 600;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-body--font-weight: 400;
+  --text-body-strong: 15px;
+  --text-body-strong--line-height: 22px;
+  --text-body-strong--font-weight: 600;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+  --text-caption--font-weight: 500;
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-micro--font-weight: 600;
+  --text-micro--letter-spacing: 0.06em;
 
-  --shadow-card: 0 16px 38px -24px rgb(0 0 0 / 0.3);
-  --shadow-soft: 0 6px 18px -12px rgb(0 0 0 / 0.35);
+  /* -- Spacing: 4 / 8 / 12 / 16 / 24. Tailwind's numeric scale is unchanged. */
+  --spacing: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  /* -- Radii ------------------------------------------------------------- */
+  --radius-field: 10px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+  --radius-shell: 24px;
+  --radius-chip: 999px;
+
+  /* -- Shadows: one subtle, one for dialogs/toasts ------------------------ */
+  --shadow-1: 0 1px 2px rgb(28 28 26 / 0.06), 0 6px 16px -10px rgb(28 28 26 / 0.12);
+  --shadow-2:
+    0 12px 28px -12px rgb(28 28 26 / 0.22),
+    0 24px 48px -28px rgb(28 28 26 / 0.2);
+
+  /* -- Motion: short and utilitarian; reduced-motion is honored below ---- */
+  --motion-press: 120ms;
+  --motion-hover: 180ms;
+  --motion-enter: 240ms;
+  --motion-toast: 400ms;
+
+  /* -- Compatibility aliases. All resolve through canonical tokens, so a
+        theme override only has to touch the canonical name. ------------- */
+  --color-ink: var(--color-text-primary);
+  --color-ink-soft: var(--color-text-secondary);
+  --color-page-deep: var(--color-surface-soft);
+  --color-accent: var(--color-brand);
+  --color-accent-soft: var(--color-brand-soft);
+  --color-stock: var(--color-warning);
+  --color-brand-deep: var(--color-brand-hover);
+  --color-brand-line: var(--color-line);
+
+  /* The rail is a light neutral panel now, not an inverted dark strip. */
+  --color-rail: var(--color-surface-soft);
+  --color-on-rail: var(--color-text-primary);
+  --color-on-rail-soft: var(--color-text-secondary);
+  --color-rail-soft: var(--color-surface);
+  --color-rail-line: var(--color-line);
+  --color-rail-brand: var(--color-brand);
+
+  /* Retired metal treatment: flat neutral stand-ins, no steel or glints. */
+  --color-metal-top: var(--color-surface);
+  --color-metal-mid: var(--color-surface);
+  --color-metal-bottom: var(--color-surface-soft);
+  --color-metal-top-hover: var(--color-surface);
+  --color-metal-mid-hover: var(--color-surface-soft);
+  --color-metal-bottom-hover: var(--color-surface-soft);
+  --color-metal-rim: var(--color-surface);
+  --color-metal-line: var(--color-line);
+  --color-metal-line-hover: var(--color-line-strong);
+  --color-metal-shadow: transparent;
+  --color-metal-wash: transparent;
+  --color-on-metal: var(--color-text-primary);
+  --shadow-metal: var(--shadow-1);
+  --shadow-metal-hover: var(--shadow-2);
+
+  --radius-tile: var(--radius-panel);
+  --radius-rail: var(--radius-shell);
+  --shadow-card: var(--shadow-1);
+  --shadow-soft: var(--shadow-1);
 }
 
-/* Top halftone band: responsive height, fade point and the flow space taken by
-   the sticky search pill so page content never sits inside the artwork. */
+/* Top halftone band: responsive height, fade point and the flow space taken
+   by the sticky search pill so page content never sits inside the artwork. */
 :root {
   --halftone-band-height: 128px;
   --halftone-band-fade-at: 38%;
   --halftone-band-opacity: 1;
-  --halftone-band-top: var(--color-info);
+  --halftone-band-top: var(--color-brand-soft);
   --halftone-pill-flow: 54px;
 }
 
@@ -110,118 +157,72 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* Designed dark neutral palette — warm grays, never pure #000/#fff inversion. */
+/* Dark is a derived neutral palette, not an inversion. Every alias follows
+   because it references a canonical token overridden here. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-page: #17171a;
-  --color-page-deep: #222226;
-  --color-surface: #202024;
-  --color-surface-soft: #2a2a2e;
-  --color-ink: #f5f4f1;
-  --color-ink-soft: #b9b8b2;
-  --color-line: #3b3b3f;
-  /* Light accent on dark surface keeps the primary action high contrast. */
-  --color-accent: #f5f4f1;
-  --color-accent-soft: #33333a;
-  --color-stock: #f5f4f1;
-  --color-rail: #101012;
+  --color-page: #181916;
+  --color-surface: #22231f;
+  --color-surface-soft: #2b2c27;
+  --color-text-primary: #f4f4ef;
+  --color-text-secondary: #b6b6ad;
+  --color-text-tertiary: #8a8a81;
+  --color-line: #383932;
+  --color-line-strong: #4c4d45;
 
-  /* Brand green on dark stays green (never inverted to a neutral); a lighter fill
-     carries dark foreground text so solid actions remain high contrast. */
-  --color-brand: #4ad28b;
-  --color-brand-deep: #6fe0a6;
-  --color-brand-soft: #17352a;
-  --color-brand-line: #2e6d4c;
-  --color-brand-ink: #8ee7b2;
-  --color-on-brand: #0c1f16;
+  --color-brand: #55c78b;
+  --color-brand-hover: #6ed49c;
+  --color-brand-pressed: #43ad76;
+  --color-brand-soft: #17342a;
+  --color-brand-ink: #93e0b4;
+  --color-on-brand: #10231a;
 
-  /* Dark steel stays visibly metallic without inverting to flat gray; the
-     foreground flips to the warm off-white so labels stay high contrast. */
-  --color-metal-top: #575c64;
-  --color-metal-mid: #3d4249;
-  --color-metal-bottom: #2b2f35;
-  --color-metal-top-hover: #646a73;
-  --color-metal-mid-hover: #474d55;
-  --color-metal-bottom-hover: #333840;
-  --color-metal-rim: #7c848f;
-  --color-metal-line: #666e78;
-  --color-metal-line-hover: #8c95a0;
-  --color-metal-shadow: rgb(0 0 0 / 0.5);
-  --color-metal-wash: rgb(255 255 255 / 0.12);
-  --color-on-metal: #f5f4f1;
-  --shadow-metal:
-    inset 0 1px 0 var(--color-metal-rim),
-    inset 0 -2px 3px -2px var(--color-metal-shadow),
-    0 8px 20px -12px rgb(0 0 0 / 0.7);
-  --shadow-metal-hover:
-    inset 0 1px 0 var(--color-metal-rim),
-    inset 0 -2px 3px -2px var(--color-metal-shadow),
-    0 12px 26px -14px rgb(0 0 0 / 0.85);
+  --color-warning: #e0ad55;
+  --color-warning-soft: #33280f;
+  --color-on-warning: #1a1712;
+  --color-danger: #ef8a7e;
+  --color-danger-soft: #3a1e1b;
+  --color-on-danger: #1a1412;
+  --color-info: #8cb3ce;
+  --color-info-soft: #1d2e39;
+  --color-on-info: #12181d;
 
-  /* Same meanings as light: red = problem, green = OK, amber = warning, blue = info. */
-  --color-success: #5ccf93;
-  --color-success-soft: #163026;
-  --color-danger: #ff7a6e;
-  --color-danger-soft: #361b1a;
-  --color-warning: #f0b429;
-  --color-warning-soft: #332710;
-  --color-info: #7ab0f0;
-  --color-info-soft: #172a3d;
+  --color-skeleton: #2e302a;
+  --color-skeleton-sheen: #3b3e36;
 
-  --color-on-success: #141416;
-  --color-on-danger: #141416;
-  --color-on-warning: #141416;
-  --color-on-info: #141416;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -10px rgb(0 0 0 / 0.7);
+  --shadow-2:
+    0 12px 28px -12px rgb(0 0 0 / 0.6),
+    0 24px 48px -28px rgb(0 0 0 / 0.8);
 
-  --color-skeleton: #2d362f;
-  --color-skeleton-sheen: #3b473e;
-
-  /* The bright blue canvas is toned down on dark surfaces to keep text calm. */
-  --halftone-band-opacity: 0.7;
+  --halftone-band-opacity: 0.65;
   --halftone-band-top: var(--color-info-soft);
 }
 
-/* Metallic control surface: steel gradient, inner top sheen, hairline rim,
-   soft bottom shade. Inset edges keep the geometry (and layout) unchanged. */
+/* Flat stand-ins for the retired metal utilities. The class names stay
+   available until components migrate; no gradient, no inset glint. */
 @utility metal-surface {
-  background-image:
-    linear-gradient(180deg, var(--color-metal-wash) 0%, transparent 32%),
-    linear-gradient(
-      180deg,
-      var(--color-metal-top) 0%,
-      var(--color-metal-mid) 55%,
-      var(--color-metal-bottom) 100%
-    );
+  background-color: var(--color-metal-mid);
   box-shadow: var(--shadow-metal);
   color: var(--color-on-metal);
 
   &:enabled:hover {
-    background-image:
-      linear-gradient(180deg, var(--color-metal-wash) 0%, transparent 38%),
-      linear-gradient(
-        180deg,
-        var(--color-metal-top-hover) 0%,
-        var(--color-metal-mid-hover) 55%,
-        var(--color-metal-bottom-hover) 100%
-      );
+    background-color: var(--color-metal-mid-hover);
     box-shadow: var(--shadow-metal-hover);
   }
 }
 
-/* Secondary controls take only the fine steel rim and a quiet top glint. */
 @utility metal-rim {
   border-color: var(--color-metal-line);
-  background-image: linear-gradient(180deg, var(--color-metal-wash) 0%, transparent 45%);
-  box-shadow: inset 0 1px 0 var(--color-metal-rim);
+  background-color: var(--color-surface);
 
   &:enabled:hover {
     border-color: var(--color-metal-line-hover);
-    box-shadow: inset 0 1px 0 var(--color-metal-rim), var(--shadow-soft);
+    box-shadow: var(--shadow-soft);
   }
 }
 
-/* Always-dark sale rail: a quiet scrollbar for the scrolling item list, a
-   readable stepper count, and focus rings that stay visible on dark surfaces. */
+/* Quiet scrollbar and focus visibility for the (now light) sale rail. */
 .rail-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--color-rail-line) transparent;
@@ -236,6 +237,15 @@
   background-color: var(--color-rail-line);
   border-radius: 9999px;
 }
+
+/* Compatibility bridge: rail markup still carries hard-coded white text.
+   These unlayered rules win over the layered Tailwind utilities until the
+   rail components are migrated in a later step. */
+.bg-rail,
+.dark-rail {
+  color: var(--color-on-rail);
+}
+
 .dark-rail li [aria-live='polite'] {
   color: var(--color-on-rail);
 }
@@ -243,14 +253,12 @@
   outline-color: var(--color-on-rail);
 }
 
-/* Monochrome buttons outside the shared Button keep their light-on-dark contrast in dark mode;
-   brand buttons use the token pairs above instead. */
 :root[data-theme='dark'] .bg-ink.text-white:not(:disabled) {
   background-color: var(--color-accent);
-  color: var(--color-page);
+  color: var(--color-on-brand);
 }
 
-/* Quiet flat canvas — no decorative blobs behind screens. */
+/* Flat canvas — no blobs, no glows, no ambient light behind the rail. */
 .app-canvas {
   position: relative;
   isolation: isolate;
@@ -293,23 +301,10 @@
   margin-top: calc(var(--halftone-band-height) - var(--halftone-pill-flow));
 }
 
-/* Soft ambient light drifting behind the navigation rail. */
+/* The blue ambient rail glow is retired. The node remains in AppShell markup
+   so no component changes are needed in this step. */
 .rail-glow {
-  background:
-    radial-gradient(42% 38% at 25% 22%, rgba(150, 180, 255, 0.5), transparent 72%),
-    radial-gradient(48% 42% at 78% 68%, rgba(124, 160, 246, 0.42), transparent 74%);
-  filter: blur(34px);
-  opacity: 0.22;
-  animation: rail-drift 16s ease-in-out infinite alternate;
-}
-
-@keyframes rail-drift {
-  from {
-    transform: translate3d(-6px, -8px, 0) scale(0.96);
-  }
-  to {
-    transform: translate3d(8px, 10px, 0) scale(1.06);
-  }
+  display: none;
 }
 
 /* CSS-only product image placeholder. */
@@ -317,7 +312,7 @@
   background-image: linear-gradient(
     140deg,
     var(--color-surface-soft) 0%,
-    var(--color-page-deep) 52%,
+    var(--color-line) 52%,
     var(--color-surface) 100%
   );
 }
@@ -341,11 +336,11 @@
 }
 
 .glass-bar {
-  animation: surface-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: surface-in var(--motion-enter) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 *:focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 
@@ -367,7 +362,7 @@ select:focus-visible {
 }
 
 .category-enter {
-  animation: category-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: category-in var(--motion-enter) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Reusable entrance motion. Put --stagger on each card/row (0, 1, 2, …) for a cascade. */
@@ -395,7 +390,7 @@ select:focus-visible {
 
 .rise-in,
 .row-in {
-  animation-duration: 0.45s;
+  animation-duration: var(--motion-enter);
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   animation-fill-mode: both;
   animation-delay: calc(var(--stagger, 0) * 55ms);
@@ -407,7 +402,6 @@ select:focus-visible {
 
 .row-in {
   animation-name: row-in;
-  animation-duration: 0.32s;
 }
 
 /* Solid toasts slide in once; no translucency. */
@@ -423,7 +417,7 @@ select:focus-visible {
 }
 
 .toast-in {
-  animation: toast-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: toast-in var(--motion-toast) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Neutral loading shimmer, driven by tokens so both themes stay in sync. */
@@ -459,6 +453,7 @@ select:focus-visible {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  transition: transform var(--motion-press) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pay-button::before {
@@ -470,7 +465,7 @@ select:focus-visible {
   background-color: var(--color-success);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-toast) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pay-button[data-state='processing']::before,
@@ -487,8 +482,6 @@ select:focus-visible {
   cursor: progress;
 }
 
-/* The sweep is a status fill, so its label and drawn check use the matching
-   status foreground. The swap waits for the steel base to be covered. */
 @keyframes pay-sweep-contrast {
   from,
   35% {
@@ -501,7 +494,7 @@ select:focus-visible {
 
 .pay-button[data-state='processing'],
 .pay-button[data-state='success'] {
-  animation: pay-sweep-contrast 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pay-sweep-contrast var(--motion-toast) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .pay-button-label,
@@ -527,7 +520,7 @@ select:focus-visible {
 }
 
 .pay-button[data-state='success'] .pay-check path {
-  animation: check-draw 0.35s ease-out forwards;
+  animation: check-draw var(--motion-enter) ease-out forwards;
 }
 
 @keyframes check-draw {

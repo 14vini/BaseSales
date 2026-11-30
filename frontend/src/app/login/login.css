@@ -1,24 +1,17 @@
-/* Login-only backdrop, composition and motion. */
-
-/* The login concept stays light even when the app is in dark mode. */
-.login-light {
-  --color-page: #f6f6f3;
-  --color-page-deep: #e9e9e3;
-  --color-surface: #ffffff;
-  --color-surface-soft: #f1f1ed;
-  --color-ink: #16161a;
-  --color-ink-soft: #4f5056;
-  --color-line: #d3d3cd;
-  --color-accent: #16161a;
-  --color-accent-soft: #e9e9e4;
-}
+/* Login-only backdrop, composition and motion. Colors come from the shared
+   global tokens; the .login-light marker in markup is now a no-op. */
 
 /* --- Backdrop ---------------------------------------------------------- */
 
 .login-fallback {
   background:
     radial-gradient(90% 70% at 15% 0%, rgba(255, 255, 255, 0.28), transparent 60%),
-    linear-gradient(160deg, #6aa4e0 0%, #4d86cf 48%, #3f74bd 100%);
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-brand) 78%, var(--color-surface)) 0%,
+      var(--color-brand) 48%,
+      var(--color-brand-pressed) 100%
+    );
 }
 
 .login-fallback::before,
@@ -36,7 +29,11 @@
   left: -12rem;
   width: 48rem;
   height: 48rem;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), transparent 68%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-brand-soft) 80%, white),
+    transparent 68%
+  );
   opacity: 0.5;
   animation: login-glow-a 24s ease-in-out infinite alternate;
 }
@@ -46,7 +43,11 @@
   bottom: -20rem;
   width: 44rem;
   height: 44rem;
-  background: radial-gradient(circle, rgba(220, 238, 255, 0.5), transparent 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-brand-ink) 45%, var(--color-brand-soft)),
+    transparent 70%
+  );
   opacity: 0.45;
   animation: login-glow-b 30s ease-in-out infinite alternate;
 }
@@ -89,11 +90,8 @@
   width: 2.9rem;
   height: 2.9rem;
   flex: none;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow:
-    inset 0 0 0 4px rgba(255, 255, 255, 0.12),
-    0 0 22px rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-chip);
+  border: 1px solid color-mix(in srgb, var(--color-brand-soft) 70%, white);
   font-family: var(--font-elegant), var(--font-display), ui-serif, serif;
   font-size: 1.6rem;
   font-weight: 300;
@@ -113,8 +111,11 @@
   width: 3.75rem;
   height: 1px;
   margin-top: 3rem;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
-  box-shadow: 0 0 14px rgba(255, 255, 255, 0.4);
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-soft),
+    transparent
+  );
 }
 
 .login-tagline {
@@ -165,9 +166,8 @@
   width: 0.045em;
   height: 0.82em;
   margin-left: 0.14em;
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background-color: currentColor;
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
   animation: login-caret 1.5s ease-in-out infinite;
 }
 
@@ -204,10 +204,7 @@
   background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(115%);
   backdrop-filter: blur(20px) saturate(115%);
-  box-shadow:
-    0 1px 2px rgba(9, 30, 66, 0.05),
-    0 14px 34px -18px rgba(9, 30, 66, 0.28),
-    0 44px 90px -36px rgba(9, 30, 66, 0.4);
+  box-shadow: var(--shadow-2);
 }
 
 .login-card-mark {
@@ -285,27 +282,27 @@
   font-size: 0.92rem;
   color: var(--color-ink);
   transition:
-    border-color 320ms ease,
-    background-color 320ms ease,
-    box-shadow 320ms ease,
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color var(--motion-hover) ease,
+    background-color var(--motion-hover) ease,
+    box-shadow var(--motion-hover) ease,
+    transform var(--motion-hover) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .login-field::placeholder {
-  color: var(--color-ink-soft);
+  color: var(--color-text-tertiary);
   opacity: 0.7;
 }
 
 .login-field:hover {
-  border-color: color-mix(in srgb, var(--color-ink) 28%, var(--color-line));
+  border-color: var(--color-line-strong);
   background: var(--color-surface);
 }
 
 .login-field:focus {
   outline: none;
-  border-color: var(--color-ink);
+  border-color: var(--color-brand);
   background: var(--color-surface);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  box-shadow: 0 0 0 4px var(--color-brand-soft);
   transform: translateY(-1px);
 }
 
@@ -324,17 +321,18 @@
   justify-content: center;
   gap: 0.6rem;
   margin-top: 0.35rem;
-  border-radius: 999px;
-  background-color: var(--color-ink);
-  color: var(--color-surface);
+  border-radius: var(--radius-chip);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
   padding: 0.95rem 1.25rem;
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--color-ink) 65%, transparent);
+  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--color-brand) 65%, transparent);
   transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 320ms ease;
+    transform var(--motion-hover) cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--motion-hover) ease,
+    background-color var(--motion-hover) ease;
 }
 
 .login-submit::before {
@@ -343,10 +341,10 @@
   inset: 0;
   z-index: 0;
   border-radius: inherit;
-  background-color: var(--color-success);
+  background-color: var(--color-brand-pressed);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-toast) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .login-submit[data-state='sending']::before,
@@ -366,10 +364,12 @@
 }
 
 .login-submit:not(:disabled):hover {
-  box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--color-ink) 75%, transparent);
+  background-color: var(--color-brand-hover);
+  box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--color-brand) 75%, transparent);
 }
 
 .login-submit:not(:disabled):active {
+  background-color: var(--color-brand-pressed);
   transform: scale(0.975);
 }
 
@@ -452,11 +452,11 @@
   color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
-  transition: color 200ms ease;
+  transition: color var(--motion-hover) ease;
 }
 
 .login-signup-link:hover {
-  color: var(--color-ink-soft);
+  color: var(--color-brand-ink);
 }
 
 /* --- Staggered reveal -------------------------------------------------- */
