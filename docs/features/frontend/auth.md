@@ -16,14 +16,14 @@ Proteger o balcão com login de operador único e deixar as páginas saberem se 
 3. `getSession` lê o cookie via `cookies()` (async no Next 16) e verifica no backend.
 4. `requireSession` redireciona para `/login` quando não há sessão.
 5. `logout` apaga o cookie e redireciona.
-6. A tela usa `brandConfig.logoText` e `brandConfig.tagline` para a marca; o fundo é animado apenas com CSS (gradientes + pontos), sem imagens.
+6. A tela usa `brandConfig.logoText` e `brandConfig.tagline` para a marca; o fundo é animado na GPU com `hazeglow` (WebGL2), sem imagens.
 
 ## Visual
 
 - Fonte de exibição `Outfit` via `next/font/google`, exposta como `--font-display` no layout.
-- Painel esquerdo: gradiente animado, camada de pontos em `radial-gradient` e brilho pulsante.
-- Painel direito: card branco arredondado com o formulário, transições de foco, erro e estado de carregamento.
-- `prefers-reduced-motion: reduce` desliga as animações decorativas.
+- Tela cheia: fundo azul com halftone animado por `hazeglow` (`shape: band`, `effect: halftone`, `motion: flow`, `hover: 0.18`), sobre um fallback CSS azul estático.
+- Um único card branco centralizado com o formulário; sem moldura escura e sem painel dividido.
+- `prefers-reduced-motion: reduce` mantém um frame estático.
 
 ## Regras
 
