@@ -17,6 +17,19 @@
 2. PDV com abas de categoria e busca rápida; bloquear estoque 0 visualmente.
 3. ✅ Revisão final da arquitetura migrada (T6) concluída e `dev` publicado no GitHub.
 
+## Wave 1 — features sem migration (em execução)
+
+- Leitura por código de barras no PDV, atalhos de teclado, recibo imprimível.
+- Exportação CSV de vendas e meta diária no dashboard.
+
+## Wave 2 — features com schema
+
+- Variantes/modificadores (tamanhos e extras), histórico de estoque, sessão de caixa, estorno/cancelamento.
+
+## Wave 3 — features maiores
+
+- Modo offline com fila de sincronização, fidelidade, link de pedido antecipado, dark mode.
+
 ## Fase 2 (fora do MVP)
 
 - Login multi-usuário com papéis e senha hasheada.

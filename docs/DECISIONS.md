@@ -28,5 +28,6 @@
 | D22 | 2026-11-30 | QA visual com `puppeteer-core` + Chrome local (`scripts/visual-qa.mjs`) | browser do app indisponível; screenshots reais para avaliar layout | ativa |
 | D23 | 2026-12-01 | Cadastro real de operadores com scrypt; login usa DB com fallback para env | usuário pediu função de cadastro | ativa |
 | D24 | 2026-12-01 | Skeletons uniformes por rota + tela de onboarding | consistência de carregamento e apresentação das features | ativa |
+| D25 | 2026-12-01 | Features não-IA em 3 waves; CSV e meta diária sem migration na wave 1 | evitar schema changes desnecessários e manter entregas validáveis | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.
