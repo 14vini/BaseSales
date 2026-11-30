@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { logout } from '@/app/actions';
 import IconButton from './IconButton';
 import SearchField from './SearchField';
 
@@ -91,7 +92,17 @@ export default function AppShell({
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-page-deep text-xs font-bold text-ink">
                     CA
                   </span>
-                  <span className="hidden text-sm font-medium text-ink sm:inline">Cashier</span>
+                  <div className="hidden sm:block">
+                    <span className="block text-sm font-medium leading-tight text-ink">Cashier</span>
+                    <form action={logout}>
+                      <button
+                        type="submit"
+                        className="text-xs text-ink-soft hover:text-ink hover:underline"
+                      >
+                        Sign out
+                      </button>
+                    </form>
+                  </div>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3.5 w-3.5 text-ink-soft" aria-hidden="true">
                     <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
