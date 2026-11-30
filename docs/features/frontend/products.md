@@ -2,7 +2,7 @@
 
 - **Código:** `frontend/src/features/products/components/product-manager.tsx`
 - **Rota:** `frontend/src/app/products/page.tsx`
-- **Atualizado em:** 2026-11-29 · **Task:** T15 · **Confiança:** alta
+- **Atualizado em:** 2026-11-30 · **Task:** T20 · **Confiança:** alta
 
 ## Propósito
 
@@ -19,7 +19,7 @@ Cadastrar/editar produtos e repor estoque rapidamente pela tabela.
 
 ## Visual
 
-Página dentro de `AppShell` (`active="products"`), fundo peach com blobs CSS, cards brancos com cantos arredondados e sombra suave. `stockQty <= minStockAlert` recebe badge quente (token `--color-stock`). Formulário usa tokens de campo e botões pill; foco e erro com transições suaves. Sem tabs rotacionadas e sem imagens.
+Página dentro de `AppShell` (`active="products"`), canvas monocrômico. A listagem é uma tabela densa: uma linha por produto com divisórias finas, sem cards por linha; colunas compartilhadas com o cabeçalho sticky. `stockQty <= minStockAlert` recebe badge com contorno preto. Formulário lateral enxuto com campos de borda fina e botão pill preto. Sem tabs rotacionadas e sem imagens de estoque.
 
 O formulário possui um campo opcional **Image URL**: vazio vira `null`; URLs http(s) aparecem como miniatura na linha do produto e no card do POS, senão o tile emoji é usado.
 

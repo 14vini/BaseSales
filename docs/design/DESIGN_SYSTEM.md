@@ -4,18 +4,18 @@
 
 ## Reference
 
-The visual language comes from the POS reference image: peach canvas, dark rail, white rounded surfaces, orange accent, dark primary buttons. Login is the exception: full-screen animated blue halftone with typography floating on it.
+The app now follows a restrained monochrome/luxury direction: near-white canvas, black rail, white surfaces, hairline borders, black primary actions. Only the login keeps the animated blue halftone background.
 
 ## Tokens (Tailwind 4 `@theme`)
 
 | Token | Use |
 |---|---|
-| `--color-page`, `--color-page-deep` | warm peach canvas and blobs |
-| `--color-surface`, `--color-surface-soft` | white cards and soft rows |
-| `--color-ink`, `--color-ink-soft` | primary and muted text |
-| `--color-line` | thin warm-gray borders |
-| `--color-accent`, `--color-accent-soft` | orange add buttons and selected states |
-| `--color-stock` | low-stock warning |
+| `--color-page`, `--color-page-deep` | near-white canvas and subtle gray blobs |
+| `--color-surface`, `--color-surface-soft` | white surfaces and light-gray rows |
+| `--color-ink`, `--color-ink-soft` | black primary text and muted gray |
+| `--color-line` | hairline gray borders |
+| `--color-accent`, `--color-accent-soft` | black primary actions and light-gray selected states |
+| `--color-stock` | low-stock emphasis in black, not color |
 | `--radius-field/tile/card/shell/rail` | 14 / 16 / 20 / 28 / 28px |
 | `--shadow-card`, `--shadow-soft` | layered soft shadows |
 | `--font-ui`, `--font-display`, `--font-elegant` | UI, wordmark, thin serif |
@@ -26,7 +26,7 @@ Helper classes: `.app-canvas` (CSS blobs), `.tile-gradient` (product tile placeh
 
 | Component | Role |
 |---|---|
-| `AppShell` | peach canvas, floating dark rail with shadow, horizontal labels, floating top bar with optional search slot, cashier badge and sign-out action; pages sit directly on the canvas (no big wrapper card) |
+| `AppShell` | near-white canvas, floating dark rail with shadow, horizontal labels, sticky glass top bar (`backdrop-blur-xl saturate-150`) with optional search slot, cashier badge and sign-out; pages sit directly on the canvas |
 | `CategoryTabs` | horizontal pills; selected is dark |
 | `ProductCard` | emoji tile, orange add button, name, price, low-stock meta |
 | `QtyStepper` | circular minus/plus with clamping |

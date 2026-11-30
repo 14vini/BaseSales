@@ -2,7 +2,7 @@
 
 - **Código:** `frontend/src/app/pos/page.tsx`, `frontend/src/features/pos/components/pos-cart.tsx`
 - **Rota:** `/pos`
-- **Atualizado em:** 2026-11-29 · **Task:** T14 · **Confiança:** alta
+- **Atualizado em:** 2026-11-30 · **Task:** T19 · **Confiança:** alta
 
 ## Propósito
 
@@ -22,10 +22,10 @@ Tela de balcão: montar o carrinho e finalizar a venda, com a identidade visual 
 
 - Abas são **horizontais** — nenhuma label rotacionada/deitada.
 - Componentes e tokens vêm de `shared/ui` e `globals.css`; sem hex solto no componente.
-- Nenhum asset de imagem; tiles são gradientes CSS com emoji.
+- Nenhum asset de imagem; tiles são gradientes CSS com a letra inicial da categoria (ou `imageUrl` do produto).
 - Preço formatado com `formatCents`; nenhum preço é enviado ao checkout.
 - Client Components importam `@basesales/backend/shared/*`, nunca o barrel.
-- Empilhamento responsivo: painel de pedido abaixo dos produtos em telas estreitas.
+- Pagamento e Current Sale sempre visíveis: coluna direita sticky com scroll interno no desktop; barra inferior fixa com total, pagamento e "Finalizar Venda" abaixo de `xl`. Toast some após 4 s.
 
 ## Atualizar este documento quando
 
