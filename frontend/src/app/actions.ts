@@ -9,6 +9,7 @@ import {
   createOperator,
   createProduct as runCreateProduct,
   createSession,
+  exportSalesCsv as runExportSalesCsv,
   findOperatorByEmail,
   processCheckout as runCheckout,
   readString,
@@ -135,4 +136,14 @@ export async function processCheckout(
   const result = await runCheckout(input);
   if (result.ok) revalidateStorePaths();
   return result;
+}
+
+export async function exportSales(): Promise<ActionResult<string>> {
+  if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
+  try {
+    const csv = await runExportSalesCsv();
+    return { ok: true, data: csv };
+  } catch {
+    return { ok: false, error: 'Could not export sales.' };
+  }
 }

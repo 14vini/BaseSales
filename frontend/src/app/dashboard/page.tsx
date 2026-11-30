@@ -9,6 +9,7 @@ import {
 import AppShell from '@/shared/ui/AppShell';
 import EmptyState from '@/shared/ui/EmptyState';
 import { requireSession } from '@/shared/session';
+import ExportButton from './export-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,10 @@ export default async function DashboardPage() {
 
   const labelClass =
     'text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft';
+  const goalPercent = Math.min(
+    100,
+    Math.round((data.revenueCents / brandConfig.dailyGoalCents) * 100),
+  );
 
   return (
     <AppShell active="dashboard" title={brandConfig.storeName}>
@@ -31,12 +36,15 @@ export default async function DashboardPage() {
             <h1 className="text-2xl font-bold text-ink sm:text-3xl">Resumo do dia</h1>
             <p className="text-sm text-ink-soft">Daily summary</p>
           </div>
-          <Link
-            href="/pos"
-            className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft"
-          >
-            Go to POS <span aria-hidden="true">→</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/pos"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft"
+            >
+              Go to POS <span aria-hidden="true">→</span>
+            </Link>
+            <ExportButton />
+          </div>
         </header>
 
         <section className="flex flex-wrap items-baseline gap-x-10 gap-y-3 border-y border-line py-4 sm:gap-x-16">
@@ -51,6 +59,26 @@ export default async function DashboardPage() {
             <span className="text-base font-semibold text-ink tabular-nums">
               {data.salesCount}
             </span>
+          </div>
+        </section>
+
+        <section aria-label="Daily goal" className="space-y-1.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span className={labelClass}>Daily goal</span>
+            <span className="text-xs text-ink-soft tabular-nums">
+              {formatCents(data.revenueCents)} of{' '}
+              {formatCents(brandConfig.dailyGoalCents)}
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Daily goal progress"
+            aria-valuenow={goalPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-1 w-full bg-surface-soft"
+          >
+            <div className="h-full bg-ink" style={{ width: `${goalPercent}%` }} />
           </div>
         </section>
 

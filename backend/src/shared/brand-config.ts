@@ -23,6 +23,7 @@ export const brandConfig = {
   logoText: 'BaseSale',
   tagline: 'Fresh bread, cakes and coffee',
   locale: 'pt-BR',
+  dailyGoalCents: 100000,
 
   currency: {
     active: 'BRL' as CurrencyCode,

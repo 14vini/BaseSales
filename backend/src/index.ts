@@ -56,6 +56,7 @@ export {
   updateProduct,
 } from './actions/product-actions';
 export { processCheckout } from './actions/pos-actions';
+export { exportSalesCsv } from './actions/report-actions';
 export { getDailyDashboard } from './queries/dashboard-queries';
 export type {
   DashboardData,
