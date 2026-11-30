@@ -1,0 +1,71 @@
+/* History receipt: on-screen preview; print only the receipt block. */
+
+.history-receipt {
+  max-width: 100%;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: var(--color-surface) !important;
+    color: var(--color-ink) !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .history-receipt,
+  .history-receipt * {
+    visibility: visible !important;
+  }
+
+  .history-receipt {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    display: block !important;
+    width: 80mm;
+    max-width: 100%;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--color-surface) !important;
+    color: var(--color-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .history-receipt__bar,
+  .history-receipt__actions {
+    display: none !important;
+  }
+
+  .history-receipt__head {
+    text-align: center;
+  }
+
+  .history-receipt__meta {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8px;
+  }
+
+  .history-receipt__items,
+  .history-receipt__total {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-receipt,
+  .history-receipt * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
