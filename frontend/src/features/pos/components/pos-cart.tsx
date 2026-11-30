@@ -10,6 +10,13 @@ import {
 } from '@basesales/backend/shared/brand-config';
 import { formatCents } from '@basesales/backend/shared/money';
 import { processCheckout } from '@/app/actions';
+import {
+  OFFLINE_SYNC_EVENT,
+  createQueueId,
+  dequeue,
+  enqueue,
+  readQueue,
+} from '@/features/offline/offline-queue';
 import AppShell from '@/shared/ui/AppShell';
 import Button from '@/shared/ui/Button';
 import CategoryTabs from '@/shared/ui/CategoryTabs';
@@ -83,21 +90,42 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   );
   const [size, setSize] = useState(sizes[0]);
   const [plantMilk, setPlantMilk] = useState(false);
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [online, setOnline] = useState(true);
   const [message, setMessage] = useState('');
+  const [syncNotice, setSyncNotice] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [isPending, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
   const scanRef = useRef({ ...emptyScan });
+  const syncingRef = useRef(false);
+
+  const phoneDigits = customerPhone.replace(/\D/g, '');
 
   useEffect(() => {
-    if (!message && !showSuccessToast) return;
+    function update() {
+      setOnline(navigator.onLine);
+    }
+
+    update();
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!message && !showSuccessToast && !syncNotice) return;
     const timeout = window.setTimeout(() => {
       setMessage('');
       setShowSuccessToast(false);
+      setSyncNotice('');
     }, 4000);
     return () => window.clearTimeout(timeout);
-  }, [message, showSuccessToast]);
+  }, [message, showSuccessToast, syncNotice]);
 
   const visibleProducts = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -152,15 +180,33 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
 
   const checkout = useCallback(() => {
     if (cart.length === 0) return;
+    const items = cart.map((line) => ({
+      productId: line.product.id,
+      quantity: line.quantity,
+      variantLabel: size,
+      modifiers: plantMilk ? [plantMilkModifier] : [],
+    }));
+
+    if (!online) {
+      enqueue({
+        id: createQueueId(),
+        items,
+        paymentMethod,
+        ...(phoneDigits ? { customerPhone: phoneDigits } : {}),
+        queuedAt: new Date().toISOString(),
+      });
+      setQuantities({});
+      setMessage('Sale queued — it will sync when the connection returns.');
+      setShowSuccessToast(false);
+      setSyncNotice('');
+      return;
+    }
+
     startTransition(async () => {
       const result = await processCheckout({
-        items: cart.map((line) => ({
-          productId: line.product.id,
-          quantity: line.quantity,
-          variantLabel: size,
-          modifiers: plantMilk ? [plantMilkModifier] : [],
-        })),
+        items,
         paymentMethod,
+        ...(phoneDigits ? { customerPhone: phoneDigits } : {}),
       });
       if (result.ok) {
         setReceipt({
@@ -176,12 +222,71 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         setShowSuccessToast(true);
         setQuantities({});
         setMessage('');
+        setSyncNotice('');
       } else {
         setMessage(result.error);
         setShowSuccessToast(false);
+        setSyncNotice('');
       }
     });
-  }, [cart, paymentMethod, size, plantMilk]);
+  }, [cart, paymentMethod, size, plantMilk, phoneDigits, online]);
+
+  const syncQueue = useCallback(() => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    if (syncingRef.current) return;
+    const queue = readQueue();
+    if (queue.length === 0) return;
+
+    syncingRef.current = true;
+    void (async () => {
+      let synced = 0;
+      let failure = '';
+      try {
+        for (const entry of queue) {
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            failure = 'Connection lost during sync.';
+            break;
+          }
+          const result = await processCheckout({
+            items: entry.items,
+            paymentMethod: entry.paymentMethod,
+            ...(entry.customerPhone ? { customerPhone: entry.customerPhone } : {}),
+          });
+          if (!result.ok) {
+            failure = result.error;
+            break;
+          }
+          dequeue(entry.id);
+          synced += 1;
+        }
+      } catch {
+        failure = 'Could not sync queued sales.';
+      } finally {
+        syncingRef.current = false;
+      }
+
+      if (failure) {
+        const prefix = synced > 0 ? `${synced} queued sale(s) synced. ` : '';
+        setMessage(`${prefix}Could not sync the next sale: ${failure}`);
+        setShowSuccessToast(false);
+        setSyncNotice('');
+        return;
+      }
+      setSyncNotice(`${synced} queued sale(s) synced.`);
+      setMessage('');
+      setShowSuccessToast(false);
+    })();
+  }, []);
+
+  useEffect(() => {
+    syncQueue();
+    window.addEventListener('online', syncQueue);
+    window.addEventListener(OFFLINE_SYNC_EVENT, syncQueue);
+    return () => {
+      window.removeEventListener('online', syncQueue);
+      window.removeEventListener(OFFLINE_SYNC_EVENT, syncQueue);
+    };
+  }, [syncQueue]);
 
   function handleSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Escape') return;
@@ -351,6 +456,28 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
                 Plant milk
               </button>
+              <span aria-hidden="true" className="h-4 w-px bg-line" />
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="customer-phone"
+                  className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft"
+                >
+                  Customer phone (for stamps)
+                </label>
+                <input
+                  id="customer-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  aria-label="Customer phone (for stamps)"
+                  placeholder="Optional"
+                  value={customerPhone}
+                  onChange={(event) =>
+                    setCustomerPhone(event.target.value.replace(/\D/g, '').slice(0, 15))
+                  }
+                  className="w-28 rounded-field border border-line bg-surface px-2 py-1 text-xs text-ink outline-none placeholder:text-ink-soft focus:border-ink"
+                />
+              </div>
             </div>
 
             {visibleProducts.length === 0 ? (
@@ -453,7 +580,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         </div>
       </div>
 
-      {(message || showSuccessToast) && (
+      {(message || showSuccessToast || syncNotice) && (
         <div
           role={message ? 'alert' : 'status'}
           className={`fixed bottom-24 right-5 z-40 flex max-w-sm flex-col gap-2 rounded-card border px-4 py-3 text-sm shadow-soft xl:bottom-5 ${
@@ -464,6 +591,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         >
           {message ? (
             <p className="font-semibold">{message}</p>
+          ) : syncNotice ? (
+            <p className="font-semibold">{syncNotice}</p>
           ) : (
             <>
               <p className="font-semibold">Sale {receipt?.saleId} confirmed</p>

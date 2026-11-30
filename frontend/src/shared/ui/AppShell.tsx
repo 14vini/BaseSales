@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { logout } from '@/app/actions';
+import OfflineBadge from '@/features/offline/offline-badge';
 import ThemeToggle from '@/features/theme/theme-toggle';
 
 type AppShellProps = {
@@ -103,6 +104,7 @@ export default function AppShell({
             )}
 
             <div className="ml-auto flex items-center gap-2">
+              <OfflineBadge />
               <Link
                 href="/dashboard"
                 aria-label="Orders"
