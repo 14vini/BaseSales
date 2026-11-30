@@ -1,6 +1,6 @@
 import type { GradientConfig } from 'hazeglow';
 
-/** Blue halftone gradient shared by the login backdrop and the app shells. */
+/** Base blue halftone used by the login backdrop and the app's top band. */
 export const halftoneGradient: GradientConfig = {
   version: 1,
   seed: 7,
@@ -26,4 +26,21 @@ export const halftoneGradient: GradientConfig = {
   effect: 'halftone',
   effectSize: 10,
   effectAmount: 0.72,
+};
+
+/** The same blue halftone retuned for the short, wide band at the top of app screens. */
+export const halftoneBandGradient: GradientConfig = {
+  ...halftoneGradient,
+  center: [0.5, 0.4],
+  size: [1.5, 1.35],
+  roundness: 0.92,
+  softness: 0.62,
+  rotation: 0,
+  rampDirection: 1,
+  angle: 270,
+  warp: 0.3,
+  speed: 0.7,
+  effectSize: 8,
+  effectAmount: 0.85,
+  hover: 0,
 };

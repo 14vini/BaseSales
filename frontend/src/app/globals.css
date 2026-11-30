@@ -78,6 +78,28 @@
   --shadow-soft: 0 6px 18px -12px rgb(0 0 0 / 0.35);
 }
 
+/* Top halftone band: responsive height, fade point and the flow space taken by
+   the sticky search pill so page content never sits inside the artwork. */
+:root {
+  --halftone-band-height: 96px;
+  --halftone-band-fade-at: 30%;
+  --halftone-band-opacity: 1;
+  --halftone-band-top: var(--color-info);
+  --halftone-pill-flow: 54px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --halftone-band-height: 120px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --halftone-band-height: 132px;
+  }
+}
+
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Designed dark neutral palette — warm grays, never pure #000/#fff inversion. */
@@ -145,6 +167,10 @@
 
   --color-skeleton: #2d362f;
   --color-skeleton-sheen: #3b473e;
+
+  /* The bright blue canvas is toned down on dark surfaces to keep text calm. */
+  --halftone-band-opacity: 0.7;
+  --halftone-band-top: var(--color-info-soft);
 }
 
 /* Metallic control surface: steel gradient, inner top sheen, hairline rim,
@@ -225,6 +251,41 @@
   width: 44rem;
   height: 30rem;
   background: var(--color-brand-soft);
+}
+
+/* Decorative top strip: the shared halftone clipped to a short band, fading
+   through a CSS mask into the page colour. No card chrome, no interaction. */
+.halftone-band {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: var(--halftone-band-height);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--halftone-band-opacity);
+  background-color: var(--halftone-band-top);
+  background-image: linear-gradient(180deg, var(--halftone-band-top), var(--color-page));
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    black 0%,
+    black var(--halftone-band-fade-at),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    black 0%,
+    black var(--halftone-band-fade-at),
+    transparent 100%
+  );
+}
+
+/* Pull the sticky search pill up over the band without moving page content. */
+.app-shell-search-over-band {
+  margin-top: calc(-1 * var(--halftone-band-height));
+}
+
+.app-shell-after-band {
+  margin-top: calc(var(--halftone-band-height) - var(--halftone-pill-flow));
 }
 
 /* Soft ambient light drifting behind the navigation rail. */

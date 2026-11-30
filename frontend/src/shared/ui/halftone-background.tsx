@@ -1,23 +1,22 @@
 'use client';
 
 import { Hazeglow } from 'hazeglow';
-import { halftoneGradient } from './halftone-config';
+import { halftoneBandGradient } from './halftone-config';
 
 /**
- * Fixed, non-interactive app backdrop. Hazeglow already renders a still frame
- * and disables hover under prefers-reduced-motion, so no extra motion toggle
- * is needed here. The blurred translucent layer keeps foreground UI readable.
+ * Decorative halftone strip for the top of app screens. The parent clip and CSS
+ * mask keep the gradient strongest at the top and dissolve it into the page, so
+ * the rest of the screen stays calm and readable. Hazeglow already renders a
+ * still frame and disables hover under prefers-reduced-motion.
  */
-export default function HalftoneBackground() {
+export default function HalftoneBand() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div className="absolute inset-0 bg-info-soft" />
+    <div aria-hidden="true" className="halftone-band pointer-events-none">
       <Hazeglow
-        config={halftoneGradient}
+        config={halftoneBandGradient}
         className="absolute inset-0 h-full w-full"
         style={{ mixBlendMode: 'screen' }}
       />
-      <div className="absolute inset-0 bg-page/60 backdrop-blur-lg" />
     </div>
   );
 }

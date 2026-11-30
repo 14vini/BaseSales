@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { logout } from '@/app/actions';
 import OfflineBadge from '@/features/offline/offline-badge';
 import ThemeToggle from '@/features/theme/theme-toggle';
-import HalftoneBackground from './halftone-background';
+import HalftoneBand from './halftone-background';
 
 type AppShellProps = {
   children: ReactNode;
@@ -102,8 +102,6 @@ const navItems = [
 export default function AppShell({ children, active, search }: AppShellProps) {
   return (
     <div className="app-canvas min-h-screen w-full font-ui text-ink">
-      <HalftoneBackground />
-
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px]">
         <div
           aria-hidden="true"
@@ -170,13 +168,15 @@ export default function AppShell({ children, active, search }: AppShellProps) {
         </aside>
 
         <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
+          <HalftoneBand />
+
           {search && (
-            <div className="sticky top-3 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">
+            <div className="app-shell-search-over-band sticky top-3 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">
               {search}
             </div>
           )}
 
-          <main className="relative">{children}</main>
+          <main className={`relative ${search ? 'app-shell-after-band' : ''}`}>{children}</main>
         </div>
       </div>
     </div>
