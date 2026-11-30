@@ -28,9 +28,11 @@
 - UI em andamento: seleção de tamanho/extras no PDV, painel de caixa e void no dashboard, histórico de estoque em produtos.
 - ✅ Dark mode e página pública `/order` em andamento paralelo.
 
-## Wave 3 — features maiores
+## Wave 3 — features maiores (em execução)
 
-- Modo offline com fila de sincronização, fidelidade, link de pedido antecipado, dark mode.
+- ✅ Dark mode e link de pedido antecipado (`/order`).
+- ✅ Fidelidade com selos (10 selos = 1 recompensa) no checkout e no dashboard.
+- Modo offline com fila de sincronização (em andamento).
 
 ## Fase 2 (fora do MVP)
 
