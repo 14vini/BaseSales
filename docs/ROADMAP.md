@@ -22,9 +22,11 @@
 - Leitura por código de barras no PDV, atalhos de teclado, recibo imprimível.
 - Exportação CSV de vendas e meta diária no dashboard.
 
-## Wave 2 — features com schema
+## Wave 2 — features com schema (em execução)
 
-- Variantes/modificadores (tamanhos e extras), histórico de estoque, sessão de caixa, estorno/cancelamento.
+- ✅ Backend: variantes/modificadores, `StockMovement`, `CashSession`, `voidSale` (26/26 testes).
+- UI em andamento: seleção de tamanho/extras no PDV, painel de caixa e void no dashboard, histórico de estoque em produtos.
+- ✅ Dark mode e página pública `/order` em andamento paralelo.
 
 ## Wave 3 — features maiores
 
