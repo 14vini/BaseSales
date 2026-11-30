@@ -1,7 +1,19 @@
-import { timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 
 const SESSION_COOKIE = 'basesales_session';
 const SESSION_HOURS = 12;
+const SALT_BYTES = 16;
+const HASH_BYTES = 64;
+const HEX = /^[0-9a-f]+$/i;
+
+function derive(password: string, salt: string): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    scrypt(password, salt, HASH_BYTES, (error, key) => {
+      if (error) reject(error);
+      else resolve(key);
+    });
+  });
+}
 
 function getSecret(): string {
   const secret = process.env.AUTH_SECRET;
@@ -79,6 +91,27 @@ export async function verifySession(
   } catch {
     return null;
   }
+}
+
+/** Function to hash a password as hex "salt:hash". */
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(SALT_BYTES).toString('hex');
+  const derived = await derive(password, salt);
+  return `${salt}:${derived.toString('hex')}`;
+}
+
+/** Function to verify a password against a stored "salt:hash" value. */
+export async function verifyPassword(
+  password: string,
+  stored: string,
+): Promise<boolean> {
+  const [salt, hash] = stored.split(':');
+  if (!salt || !hash || !HEX.test(salt) || hash.length !== HASH_BYTES * 2) {
+    return false;
+  }
+  const expected = Buffer.from(hash, 'hex');
+  const actual = await derive(password, salt);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 /** Function to check operator credentials. */

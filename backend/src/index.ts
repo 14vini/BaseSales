@@ -4,9 +4,17 @@ export { prisma } from './infrastructure/prisma';
 export {
   checkCredentials,
   createSession,
+  hashPassword,
   sessionCookieName,
+  verifyPassword,
   verifySession,
 } from './shared/auth';
+export {
+  countOperators,
+  createOperator,
+  findOperatorByEmail,
+} from './features/auth/repository';
+export type { OperatorInput, OperatorRecord } from './features/auth/repository';
 export {
   brandConfig,
   getCategoryLabel,

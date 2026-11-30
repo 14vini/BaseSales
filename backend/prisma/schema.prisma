@@ -36,6 +36,14 @@ model Product {
   @@index([active])
 }
 
+model Operator {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
 model Sale {
   id            String        @id @default(cuid())
   totalCents    Int

@@ -5,13 +5,17 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import {
   checkCredentials,
+  countOperators,
+  createOperator,
   createProduct as runCreateProduct,
   createSession,
+  findOperatorByEmail,
   processCheckout as runCheckout,
   readString,
   restockProduct as runRestockProduct,
   sessionCookieName,
   updateProduct as runUpdateProduct,
+  verifyPassword,
   type ActionResult,
   type CheckoutInput,
   type CheckoutResultData,
@@ -29,15 +33,9 @@ async function signedIn(): Promise<boolean> {
   return (await getSession()) !== null;
 }
 
-export async function login(formData: FormData): Promise<ActionResult<undefined>> {
-  const username = readString(formData, 'username');
-  const password = readString(formData, 'password');
-  if (!checkCredentials(username, password)) {
-    return { ok: false, error: 'Invalid username or password.' };
-  }
-
+async function startSession(subject: string): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(sessionCookieName(), await createSession(username), {
+  cookieStore.set(sessionCookieName(), await createSession(subject), {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
@@ -45,6 +43,54 @@ export async function login(formData: FormData): Promise<ActionResult<undefined>
     maxAge: 60 * 60 * 12,
   });
   revalidatePath('/');
+}
+
+export async function login(formData: FormData): Promise<ActionResult<undefined>> {
+  const username = readString(formData, 'username');
+  const password = readString(formData, 'password');
+  const operator = await findOperatorByEmail(username.toLowerCase());
+  let subject: string | null = null;
+
+  if (operator) {
+    if (await verifyPassword(password, operator.passwordHash)) {
+      subject = operator.email;
+    }
+  } else if ((await countOperators()) === 0 && checkCredentials(username, password)) {
+    subject = username;
+  }
+
+  if (!subject) {
+    return { ok: false, error: 'Invalid username or password.' };
+  }
+
+  await startSession(subject);
+  return { ok: true, data: undefined };
+}
+
+export async function signup(formData: FormData): Promise<ActionResult<undefined>> {
+  const name = readString(formData, 'name');
+  const email = readString(formData, 'email').toLowerCase();
+  const password = readString(formData, 'password');
+  const confirm = readString(formData, 'confirm');
+
+  if (!name || name.length > 80) {
+    return { ok: false, error: 'Enter your name.' };
+  }
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { ok: false, error: 'Enter a valid email address.' };
+  }
+  if (password.length < 8) {
+    return { ok: false, error: 'Password must be at least 8 characters.' };
+  }
+  if (password !== confirm) {
+    return { ok: false, error: 'Passwords do not match.' };
+  }
+  if (await findOperatorByEmail(email)) {
+    return { ok: false, error: 'An account with that email already exists.' };
+  }
+
+  const operator = await createOperator({ name, email, password });
+  await startSession(operator.email);
   return { ok: true, data: undefined };
 }
 
