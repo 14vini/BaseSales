@@ -14,12 +14,21 @@ export interface CheckoutLineInput {
 export interface CheckoutInput {
   items: CheckoutLineInput[];
   paymentMethod: string;
+  customerPhone?: string;
 }
 
 export interface CheckoutResultData {
   saleId: string;
   totalCents: number;
   itemCount: number;
+}
+
+export interface LoyaltyCustomerView {
+  id: string;
+  name: string;
+  phone: string;
+  stamps: number;
+  rewards: number;
 }
 
 export interface VoidSaleInput {

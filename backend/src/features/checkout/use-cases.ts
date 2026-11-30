@@ -35,6 +35,18 @@ function parseVariantFields(line: CheckoutLineInput): {
   return detail;
 }
 
+function parseCustomerPhone(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string') {
+    throw new ValidationError('customerPhone must be a string.');
+  }
+  const digits = value.replace(/\D/g, '');
+  if (digits.length < 8 || digits.length > 15) {
+    throw new ValidationError('customerPhone must contain 8 to 15 digits.');
+  }
+  return digits;
+}
+
 /** Function to process a checkout atomically. */
 export async function processCheckout(
   input: CheckoutInput,
@@ -46,6 +58,7 @@ export async function processCheckout(
     }
 
     const paymentMethod = requirePaymentMethod(input.paymentMethod);
+    const customerPhone = parseCustomerPhone(input.customerPhone);
 
     const quantities = new Map<string, number>();
     const details = new Map<string, { variantLabel?: string; modifiers?: string }>();
@@ -116,6 +129,10 @@ export async function processCheckout(
         if (updated !== 1) {
           throw new CheckoutError('Stock changed during checkout. Please try again.');
         }
+      }
+
+      if (customerPhone) {
+        await repository.applyCustomerStamp(tx, customerPhone);
       }
 
       return {

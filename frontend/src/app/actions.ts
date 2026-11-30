@@ -12,6 +12,7 @@ import {
   createSession,
   exportSalesCsv as runExportSalesCsv,
   findOperatorByEmail,
+  getLoyalty as runGetLoyalty,
   getStockHistory as runGetStockHistory,
   openCashSession as runOpenCashSession,
   processCheckout as runCheckout,
@@ -25,6 +26,7 @@ import {
   type CashSessionResultData,
   type CheckoutInput,
   type CheckoutResultData,
+  type LoyaltyCustomerView,
   type StockMovementView,
   type VoidSaleInput,
   type VoidSaleResultData,
@@ -189,4 +191,15 @@ export async function getStockHistory(
 ): Promise<ActionResult<StockMovementView[]>> {
   if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
   return { ok: true, data: await runGetStockHistory(limit) };
+}
+
+export async function getLoyalty(
+  limit = 10,
+): Promise<ActionResult<LoyaltyCustomerView[]>> {
+  if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
+  try {
+    return { ok: true, data: await runGetLoyalty(limit) };
+  } catch {
+    return { ok: false, error: 'Could not load loyalty customers.' };
+  }
 }

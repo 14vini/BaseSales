@@ -100,3 +100,13 @@ model CashSession {
   closingCents    Int?
   differenceCents Int?
 }
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @unique
+  stamps    Int      @default(0)
+  rewards   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

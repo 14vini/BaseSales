@@ -49,6 +49,7 @@ export type {
   CheckoutInput,
   CheckoutLineInput,
   CheckoutResultData,
+  LoyaltyCustomerView,
   StockMovementView,
   VoidSaleInput,
   VoidSaleResultData,
@@ -71,6 +72,11 @@ export {
 } from './actions/product-actions';
 export { closeCashSession, openCashSession } from './actions/cash-actions';
 export { getStockHistory } from './features/stock/use-cases';
+export { getLoyalty } from './features/loyalty/use-cases';
+export type {
+  LoyaltyCustomerRow,
+  LoyaltyRepository,
+} from './features/loyalty/repository';
 export { processCheckout, voidSale } from './actions/pos-actions';
 export { exportSalesCsv } from './actions/report-actions';
 export { getDailyDashboard } from './queries/dashboard-queries';

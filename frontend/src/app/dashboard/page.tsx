@@ -9,6 +9,7 @@ import {
 import AppShell from '@/shared/ui/AppShell';
 import EmptyState from '@/shared/ui/EmptyState';
 import { requireSession } from '@/shared/session';
+import LoyaltyPanel from '@/features/dashboard/loyalty-panel';
 import VoidButton from '@/features/dashboard/void-button';
 import CashPanel from './cash-panel';
 import ExportButton from './export-button';
@@ -191,6 +192,8 @@ export default async function DashboardPage() {
               </ul>
             )}
           </div>
+
+          <LoyaltyPanel />
         </section>
       </div>
     </AppShell>

@@ -39,6 +39,7 @@ export interface CheckoutRepository {
     productId: string,
     quantity: number,
   ): Promise<number>;
+  applyCustomerStamp(tx: CheckoutTransaction, phone: string): Promise<void>;
 }
 
 function asTransaction(handle: CheckoutTransaction): Prisma.TransactionClient {
@@ -82,5 +83,24 @@ export const checkoutRepository: CheckoutRepository = {
       data: { stockQty: { decrement: quantity } },
     });
     return updated.count;
+  },
+  async applyCustomerStamp(tx, phone) {
+    const client = asTransaction(tx);
+    const customer = await client.customer.upsert({
+      where: { phone },
+      create: { phone, name: phone },
+      update: {},
+      select: { id: true },
+    });
+    const reset = await client.customer.updateMany({
+      where: { id: customer.id, stamps: { gte: 9 } },
+      data: { stamps: 0, rewards: { increment: 1 } },
+    });
+    if (reset.count === 0) {
+      await client.customer.updateMany({
+        where: { id: customer.id },
+        data: { stamps: { increment: 1 } },
+      });
+    }
   },
 };
