@@ -102,6 +102,9 @@ const navItems = [
 export default function AppShell({ children, active, search }: AppShellProps) {
   return (
     <div className="app-canvas min-h-screen w-full font-ui text-ink">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0">
+        <HalftoneBand />
+      </div>
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px]">
         <div
           aria-hidden="true"
@@ -168,7 +171,7 @@ export default function AppShell({ children, active, search }: AppShellProps) {
         </aside>
 
         <div className="min-w-0 flex-1 px-3 pb-3 sm:px-5 sm:pb-5 lg:px-7 lg:pb-7">
-          <HalftoneBand />
+          <div aria-hidden="true" className="h-[var(--halftone-band-height)]" />
 
           {search && (
             <div className="app-shell-search-over-band sticky top-0 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">

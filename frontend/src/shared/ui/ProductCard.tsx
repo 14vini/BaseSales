@@ -48,8 +48,8 @@ export default function ProductCard({
   const imageSrc = imageUrl || placeholderFor(product.category);
 
   return (
-    <article className="overflow-hidden rounded-card bg-transparent shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 motion-reduce:transform-none">
-      <div className="tile-gradient relative grid h-24 place-items-center overflow-hidden rounded-t-tile">
+    <article className="flex h-52 flex-col overflow-hidden rounded-card bg-transparent shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 motion-reduce:transform-none">
+      <div className="tile-gradient relative grid h-24 shrink-0 place-items-center overflow-hidden rounded-t-tile">
         {imageFailed ? (
           <span
             aria-hidden="true"
@@ -81,16 +81,18 @@ export default function ProductCard({
         </button>
       </div>
 
-      <div className="flex flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink">{product.name}</h3>
-        <span className="text-[13px] font-bold text-brand-ink">{priceLabel}</span>
-        <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
-          <span className="truncate capitalize">{product.category}</span>
-          {isOutOfStock ? (
-            <span className="shrink-0">Out of stock</span>
-          ) : lowStock ? (
-            <span className="shrink-0">Low · {product.stockQty}</span>
-          ) : null}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 p-3">
+        <h3 className="line-clamp-2 h-[2.25rem] shrink-0 text-[13px] font-semibold leading-snug text-ink">{product.name}</h3>
+        <div className="mt-auto space-y-1">
+          <span className="block text-[13px] font-bold text-brand-ink">{priceLabel}</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
+            <span className="truncate capitalize">{product.category}</span>
+            {isOutOfStock ? (
+              <span className="shrink-0">Out of stock</span>
+            ) : lowStock ? (
+              <span className="shrink-0">Low · {product.stockQty}</span>
+            ) : null}
+          </div>
         </div>
       </div>
     </article>

@@ -963,11 +963,11 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 description="Try another category or search term."
               />
             ) : (
-              <div key={activeCategory} className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              <div key={activeCategory} className="grid auto-rows-fr gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                 {visibleProducts.map((product, index) => (
                   <div
                     key={product.id}
-                    className="category-enter"
+                    className="category-enter h-full"
                     style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}
                   >
                     <ProductCard

@@ -81,8 +81,8 @@
 /* Top halftone band: responsive height, fade point and the flow space taken by
    the sticky search pill so page content never sits inside the artwork. */
 :root {
-  --halftone-band-height: 96px;
-  --halftone-band-fade-at: 30%;
+  --halftone-band-height: 128px;
+  --halftone-band-fade-at: 38%;
   --halftone-band-opacity: 1;
   --halftone-band-top: var(--color-info);
   --halftone-pill-flow: 54px;
@@ -90,13 +90,13 @@
 
 @media (min-width: 640px) {
   :root {
-    --halftone-band-height: 120px;
+    --halftone-band-height: 156px;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --halftone-band-height: 132px;
+    --halftone-band-height: 180px;
   }
 }
 

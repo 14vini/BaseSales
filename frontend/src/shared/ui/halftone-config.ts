@@ -32,7 +32,7 @@ export const halftoneGradient: GradientConfig = {
 export const halftoneBandGradient: GradientConfig = {
   ...halftoneGradient,
   center: [0.5, 0.4],
-  size: [1.5, 1.35],
+  size: [1.7, 1.5],
   roundness: 0.92,
   softness: 0.62,
   rotation: 0,
@@ -40,7 +40,8 @@ export const halftoneBandGradient: GradientConfig = {
   angle: 270,
   warp: 0.3,
   speed: 0.7,
-  effectSize: 8,
-  effectAmount: 0.85,
+  grain: 0.07,
+  effectSize: 9,
+  effectAmount: 0.92,
   hover: 0,
 };
