@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, type FormEvent } from 'react';
+import { useState, useTransition, type FormEvent, type ReactNode } from 'react';
 import {
   brandConfig,
   getCategoryLabel,
@@ -49,7 +49,13 @@ function initialFor(value: string) {
   return value.trim().charAt(0).toUpperCase() || 'B';
 }
 
-export default function ProductManager({ products }: { products: ProductRow[] }) {
+export default function ProductManager({
+  products,
+  children,
+}: {
+  products: ProductRow[];
+  children?: ReactNode;
+}) {
   const [form, setForm] = useState({ ...emptyForm });
   const [message, setMessage] = useState('');
   const [isPending, startTransition] = useTransition();
@@ -103,145 +109,148 @@ export default function ProductManager({ products }: { products: ProductRow[] })
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <section aria-label="Catalog" className="min-w-0 rounded-card border border-line bg-surface">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-          <div>
-            <h2 className="text-sm font-semibold text-ink">Catalog</h2>
-            <p className="text-[11px] text-ink-soft">
-              {products.length} product{products.length === 1 ? '' : 's'}
-            </p>
-          </div>
-        </div>
-
-        {products.length === 0 ? (
-          <EmptyState
-            title="No products yet"
-            description="Create your first product to start selling."
-            className="m-3"
-          />
-        ) : (
-          <>
-            <div
-              className={`sticky top-0 z-10 hidden items-center gap-3 border-b border-line bg-surface px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft lg:grid ${rowGrid}`}
-            >
-              <span>Product</span>
-              <span>Category</span>
-              <span className="text-right">Price</span>
-              <span>Stock</span>
-              <span>Status</span>
-              <span className="text-right">Actions</span>
+      <div className="min-w-0 space-y-3">
+        <section aria-label="Catalog" className="min-w-0 rounded-card border border-line bg-surface">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+            <div>
+              <h2 className="text-sm font-semibold text-ink">Catalog</h2>
+              <p className="text-[11px] text-ink-soft">
+                {products.length} product{products.length === 1 ? '' : 's'}
+              </p>
             </div>
-            <ul>
-              {products.map((product) => {
-                const low = product.stockQty <= product.minStockAlert;
-                const priceLabel = formatCents(product.priceCents);
-                const categoryLabel = getCategoryLabel(product.category);
-                return (
-                  <li
-                    key={product.id}
-                    className={`min-h-14 border-b border-line px-4 py-3 last:border-b-0 lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${rowGrid}`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      {product.imageUrl ? (
-                        <img
-                          src={product.imageUrl}
-                          alt={product.name}
-                          loading="lazy"
-                          className="h-8 w-8 shrink-0 rounded-field border border-line object-cover"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden="true"
-                          className="grid h-8 w-8 shrink-0 place-items-center rounded-field border border-line bg-surface-soft text-xs font-semibold text-ink-soft"
-                        >
-                          {initialFor(product.category)}
-                        </span>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <p className="truncate text-[13px] font-semibold text-ink">
-                            {product.name}
-                          </p>
-                          <span className="shrink-0 text-[13px] font-semibold tabular-nums text-ink lg:hidden">
-                            {priceLabel}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-ink-soft lg:hidden">
-                          {categoryLabel}
-                        </p>
-                      </div>
-                    </div>
+          </div>
 
-                    <span className="hidden truncate text-xs text-ink-soft lg:block">
-                      {categoryLabel}
-                    </span>
-                    <span className="hidden text-right text-[13px] font-semibold tabular-nums text-ink lg:block">
-                      {priceLabel}
-                    </span>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 pl-[42px] lg:contents">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] text-ink-soft lg:hidden">Stock</span>
-                        <span className="text-[13px] font-semibold tabular-nums text-ink">
-                          {product.stockQty}
-                        </span>
-                        {low && (
+          {products.length === 0 ? (
+            <EmptyState
+              title="No products yet"
+              description="Create your first product to start selling."
+              className="m-3"
+            />
+          ) : (
+            <>
+              <div
+                className={`sticky top-0 z-10 hidden items-center gap-3 border-b border-line bg-surface px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft lg:grid ${rowGrid}`}
+              >
+                <span>Product</span>
+                <span>Category</span>
+                <span className="text-right">Price</span>
+                <span>Stock</span>
+                <span>Status</span>
+                <span className="text-right">Actions</span>
+              </div>
+              <ul>
+                {products.map((product) => {
+                  const low = product.stockQty <= product.minStockAlert;
+                  const priceLabel = formatCents(product.priceCents);
+                  const categoryLabel = getCategoryLabel(product.category);
+                  return (
+                    <li
+                      key={product.id}
+                      className={`min-h-14 border-b border-line px-4 py-3 last:border-b-0 lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${rowGrid}`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {product.imageUrl ? (
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            loading="lazy"
+                            className="h-8 w-8 shrink-0 rounded-field border border-line object-cover"
+                          />
+                        ) : (
                           <span
-                            title={`Alert at ${product.minStockAlert}`}
-                            className="rounded-full border border-ink px-1.5 py-px text-[10px] font-semibold leading-4 text-ink"
+                            aria-hidden="true"
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-field border border-line bg-surface-soft text-xs font-semibold text-ink-soft"
                           >
-                            Low · {product.minStockAlert}
+                            {initialFor(product.category)}
                           </span>
                         )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <p className="truncate text-[13px] font-semibold text-ink">
+                              {product.name}
+                            </p>
+                            <span className="shrink-0 text-[13px] font-semibold tabular-nums text-ink lg:hidden">
+                              {priceLabel}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-ink-soft lg:hidden">
+                            {categoryLabel}
+                          </p>
+                        </div>
                       </div>
-                      <span
-                        className={`w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                          product.active
-                            ? 'border-ink bg-ink text-white'
-                            : 'border-line bg-surface text-ink-soft'
-                        }`}
-                      >
-                        {product.active ? 'Active' : 'Inactive'}
+
+                      <span className="hidden truncate text-xs text-ink-soft lg:block">
+                        {categoryLabel}
                       </span>
-                      <div className="ml-auto flex items-center gap-1.5 lg:ml-0 lg:justify-end">
-                        <form onSubmit={restock} className="flex items-center gap-1.5">
-                          <input type="hidden" name="id" value={product.id} />
-                          <input
-                            name="quantity"
-                            type="number"
-                            min="1"
-                            defaultValue="1"
-                            className="w-11 rounded-field border border-line bg-surface px-1.5 py-1 text-xs text-ink outline-none transition-colors focus:border-ink focus:shadow-soft"
-                            aria-label={`Restock ${product.name}`}
-                          />
+                      <span className="hidden text-right text-[13px] font-semibold tabular-nums text-ink lg:block">
+                        {priceLabel}
+                      </span>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 pl-[42px] lg:contents">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[11px] text-ink-soft lg:hidden">Stock</span>
+                          <span className="text-[13px] font-semibold tabular-nums text-ink">
+                            {product.stockQty}
+                          </span>
+                          {low && (
+                            <span
+                              title={`Alert at ${product.minStockAlert}`}
+                              className="rounded-full border border-ink px-1.5 py-px text-[10px] font-semibold leading-4 text-ink"
+                            >
+                              Low · {product.minStockAlert}
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className={`w-fit rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                            product.active
+                              ? 'border-ink bg-ink text-white'
+                              : 'border-line bg-surface text-ink-soft'
+                          }`}
+                        >
+                          {product.active ? 'Active' : 'Inactive'}
+                        </span>
+                        <div className="ml-auto flex items-center gap-1.5 lg:ml-0 lg:justify-end">
+                          <form onSubmit={restock} className="flex items-center gap-1.5">
+                            <input type="hidden" name="id" value={product.id} />
+                            <input
+                              name="quantity"
+                              type="number"
+                              min="1"
+                              defaultValue="1"
+                              className="w-11 rounded-field border border-line bg-surface px-1.5 py-1 text-xs text-ink outline-none transition-colors focus:border-ink focus:shadow-soft"
+                              aria-label={`Restock ${product.name}`}
+                            />
+                            <Button
+                              type="submit"
+                              size="sm"
+                              variant="accent"
+                              disabled={isPending}
+                              className="rounded-full! px-2.5!"
+                            >
+                              + stock
+                            </Button>
+                          </form>
                           <Button
-                            type="submit"
+                            type="button"
                             size="sm"
-                            variant="accent"
-                            disabled={isPending}
+                            variant="outline"
+                            onClick={() => startEdit(product)}
                             className="rounded-full! px-2.5!"
                           >
-                            + stock
+                            Edit
                           </Button>
-                        </form>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => startEdit(product)}
-                          className="rounded-full! px-2.5!"
-                        >
-                          Edit
-                        </Button>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-      </section>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </section>
+        {children}
+      </div>
 
       <aside className="h-fit rounded-card border border-line bg-surface xl:sticky xl:top-5">
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">

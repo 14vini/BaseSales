@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { brandConfig, prisma } from '@basesales/backend';
 import ProductManager from '@/features/products/components/product-manager';
+import StockHistory from '@/features/products/components/stock-history';
 import AppShell from '@/shared/ui/AppShell';
 import { requireSession } from '@/shared/session';
 
@@ -41,7 +42,9 @@ export default async function ProductsPage() {
           </Link>
         </header>
 
-        <ProductManager products={products} />
+        <ProductManager products={products}>
+          <StockHistory />
+        </ProductManager>
       </div>
     </AppShell>
   );
