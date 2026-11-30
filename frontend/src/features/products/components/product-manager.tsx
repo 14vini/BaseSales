@@ -1,11 +1,18 @@
 'use client';
 
-import { useState, useTransition, type FormEvent, type ReactNode } from 'react';
+import {
+  useState,
+  useTransition,
+  useRef,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import {
   brandConfig,
   getCategoryLabel,
 } from '@basesales/backend/shared/brand-config';
-import { formatCents } from '@basesales/backend/shared/money';
+import { formatCents, fromCents } from '@basesales/backend/shared/money';
 import { createProduct, restockProduct, updateProduct } from '@/app/actions';
 import Button from '@/shared/ui/Button';
 import EmptyState from '@/shared/ui/EmptyState';
@@ -43,10 +50,121 @@ const emptyForm: FormState = {
   active: 'true',
 };
 
-const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_4rem_5rem_6rem_5rem_13rem]';
+const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_5rem_7rem_6rem_6rem_13rem]';
 
 function initialFor(value: string) {
   return value.trim().charAt(0).toUpperCase() || 'B';
+}
+
+function PriceCell({
+  product,
+  className = '',
+}: {
+  product: ProductRow;
+  className?: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
+  const [isPending, startTransition] = useTransition();
+  const canceled = useRef(false);
+  const committed = useRef(false);
+
+  function beginEdit() {
+    canceled.current = false;
+    committed.current = false;
+    setDraft(fromCents(product.priceCents).toFixed(2));
+    setFeedback(null);
+    setEditing(true);
+  }
+
+  function cancelEdit() {
+    canceled.current = true;
+    setEditing(false);
+  }
+
+  function commit() {
+    if (canceled.current || committed.current || isPending) return;
+    committed.current = true;
+    const data = new FormData();
+    data.set('id', product.id);
+    data.set('name', product.name);
+    data.set('category', product.category);
+    data.set('imageUrl', product.imageUrl ?? '');
+    data.set('price', draft);
+    data.set('stockQty', String(product.stockQty));
+    data.set('minStockAlert', String(product.minStockAlert));
+    data.set('active', String(product.active));
+    startTransition(async () => {
+      const result = await updateProduct(data);
+      setEditing(false);
+      setFeedback({ ok: result.ok, text: result.ok ? 'Saved.' : result.error });
+    });
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelEdit();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      commit();
+    }
+  }
+
+  function handleBlur() {
+    if (canceled.current) {
+      canceled.current = false;
+      return;
+    }
+    commit();
+  }
+
+  return (
+    <span className={`inline-flex min-w-0 flex-col items-end ${className}`}>
+      {editing ? (
+        <input
+          autoFocus
+          name="price"
+          type="number"
+          inputMode="decimal"
+          step="0.01"
+          min="0.01"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={handleBlur}
+          disabled={isPending}
+          aria-label={`Price for ${product.name}`}
+          className="w-20 rounded-field border border-line bg-surface px-1.5 py-0.5 text-right text-[13px] font-semibold tabular-nums text-ink outline-none focus:border-ink focus:shadow-soft"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={beginEdit}
+          title="Edit price"
+          aria-label={`Edit price for ${product.name}`}
+          className="max-w-full truncate text-right text-[13px] font-semibold tabular-nums text-ink underline decoration-line decoration-dotted underline-offset-4 transition-colors hover:decoration-ink motion-reduce:transition-none"
+        >
+          {formatCents(product.priceCents)}
+        </button>
+      )}
+      {feedback && (
+        <span
+          role="status"
+          aria-live="polite"
+          title={feedback.text}
+          className={`max-w-full truncate text-[10px] leading-tight ${
+            feedback.ok ? 'text-success' : 'text-red-600 dark:text-red-400'
+          }`}
+        >
+          {feedback.text}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export default function ProductManager({
@@ -110,26 +228,24 @@ export default function ProductManager({
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-3">
-        <section aria-label="Catalog" className="min-w-0 rounded-card border border-line bg-surface">
-          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-            <div>
-              <h2 className="text-sm font-semibold text-ink">Catalog</h2>
-              <p className="text-[11px] text-ink-soft">
-                {products.length} product{products.length === 1 ? '' : 's'}
-              </p>
-            </div>
+        <section aria-label="Catalog" className="min-w-0">
+          <div className="flex items-baseline justify-between gap-3 pb-2">
+            <h2 className="text-sm font-semibold text-ink">Catalog</h2>
+            <p className="text-[11px] text-ink-soft">
+              {products.length} product{products.length === 1 ? '' : 's'}
+            </p>
           </div>
 
           {products.length === 0 ? (
             <EmptyState
               title="No products yet"
               description="Create your first product to start selling."
-              className="m-3"
+              className="py-8"
             />
           ) : (
             <>
               <div
-                className={`sticky top-0 z-10 hidden items-center gap-3 border-b border-line bg-surface-soft px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink lg:grid ${rowGrid}`}
+                className={`hidden items-center gap-3 border-b border-line px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink lg:grid ${rowGrid}`}
               >
                 <span>Product</span>
                 <span>Category</span>
@@ -138,15 +254,14 @@ export default function ProductManager({
                 <span>Status</span>
                 <span className="text-right">Actions</span>
               </div>
-              <ul>
+              <ul className="divide-y divide-line">
                 {products.map((product) => {
                   const low = product.stockQty <= product.minStockAlert;
-                  const priceLabel = formatCents(product.priceCents);
                   const categoryLabel = getCategoryLabel(product.category);
                   return (
                     <li
                       key={product.id}
-                      className={`min-h-14 border-b border-line px-4 py-3 transition-colors hover:bg-surface-soft last:border-b-0 lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${rowGrid}`}
+                      className={`px-1 py-3 transition-colors hover:bg-surface-soft motion-reduce:transition-none lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${rowGrid}`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         {product.imageUrl ? (
@@ -154,12 +269,12 @@ export default function ProductManager({
                             src={product.imageUrl}
                             alt={product.name}
                             loading="lazy"
-                            className="h-8 w-8 shrink-0 rounded-field border border-line object-cover"
+                            className="h-8 w-8 shrink-0 object-cover"
                           />
                         ) : (
                           <span
                             aria-hidden="true"
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-field border border-line bg-surface-soft text-xs font-semibold text-ink-soft"
+                            className="grid h-8 w-8 shrink-0 place-items-center text-xs font-semibold text-ink-soft"
                           >
                             {initialFor(product.category)}
                           </span>
@@ -169,9 +284,7 @@ export default function ProductManager({
                             <p className="truncate text-[13px] font-semibold text-ink">
                               {product.name}
                             </p>
-                            <span className="shrink-0 text-[13px] font-semibold tabular-nums text-ink lg:hidden">
-                              {priceLabel}
-                            </span>
+                            <PriceCell product={product} className="lg:hidden" />
                           </div>
                           <p className="mt-0.5 truncate text-[11px] text-ink-soft lg:hidden">
                             {categoryLabel}
@@ -182,30 +295,32 @@ export default function ProductManager({
                       <span className="hidden truncate text-xs text-ink-soft lg:block">
                         {categoryLabel}
                       </span>
-                      <span className="hidden text-right text-[13px] font-semibold tabular-nums text-ink lg:block">
-                        {priceLabel}
-                      </span>
+                      <PriceCell product={product} className="hidden lg:flex" />
 
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 pl-[42px] lg:contents">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-ink-soft lg:hidden">Stock</span>
-                          <span className="text-[13px] font-semibold tabular-nums text-ink">
+                          <span className="text-[11px] text-ink-soft lg:hidden">
+                            Stock
+                          </span>
+                          <span
+                            className={`text-[13px] font-semibold tabular-nums ${
+                              low ? 'text-amber-700 dark:text-amber-300' : 'text-ink'
+                            }`}
+                          >
                             {product.stockQty}
                           </span>
                           {low && (
                             <span
                               title={`Alert at ${product.minStockAlert}`}
-                              className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-px text-[10px] font-semibold leading-4 text-amber-800 dark:border-amber-700/60 dark:bg-amber-900/20 dark:text-amber-300"
+                              className="text-[10px] font-semibold text-amber-700 dark:text-amber-300"
                             >
                               Low · {product.minStockAlert}
                             </span>
                           )}
                         </div>
                         <span
-                          className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                            product.active
-                              ? 'border-success/30 bg-success-soft text-success'
-                              : 'border-line bg-surface text-ink-soft'
+                          className={`inline-flex w-fit items-center gap-1.5 text-[10px] font-semibold ${
+                            product.active ? 'text-success' : 'text-ink-soft'
                           }`}
                         >
                           <span
