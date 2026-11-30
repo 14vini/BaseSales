@@ -3,11 +3,37 @@ import {
   ok,
   type ActionResult,
   type CheckoutInput,
+  type CheckoutLineInput,
   type CheckoutResultData,
 } from '../../shared/action-types';
 import { CheckoutError, toErrorMessage, ValidationError } from '../../shared/errors';
-import { requireId, requireInt, requirePaymentMethod } from '../../shared/validation';
+import {
+  requireId,
+  requireInt,
+  requirePaymentMethod,
+  requireString,
+} from '../../shared/validation';
 import type { CheckoutRepository } from './repository';
+
+function parseVariantFields(line: CheckoutLineInput): {
+  variantLabel?: string;
+  modifiers?: string;
+} {
+  const detail: { variantLabel?: string; modifiers?: string } = {};
+  if (typeof line.variantLabel === 'string' && line.variantLabel.trim() !== '') {
+    detail.variantLabel = requireString(line.variantLabel, 'variantLabel', 40);
+  }
+  if (line.modifiers !== undefined && line.modifiers !== null) {
+    if (!Array.isArray(line.modifiers) || line.modifiers.length > 4) {
+      throw new ValidationError('modifiers must contain at most 4 items.');
+    }
+    const values = line.modifiers
+      .filter((value): value is string => typeof value === 'string' && value.trim() !== '')
+      .map((value) => requireString(value, 'modifier', 40));
+    if (values.length > 0) detail.modifiers = JSON.stringify(values);
+  }
+  return detail;
+}
 
 /** Function to process a checkout atomically. */
 export async function processCheckout(
@@ -22,6 +48,7 @@ export async function processCheckout(
     const paymentMethod = requirePaymentMethod(input.paymentMethod);
 
     const quantities = new Map<string, number>();
+    const details = new Map<string, { variantLabel?: string; modifiers?: string }>();
     for (const line of input.items) {
       const productId = requireId(line?.productId, 'productId');
       const quantity = requireInt(line?.quantity, 'quantity', 1, 1000);
@@ -30,6 +57,7 @@ export async function processCheckout(
         throw new ValidationError('Too many units for one product.');
       }
       quantities.set(productId, next);
+      if (!details.has(productId)) details.set(productId, parseVariantFields(line));
     }
     if (quantities.size === 0) {
       throw new ValidationError('Cart is empty.');
@@ -60,6 +88,7 @@ export async function processCheckout(
           quantity,
           unitPriceCents: product.priceCents,
           lineTotalCents: product.priceCents * quantity,
+          ...details.get(productId),
         };
       });
       const totalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
@@ -67,11 +96,15 @@ export async function processCheckout(
       const sale = await repository.createSale(tx, {
         totalCents,
         paymentMethod,
-        items: lines.map(({ productId, quantity, unitPriceCents }) => ({
-          productId,
-          quantity,
-          unitPriceCents,
-        })),
+        items: lines.map(
+          ({ productId, quantity, unitPriceCents, variantLabel, modifiers }) => ({
+            productId,
+            quantity,
+            unitPriceCents,
+            variantLabel,
+            modifiers,
+          }),
+        ),
       });
 
       for (const line of lines) {

@@ -7,6 +7,8 @@ export type ActionResult<T = undefined> =
 export interface CheckoutLineInput {
   productId: string;
   quantity: number;
+  variantLabel?: string;
+  modifiers?: string[];
 }
 
 export interface CheckoutInput {
@@ -18,6 +20,35 @@ export interface CheckoutResultData {
   saleId: string;
   totalCents: number;
   itemCount: number;
+}
+
+export interface VoidSaleInput {
+  saleId: string;
+  reason: string;
+}
+
+export interface VoidSaleResultData {
+  saleId: string;
+  restoredUnits: number;
+}
+
+export interface CashSessionResultData {
+  sessionId: string;
+  openedAt: string;
+  openingCents: number;
+  closedAt?: string;
+  expectedCents?: number;
+  closingCents?: number;
+  differenceCents?: number;
+}
+
+export interface StockMovementView {
+  id: string;
+  productId: string;
+  productName: string;
+  delta: number;
+  reason: string;
+  createdAt: string;
 }
 
 export function ok<T>(data: T): ActionResult<T> {

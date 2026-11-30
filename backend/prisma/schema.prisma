@@ -17,8 +17,13 @@ enum PaymentMethod {
   CASH
 }
 
+enum SaleStatus {
+  COMPLETED
+  VOIDED
+}
+
 model Product {
-  id            String      @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
   // String on purpose: categories are defined in brand-config.ts, not in the DB.
   category      String
@@ -26,11 +31,12 @@ model Product {
   priceCents    Int
   stockQty      Int
   minStockAlert Int
-  active        Boolean     @default(true)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  saleItems SaleItem[]
+  saleItems      SaleItem[]
+  stockMovements StockMovement[]
 
   @@index([category])
   @@index([active])
@@ -49,20 +55,48 @@ model Sale {
   totalCents    Int
   paymentMethod PaymentMethod
   createdAt     DateTime      @default(now())
+  status        SaleStatus    @default(COMPLETED)
+  voidedAt      DateTime?
+  voidReason    String?
 
   items SaleItem[]
 }
 
 model SaleItem {
-  id             String @id @default(cuid())
+  id             String  @id @default(cuid())
   saleId         String
   productId      String
   quantity       Int
   unitPriceCents Int
+  variantLabel   String?
+  modifiers      String?
 
   sale    Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
 
   @@index([saleId])
   @@index([productId])
+}
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  productId String
+  delta     Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model CashSession {
+  id              String    @id @default(cuid())
+  openedAt        DateTime  @default(now())
+  closedAt        DateTime?
+  openingCents    Int
+  expectedCents   Int?
+  closingCents    Int?
+  differenceCents Int?
 }

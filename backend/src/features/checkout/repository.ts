@@ -17,6 +17,8 @@ export interface CheckoutSaleLine {
   productId: string;
   quantity: number;
   unitPriceCents: number;
+  variantLabel?: string;
+  modifiers?: string;
 }
 
 export interface CheckoutSaleData {

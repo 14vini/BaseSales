@@ -5,21 +5,29 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import {
   checkCredentials,
+  closeCashSession as runCloseCashSession,
   countOperators,
   createOperator,
   createProduct as runCreateProduct,
   createSession,
   exportSalesCsv as runExportSalesCsv,
   findOperatorByEmail,
+  getStockHistory as runGetStockHistory,
+  openCashSession as runOpenCashSession,
   processCheckout as runCheckout,
   readString,
   restockProduct as runRestockProduct,
   sessionCookieName,
   updateProduct as runUpdateProduct,
   verifyPassword,
+  voidSale as runVoidSale,
   type ActionResult,
+  type CashSessionResultData,
   type CheckoutInput,
   type CheckoutResultData,
+  type StockMovementView,
+  type VoidSaleInput,
+  type VoidSaleResultData,
 } from '@basesales/backend';
 import { getSession } from '@/shared/session';
 
@@ -28,6 +36,7 @@ function revalidateStorePaths() {
   revalidatePath('/');
   revalidatePath('/products');
   revalidatePath('/pos');
+  revalidatePath('/dashboard');
 }
 
 async function signedIn(): Promise<boolean> {
@@ -146,4 +155,38 @@ export async function exportSales(): Promise<ActionResult<string>> {
   } catch {
     return { ok: false, error: 'Could not export sales.' };
   }
+}
+
+export async function voidSale(
+  input: VoidSaleInput,
+): Promise<ActionResult<VoidSaleResultData>> {
+  if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
+  const result = await runVoidSale(input);
+  if (result.ok) revalidateStorePaths();
+  return result;
+}
+
+export async function openCashSession(
+  openingCents: number,
+): Promise<ActionResult<CashSessionResultData>> {
+  if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
+  const result = await runOpenCashSession(openingCents);
+  if (result.ok) revalidateStorePaths();
+  return result;
+}
+
+export async function closeCashSession(
+  closingCents: number,
+): Promise<ActionResult<CashSessionResultData>> {
+  if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
+  const result = await runCloseCashSession(closingCents);
+  if (result.ok) revalidateStorePaths();
+  return result;
+}
+
+export async function getStockHistory(
+  limit = 20,
+): Promise<ActionResult<StockMovementView[]>> {
+  if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
+  return { ok: true, data: await runGetStockHistory(limit) };
 }

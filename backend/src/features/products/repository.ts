@@ -38,10 +38,16 @@ export const productRepository: ProductRepository = {
   },
   async restock(id, quantity) {
     try {
-      return await prisma.product.update({
-        where: { id },
-        data: { stockQty: { increment: quantity } },
-        select: { id: true, stockQty: true },
+      return await prisma.$transaction(async (tx) => {
+        const product = await tx.product.update({
+          where: { id },
+          data: { stockQty: { increment: quantity } },
+          select: { id: true, stockQty: true },
+        });
+        await tx.stockMovement.create({
+          data: { productId: id, delta: quantity, reason: 'RESTOCK' },
+        });
+        return product;
       });
     } catch (error) {
       handleProductError(error);
