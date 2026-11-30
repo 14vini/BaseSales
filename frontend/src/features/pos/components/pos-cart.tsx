@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import {
   brandConfig,
   getCategoryLabel,
@@ -10,6 +10,7 @@ import {
 import { formatCents } from '@basesales/backend/shared/money';
 import { processCheckout } from '@/app/actions';
 import AppShell from '@/shared/ui/AppShell';
+import Button from '@/shared/ui/Button';
 import CategoryTabs from '@/shared/ui/CategoryTabs';
 import EmptyState from '@/shared/ui/EmptyState';
 import OrderPanel from '@/shared/ui/OrderPanel';
@@ -51,6 +52,15 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const [message, setMessage] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!message && !receipt) return;
+    const timeout = window.setTimeout(() => {
+      setMessage('');
+      setReceipt(null);
+    }, 4000);
+    return () => window.clearTimeout(timeout);
+  }, [message, receipt]);
 
   const visibleProducts = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -131,7 +141,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         />
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-5 pb-24 xl:pb-0">
         <CategoryTabs
           categories={categories}
           activeId={activeCategory}
@@ -162,8 +172,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             )}
           </section>
 
-          <aside className="space-y-4 xl:sticky xl:top-5">
-            <section aria-label="Payment method" className="rounded-card border border-line bg-surface p-4 shadow-card">
+          <aside className="sticky top-4 self-start max-h-[calc(100vh-2rem)] space-y-4 overflow-y-auto">
+            <section aria-label="Payment method" className="rounded-card border border-line bg-surface p-4 shadow-soft">
               <h2 className="text-sm font-semibold text-ink">Payment method</h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {brandConfig.paymentMethods.map((method) => {
@@ -179,8 +189,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                       }}
                       className={`rounded-full border px-3 py-2.5 text-sm transition-colors ${
                         selected
-                          ? 'border-accent bg-accent font-semibold text-ink shadow-soft'
-                          : 'border-line bg-surface-soft text-ink-soft hover:border-accent hover:text-ink'
+                          ? 'border-ink bg-ink font-semibold text-white'
+                          : 'border-line bg-surface text-ink hover:border-ink hover:bg-surface-soft'
                       }`}
                     >
                       {method.label}
@@ -218,10 +228,29 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         </div>
       </div>
 
+      <div className="fixed bottom-0 left-36 right-0 z-30 border-t border-line bg-surface/95 px-4 py-3 shadow-soft backdrop-blur-sm sm:left-44 xl:hidden">
+        <div className="mx-auto flex max-w-[1600px] items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold leading-tight text-ink">{formatCents(subtotalCents)}</p>
+            <p className="truncate text-xs text-ink-soft">
+              {getPaymentMethodLabel(paymentMethod)} · {cart.length} item(s)
+            </p>
+          </div>
+          <Button
+            onClick={checkout}
+            disabled={isPending || cart.length === 0}
+            size="sm"
+            className="rounded-full! px-5"
+          >
+            {isPending ? 'Processing…' : 'Finalizar Venda'}
+          </Button>
+        </div>
+      </div>
+
       {(message || receipt) && (
         <div
           role={message ? 'alert' : 'status'}
-          className={`fixed bottom-5 right-5 z-20 max-w-sm rounded-card border px-4 py-3 text-sm shadow-card ${
+          className={`fixed bottom-24 right-5 z-40 max-w-sm rounded-card border px-4 py-3 text-sm shadow-soft xl:bottom-5 ${
             message
               ? 'border-stock bg-surface text-stock'
               : 'border-line bg-surface text-ink'

@@ -42,7 +42,7 @@ export default function OrderPanel({
   children,
 }: OrderPanelProps) {
   return (
-    <section className="rounded-card border border-line bg-surface p-5 shadow-card">
+    <section className="rounded-card border border-line bg-surface p-5 shadow-soft">
       <header className="flex items-center justify-between gap-3">
         <h2 className="font-bold text-ink">{title}</h2>
         <button
@@ -61,9 +61,9 @@ export default function OrderPanel({
           description="Add products to start an order."
         />
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 divide-y divide-line">
           {lines.map((line) => (
-            <li key={line.id} className="flex items-center gap-3">
+            <li key={line.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <span
                 aria-hidden="true"
                 className="tile-gradient grid h-10 w-10 shrink-0 place-items-center rounded-field text-sm font-bold text-ink/70"
@@ -86,7 +86,7 @@ export default function OrderPanel({
         </ul>
       )}
 
-      <div className="mt-5 rounded-tile bg-surface-soft p-4 text-sm">
+      <div className="mt-5 rounded-tile border border-line bg-surface-soft p-4 text-sm">
         <div className="flex items-center justify-between gap-3">
           <span className="text-ink-soft">Subtotal</span>
           <span className="font-semibold text-ink">{subtotalLabel}</span>
@@ -98,13 +98,13 @@ export default function OrderPanel({
             <span className="text-ink">{taxLabel}</span>
           </div>
         )}
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-line pt-3">
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
           <span className="font-semibold text-ink">Total</span>
           <span className="text-lg font-bold text-ink">{totalLabel}</span>
         </div>
       </div>
 
-      <Button className="mt-4 w-full" onClick={onPrimary} disabled={disabled}>
+      <Button className="mt-4 w-full rounded-full!" onClick={onPrimary} disabled={disabled}>
         {primaryLabel}
       </Button>
     </section>
