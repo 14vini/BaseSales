@@ -15,8 +15,8 @@ await page.evaluate(() => {
   localStorage.setItem('basesales-theme', 'light');
 });
 await page.reload({ waitUntil: 'networkidle2' });
-await page.type('input[name="username"]', 'admin');
-await page.type('input[name="password"]', 'admin123');
+await page.type('input[name="username"]', 'admin.qa@basesales.test');
+await page.type('input[name="password"]', 'admin12345');
 await page.click('button[type="submit"]');
 await page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {});
 await page.goto(`${base}/pos`, { waitUntil: 'networkidle2' });
