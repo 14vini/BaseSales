@@ -31,5 +31,6 @@
 | D25 | 2026-12-01 | Features não-IA em 3 waves; CSV e meta diária sem migration na wave 1 | evitar schema changes desnecessários e manter entregas validáveis | ativa |
 | D26 | 2026-12-01 | Fidelidade: 10 selos = 1 recompensa, aplicada dentro da transação de venda | evitar venda sem selo e corrida entre leitura/escrita | ativa |
 | D27 | 2026-12-01 | Offline: fila local com replay ao voltar online; estoque validado no servidor no replay | confiabilidade no balcão sem confiar em preços do cliente | ativa |
+| D28 | 2026-12-01 | Sem botão pulsante: preenchimento verde + check mark no sucesso; verde restrito a estados de sucesso | usuário quer animação com propósito e um toque de cor sem perder a linha luxuosa | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.
