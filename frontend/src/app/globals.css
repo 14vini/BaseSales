@@ -157,6 +157,24 @@ select:focus-visible {
   animation: category-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes pay-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.975);
+  }
+}
+
+.pay-button:active {
+  transform: scale(0.97);
+}
+
+.pay-button[data-busy='true'] {
+  animation: pay-pulse 0.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -164,7 +182,10 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 
-  .rail-glow {
+  .rail-glow,
+  .pay-button[data-busy='true'],
+  .glass-bar,
+  .category-enter {
     animation: none !important;
   }
 }

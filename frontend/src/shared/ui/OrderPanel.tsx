@@ -112,7 +112,12 @@ export default function OrderPanel({
         </div>
       </div>
 
-      <Button className="mt-3 w-full rounded-full!" onClick={onPrimary} disabled={disabled}>
+      <Button
+        className="pay-button mt-3 w-full rounded-full!"
+        onClick={onPrimary}
+        disabled={disabled}
+        data-busy={disabled ? 'true' : undefined}
+      >
         {primaryLabel}
       </Button>
     </section>

@@ -23,7 +23,7 @@ export default function IconButton({
     <button
       type={type}
       aria-label={label}
-      className={`grid shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 ${sizes[size]} ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition-all duration-200 ease-out hover:scale-105 hover:rotate-3 hover:bg-surface-soft hover:text-ink active:scale-90 motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-40 ${sizes[size]} ${className}`}
       {...props}
     >
       {children}
