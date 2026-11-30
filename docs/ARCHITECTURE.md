@@ -43,6 +43,8 @@ frontend/src/
 
 Client Components importam apenas `@basesales/backend/shared/brand-config` e `@basesales/backend/shared/money`. Importar o barrel deles puxaria `prisma`/`pg` para o bundle do navegador (`dns`, `fs`, `net`). Páginas e Server Actions usam o barrel normalmente.
 
+Cada feature tem seu documento em `docs/features/backend/` ou `docs/features/frontend/`, fora de `src/`.
+
 ## Regras de dependência
 
 - `shared` não importa features, Prisma ou Next.

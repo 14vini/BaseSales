@@ -20,6 +20,13 @@ Só quando-independente e com escopos distintos. T1/T2 foram paralelos; T3 depen
 
 Mensagens imperativas curtas em inglês: `add dashboard queries`, `harden dashboard tests and ordering`, `sync lockfile`.
 
+## Documentação por feature
+
+- Cada feature possui `docs/features/{backend,frontend}/<feature>.md`.
+- O documento traz propósito, API, regras, arquivos, dependências, testes, data, commit e confiança.
+- **Toda edição de uma feature atualiza o `.md` correspondente no mesmo commit.** Se a regra mudar, atualizar também `DECISIONS.md`.
+- Nunca criar `.md` dentro de `src/` — documentação fica fora do código.
+
 ## Proibições
 
 - Não alterar arquivos fora do escopo.
