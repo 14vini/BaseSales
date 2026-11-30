@@ -8,9 +8,29 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: Size;
 };
 
+const sheenStyles = `
+@keyframes button-sheen {
+  from { transform: translateX(-120%) skewX(-12deg); }
+  to { transform: translateX(120%) skewX(-12deg); }
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -35% -25%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 40%, color-mix(in oklab, currentColor 16%, transparent) 50%, transparent 60%);
+  transform: translateX(-120%) skewX(-12deg);
+}
+.btn-sheen:hover::after { animation: button-sheen 700ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-sheen:hover::after { animation: none; }
+}
+`;
+
 const variants: Record<Variant, string> = {
-  primary: 'bg-ink text-white shadow-soft hover:bg-ink/90',
-  accent: 'bg-ink text-white shadow-soft hover:bg-ink/90',
+  primary: 'btn-sheen relative isolate overflow-hidden bg-ink text-white shadow-soft hover:bg-ink/90',
+  accent: 'btn-sheen relative isolate overflow-hidden bg-ink text-white shadow-soft hover:bg-ink/90',
   outline: 'border border-line bg-surface text-ink hover:bg-surface-soft',
   ghost: 'text-ink-soft hover:bg-surface-soft hover:text-ink',
 };
@@ -29,10 +49,13 @@ export default function Button({
   ...props
 }: ButtonProps) {
   return (
-    <button
-      type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-field font-semibold transition-all duration-200 ease-out hover:-translate-y-px active:scale-[0.97] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${variants[variant]} ${sizes[size]} ${className}`}
-      {...props}
-    />
+    <>
+      <style href="button-sheen" precedence="default">{sheenStyles}</style>
+      <button
+        type={type}
+        className={`inline-flex items-center justify-center gap-2 rounded-field font-semibold transition-all duration-200 ease-out hover:-translate-y-px active:scale-[0.97] motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${variants[variant]} ${sizes[size]} ${className}`}
+        {...props}
+      />
+    </>
   );
 }

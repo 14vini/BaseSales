@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 
 type Product = {
   id: string;
@@ -18,6 +19,10 @@ type ProductCardProps = {
   lowStock?: boolean;
   outOfStock?: boolean;
 };
+
+const ringStyle = {
+  '--add-ring': 'color-mix(in oklab, var(--color-success, var(--color-ink)) 32%, transparent)',
+} as CSSProperties;
 
 function initialFor(category: string) {
   return category.trim().charAt(0).toUpperCase() || 'B';
@@ -42,12 +47,12 @@ export default function ProductCard({
   const imageSrc = imageUrl || placeholderFor(product.category);
 
   return (
-    <article className="rounded-card border border-line bg-surface p-1.5">
-      <div className="relative flex h-20 items-center justify-center overflow-hidden rounded-tile tile-gradient">
+    <article className="overflow-hidden rounded-card border border-line bg-surface transition duration-200 hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 motion-reduce:transform-none">
+      <div className="tile-gradient relative grid h-24 place-items-center overflow-hidden rounded-t-tile">
         {imageFailed ? (
           <span
             aria-hidden="true"
-            className="text-4xl leading-none text-ink/70"
+            className="text-3xl leading-none text-ink/70"
             style={{ fontFamily: 'var(--font-elegant), ui-serif, serif' }}
           >
             {initialFor(product.category)}
@@ -66,7 +71,8 @@ export default function ProductCard({
           onClick={onAdd}
           disabled={isOutOfStock}
           aria-label={`Add ${product.name}`}
-          className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-ink text-white enabled:hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-ink-soft"
+          style={ringStyle}
+          className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-ink text-white ring-0 ring-[var(--add-ring)] transition-all duration-200 ease-out enabled:hover:ring-[3px] enabled:active:scale-90 enabled:active:ring-4 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-ink-soft motion-reduce:transform-none"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
             <path d="M12 5v14M5 12h14" strokeLinecap="round" />
@@ -74,18 +80,17 @@ export default function ProductCard({
         </button>
       </div>
 
-      <div className="mt-1.5 flex items-baseline justify-between gap-2">
-        <h3 className="line-clamp-2 min-w-0 text-[13px] font-semibold text-ink">{product.name}</h3>
-        <span className="shrink-0 text-[13px] font-bold text-ink">{priceLabel}</span>
-      </div>
-
-      <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px]">
-        <span className="truncate capitalize text-ink-soft">{product.category}</span>
-        {isOutOfStock ? (
-          <span className="shrink-0 font-semibold text-ink">Out of stock</span>
-        ) : lowStock ? (
-          <span className="shrink-0 font-semibold text-ink">Low · {product.stockQty}</span>
-        ) : null}
+      <div className="flex flex-col gap-1 p-3">
+        <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug text-ink">{product.name}</h3>
+        <span className="text-[13px] font-bold text-ink">{priceLabel}</span>
+        <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
+          <span className="truncate capitalize">{product.category}</span>
+          {isOutOfStock ? (
+            <span className="shrink-0">Out of stock</span>
+          ) : lowStock ? (
+            <span className="shrink-0">Low · {product.stockQty}</span>
+          ) : null}
+        </div>
       </div>
     </article>
   );
