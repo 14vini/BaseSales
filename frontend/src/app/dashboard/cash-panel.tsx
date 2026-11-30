@@ -5,6 +5,8 @@ import { formatCents } from '@basesales/backend/shared/money';
 import { closeCashSession, openCashSession } from '@/app/actions';
 
 type Field = 'opening' | 'closing';
+type Tone = 'neutral' | 'error' | 'warning' | 'success';
+type Feedback = { text: string; tone: Tone };
 
 function parseAmount(value: string): number | null {
   const text = value.trim();
@@ -18,43 +20,49 @@ export default function CashPanel() {
   const [opening, setOpening] = useState('');
   const [closing, setClosing] = useState('');
   const [pending, setPending] = useState<Field | null>(null);
-  const [result, setResult] = useState('');
-  const [isError, setIsError] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>({ text: '', tone: 'neutral' });
 
   async function submit(field: Field) {
     const cents = parseAmount(field === 'opening' ? opening : closing);
     if (cents === null) {
-      setResult(`Enter a valid ${field} amount.`);
-      setIsError(true);
+      setFeedback({ text: `Enter a valid ${field} amount.`, tone: 'error' });
       return;
     }
 
     setPending(field);
-    setResult('');
-    setIsError(false);
+    setFeedback({ text: '', tone: 'neutral' });
     try {
       const response =
         field === 'opening' ? await openCashSession(cents) : await closeCashSession(cents);
       if (!response.ok) {
-        setResult(response.error);
-        setIsError(true);
+        setFeedback({ text: response.error, tone: 'error' });
         return;
       }
       const data = response.data;
-      setResult(
-        field === 'opening'
-          ? `Opened ${formatCents(data.openingCents)}.`
-          : `Expected ${formatCents(data.expectedCents ?? 0)} · Difference ${formatCents(
-              data.differenceCents ?? 0,
-            )}.`,
-      );
+      if (field === 'opening') {
+        setFeedback({ text: `Opened ${formatCents(data.openingCents)}.`, tone: 'neutral' });
+        return;
+      }
+
+      const difference = data.differenceCents ?? 0;
+      if (difference !== 0) {
+        setFeedback({
+          text: `Drawer does not balance · Difference ${formatCents(difference)}.`,
+          tone: 'warning',
+        });
+      } else {
+        setFeedback({
+          text: `Drawer balances · ${formatCents(data.closingCents ?? data.openingCents)} counted.`,
+          tone: 'success',
+        });
+      }
     } finally {
       setPending(null);
     }
   }
 
   const buttonClass =
-    'rounded-full border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50';
+    'rounded-full border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
   const inputClass =
     'w-24 rounded-full border border-line bg-surface px-3 py-1.5 text-sm tabular-nums text-ink placeholder:text-ink-soft';
 
@@ -115,12 +123,33 @@ export default function CashPanel() {
           {pending === 'closing' ? 'Closing…' : 'Close'}
         </button>
       </div>
-      <p
-        role={isError ? 'alert' : 'status'}
-        className="mt-2 min-h-4 text-xs text-ink-soft tabular-nums"
-      >
-        {result}
-      </p>
+
+      {feedback.tone === 'warning' ? (
+        <div
+          role="alert"
+          className="mt-3 flex items-center gap-2 rounded-tile border border-line bg-page-deep px-3 py-2 text-xs font-semibold text-ink shadow-soft"
+        >
+          <span
+            aria-hidden="true"
+            className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-ink text-[10px] font-bold text-white"
+          >
+            !
+          </span>
+          {feedback.text}
+        </div>
+      ) : feedback.tone === 'success' ? (
+        <p role="status" className="mt-2 flex min-h-4 items-center gap-2 text-xs text-success">
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" />
+          {feedback.text}
+        </p>
+      ) : (
+        <p
+          role={feedback.tone === 'error' ? 'alert' : 'status'}
+          className="mt-2 min-h-4 text-xs text-ink-soft tabular-nums"
+        >
+          {feedback.text}
+        </p>
+      )}
     </section>
   );
 }
