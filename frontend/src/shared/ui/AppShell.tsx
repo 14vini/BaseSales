@@ -55,13 +55,13 @@ export default function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
-          <header className="glass-bar sticky top-3 z-30 mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-white/60 bg-white/70 px-5 py-4 shadow-[0_12px_34px_-22px_rgba(0,0,0,0.5)] backdrop-blur-xl backdrop-saturate-150 sm:px-7">
-            <div className="flex items-center gap-2.5">
+          <header className="glass-bar sticky top-3 z-30 mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-white/60 bg-white/70 px-5 py-4 shadow-[0_12px_34px_-22px_rgba(0,0,0,0.5)] backdrop-blur-lg backdrop-saturate-150 sm:px-7">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="Home">
               <span className="grid h-8 w-8 place-items-center rounded-field bg-ink text-sm font-bold text-white">
                 {title.charAt(0)}
               </span>
               <span className="wordmark text-lg text-ink">{title}</span>
-            </div>
+            </Link>
 
             {search && (
               <div className="order-3 w-full sm:order-none sm:mx-auto sm:w-auto sm:max-w-xl sm:flex-1">
