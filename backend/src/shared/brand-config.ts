@@ -20,6 +20,7 @@ export interface PaymentMethodOption {
 
 export const brandConfig = {
   storeName: 'BaseSales Bakery & Coffee',
+  logoText: 'BaseSale',
   tagline: 'Fresh bread, cakes and coffee',
   locale: 'pt-BR',
 
