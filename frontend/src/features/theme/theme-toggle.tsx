@@ -17,17 +17,10 @@ function readStoredTheme(): Theme | null {
 
 export default function ThemeToggle() {
   useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    /* Only an explicit user choice is honoured. The OS preference is never
+       consulted: without a stored choice the app stays in its calm-light base. */
     const stored = readStoredTheme();
-    document.documentElement.dataset.theme = stored ?? (media.matches ? 'dark' : 'light');
-
-    function onSystemChange(event: MediaQueryListEvent) {
-      if (readStoredTheme()) return;
-      document.documentElement.dataset.theme = event.matches ? 'dark' : 'light';
-    }
-
-    media.addEventListener('change', onSystemChange);
-    return () => media.removeEventListener('change', onSystemChange);
+    document.documentElement.dataset.theme = stored ?? 'light';
   }, []);
 
   function toggle() {
@@ -46,14 +39,14 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label="Toggle dark mode"
       title="Toggle dark mode"
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition duration-200 hover:scale-105 hover:rotate-6 hover:bg-surface-soft hover:text-ink active:scale-95 motion-reduce:transform-none"
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition-[background-color,border-color,color,transform] duration-[var(--motion-hover)] ease-out hover:border-line-strong hover:bg-surface-soft hover:text-ink active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
     >
       <svg
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
-        className="hidden h-4 w-4 animate-[surface-in_0.28s_cubic-bezier(0.22,1,0.36,1)] dark:block motion-reduce:animate-none"
+        className="hidden h-4 w-4 dark:block"
         aria-hidden="true"
       >
         <path
@@ -66,7 +59,7 @@ export default function ThemeToggle() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
-        className="h-4 w-4 animate-[surface-in_0.28s_cubic-bezier(0.22,1,0.36,1)] dark:hidden motion-reduce:animate-none"
+        className="h-4 w-4 dark:hidden"
         aria-hidden="true"
       >
         <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" strokeLinejoin="round" />
