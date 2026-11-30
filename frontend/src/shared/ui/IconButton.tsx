@@ -90,7 +90,7 @@ export default function IconButton({
           play();
           onPointerDown?.(event);
         }}
-        className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-surface text-ink-soft transition-all duration-200 ease-out enabled:hover:scale-105 enabled:hover:rotate-3 enabled:hover:bg-surface-soft enabled:hover:text-ink enabled:active:scale-90 motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-40 ${sizes[size]} ${className}`}
+        className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-brand-line bg-brand-soft text-brand-ink transition-all duration-200 ease-out enabled:hover:scale-105 enabled:hover:rotate-3 enabled:hover:bg-brand enabled:hover:text-on-brand enabled:active:scale-90 enabled:active:bg-brand-deep motion-reduce:transform-none disabled:cursor-not-allowed disabled:opacity-40 ${sizes[size]} ${className}`}
         {...props}
       >
         {pulse > 0 && <span key={`ripple-${pulse}`} aria-hidden="true" className="icon-ripple" />}

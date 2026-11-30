@@ -56,13 +56,13 @@ export default function OrderPanel({
   const state = success ? 'success' : busy ? 'processing' : 'idle';
 
   return (
-    <section className="rounded-card border border-line bg-surface p-4 shadow-soft">
+    <section className="border-y border-line py-3">
       <header className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
         <button
           type="button"
           onClick={onClear}
-          className="text-xs text-ink-soft transition-colors hover:text-ink"
+          className="text-sm text-ink-soft transition-colors hover:text-brand-ink"
         >
           Clear All
         </button>
@@ -70,24 +70,24 @@ export default function OrderPanel({
 
       {lines.length === 0 ? (
         <EmptyState
-          className="mt-3 !rounded-tile !px-4 !py-3"
+          className="mt-3 !rounded-none !border-0 !bg-transparent !px-0 !py-3"
           title="No items yet"
           description="Add products to start an order."
         />
       ) : (
         <ul className="mt-3 divide-y divide-line">
           {lines.map((line) => (
-            <li key={line.id} className="flex items-center gap-2 py-2 first:pt-0 last:pb-0">
+            <li key={line.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <img
                 src={line.imageUrl || placeholderFor(line.category)}
                 alt={line.name}
                 loading="lazy"
-                className="tile-gradient h-9 w-9 shrink-0 rounded-field object-cover"
+                className="tile-gradient h-11 w-11 shrink-0 rounded-field object-cover"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-ink">{line.name}</p>
-                <p className="truncate text-xs text-ink-soft">{line.subtitle}</p>
-                <p className="text-sm font-bold text-ink">{line.priceLabel}</p>
+                <p className="truncate text-[15px] font-semibold text-ink">{line.name}</p>
+                <p className="truncate text-sm text-ink-soft">{line.subtitle}</p>
+                <p className="text-[15px] font-bold text-brand-ink">{line.priceLabel}</p>
               </div>
               <QtyStepper
                 value={line.quantity}
@@ -100,21 +100,21 @@ export default function OrderPanel({
         </ul>
       )}
 
-      <div className="mt-3 rounded-tile border border-line bg-surface-soft p-3 text-sm">
-        <div className="flex items-center justify-between gap-3">
+      <div className="mt-3 border-t border-line pt-3 text-[15px]">
+        <div className="flex items-center justify-between gap-3 py-1">
           <span className="text-ink-soft">Subtotal</span>
-          <span className="font-semibold text-ink">{subtotalLabel}</span>
+          <span className="font-medium text-ink tabular-nums">{subtotalLabel}</span>
         </div>
         {children}
         {taxLabel && (
-          <div className="mt-1.5 flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 py-1">
             <span className="text-ink-soft">Tax</span>
-            <span className="text-ink">{taxLabel}</span>
+            <span className="text-ink tabular-nums">{taxLabel}</span>
           </div>
         )}
-        <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2">
-          <span className="font-semibold text-ink">Total</span>
-          <span className="text-lg font-bold text-ink">{totalLabel}</span>
+        <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-3">
+          <span className="text-base font-semibold text-ink">Total</span>
+          <span className="text-xl font-bold text-ink tabular-nums">{totalLabel}</span>
         </div>
       </div>
 

@@ -6,7 +6,7 @@ import ThemeToggle from '@/features/theme/theme-toggle';
 
 type AppShellProps = {
   children: ReactNode;
-  active: 'pos' | 'products' | 'dashboard';
+  active: 'pos' | 'tables' | 'delivery' | 'products' | 'dashboard';
   search?: ReactNode;
   title?: string;
 };
@@ -20,6 +20,29 @@ const navItems = [
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4 shrink-0">
         <path d="M4 8h16l-1.3 12H5.3L4 8Z" strokeLinejoin="round" />
         <path d="M9 8V6a3 3 0 0 1 6 0v2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'tables',
+    href: '/tables',
+    label: 'Tables',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4 shrink-0">
+        <rect x="3" y="4" width="18" height="16" rx="2" strokeLinejoin="round" />
+        <path d="M3 10h18M10 10v10" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'delivery',
+    href: '/delivery',
+    label: 'Delivery',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4 shrink-0">
+        <path d="M3 6h11v11H3V6ZM14 9h4l3 3v5h-7V9Z" strokeLinejoin="round" />
+        <circle cx="7" cy="19" r="1.8" />
+        <circle cx="17" cy="19" r="1.8" />
       </svg>
     ),
   },

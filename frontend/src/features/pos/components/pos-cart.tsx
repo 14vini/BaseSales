@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import type { ServiceTypeId } from '@basesales/backend';
 import {
   brandConfig,
   getCategoryLabel,
@@ -10,13 +11,14 @@ import {
   type PaymentMethodId,
 } from '@basesales/backend/shared/brand-config';
 import { formatCents } from '@basesales/backend/shared/money';
-import { processCheckout } from '@/app/actions';
+import { getTables, processCheckout } from '@/app/actions';
 import {
   OFFLINE_SYNC_EVENT,
   createQueueId,
   dequeue,
   enqueue,
   readQueue,
+  type QueuedCheckout,
 } from '@/features/offline/offline-queue';
 import AppShell from '@/shared/ui/AppShell';
 import Button from '@/shared/ui/Button';
@@ -37,6 +39,8 @@ type PosProduct = {
   imageUrl: string | null;
   lowStock: boolean;
 };
+
+type PosTable = { id: string; number: number; label: string };
 
 type ReceiptLine = {
   name: string;
@@ -61,6 +65,13 @@ const categories = [
   })),
 ];
 
+const serviceModes: { id: ServiceTypeId; label: string }[] = [
+  { id: 'COUNTER', label: 'Counter' },
+  { id: 'DINE_IN', label: 'Dine In' },
+  { id: 'TAKE_AWAY', label: 'Take Away' },
+  { id: 'DELIVERY', label: 'Delivery' },
+];
+
 const sizes = ['Tall', 'Grande', 'Venti', 'Trenta'];
 
 const favouriteCategoryIds = ['coffee', 'breads'];
@@ -81,6 +92,12 @@ const LAST_SALE_KEY = 'basesales:last-sale';
 
 type SavedSaleLine = { productId: string; quantity: number };
 type SavedSale = { items: SavedSaleLine[]; paymentMethod: PaymentMethodId };
+
+type QueuedServiceCheckout = QueuedCheckout & {
+  serviceType?: ServiceTypeId;
+  tableId?: string;
+  customerName?: string;
+};
 
 function readLastSale(products: PosProduct[]): SavedSale | null {
   try {
@@ -172,6 +189,11 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const [size, setSize] = useState(sizes[0]);
   const [plantMilk, setPlantMilk] = useState(false);
   const [customerPhone, setCustomerPhone] = useState('');
+  const [serviceType, setServiceType] = useState<ServiceTypeId>('COUNTER');
+  const [tableId, setTableId] = useState('');
+  const [tables, setTables] = useState<PosTable[]>([]);
+  const [customerName, setCustomerName] = useState('');
+  const [tableNotice, setTableNotice] = useState('');
   const [online, setOnline] = useState(true);
   const [message, setMessage] = useState('');
   const [syncNotice, setSyncNotice] = useState('');
@@ -192,6 +214,14 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const sheetWasOpenRef = useRef(false);
 
   const phoneDigits = customerPhone.replace(/\D/g, '');
+  const serviceFields = useMemo(
+    () => ({
+      serviceType,
+      ...(serviceType === 'DINE_IN' && tableId ? { tableId } : {}),
+      ...(customerName.trim() ? { customerName: customerName.trim() } : {}),
+    }),
+    [serviceType, tableId, customerName],
+  );
 
   useEffect(() => {
     function update() {
@@ -216,6 +246,26 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       active = false;
     };
   }, [products]);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const result = await getTables();
+        if (!active) return;
+        if (result.ok) {
+          setTables(result.data);
+        } else {
+          setTableNotice('Tables are unavailable right now.');
+        }
+      } catch {
+        if (active) setTableNotice('Tables are unavailable right now.');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!message && !showSuccessToast && !syncNotice) return;
@@ -386,13 +436,15 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     }));
 
     if (!online) {
-      enqueue({
+      const queued: QueuedServiceCheckout = {
         id: createQueueId(),
         items,
         paymentMethod,
         ...(phoneDigits ? { customerPhone: phoneDigits } : {}),
+        ...serviceFields,
         queuedAt: new Date().toISOString(),
-      });
+      };
+      enqueue(queued);
       const saved: SavedSale = {
         items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
         paymentMethod,
@@ -415,6 +467,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         items,
         paymentMethod,
         ...(phoneDigits ? { customerPhone: phoneDigits } : {}),
+        ...serviceFields,
       });
       if (result.ok) {
         const saved: SavedSale = {
@@ -453,12 +506,12 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         setCheckoutSuccess(false);
       }
     });
-  }, [cart, paymentMethod, size, plantMilk, phoneDigits, online, clearSuccessTimer, clearAddedNotice]);
+  }, [cart, paymentMethod, size, plantMilk, phoneDigits, serviceFields, online, clearSuccessTimer, clearAddedNotice]);
 
   const syncQueue = useCallback(() => {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
     if (syncingRef.current) return;
-    const queue = readQueue();
+    const queue = readQueue() as QueuedServiceCheckout[];
     if (queue.length === 0) return;
 
     syncingRef.current = true;
@@ -475,6 +528,9 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             items: entry.items,
             paymentMethod: entry.paymentMethod,
             ...(entry.customerPhone ? { customerPhone: entry.customerPhone } : {}),
+            ...(entry.serviceType ? { serviceType: entry.serviceType } : {}),
+            ...(entry.tableId ? { tableId: entry.tableId } : {}),
+            ...(entry.customerName ? { customerName: entry.customerName } : {}),
           });
           if (!result.ok) {
             failure = result.error;
@@ -652,6 +708,89 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       }
     >
       <div className="space-y-5 pb-24 xl:pb-0">
+        <section
+          aria-label="Service details"
+          className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-tile border border-line bg-surface px-3 py-2.5"
+        >
+          <div role="group" aria-label="Service mode" className="flex min-w-0 flex-wrap items-center gap-1">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+              Service
+            </span>
+            {serviceModes.map((mode) => {
+              const selected = mode.id === serviceType;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setServiceType(mode.id);
+                    setTableNotice('');
+                  }}
+                  className={`rounded-full border px-2.5 py-1 text-xs transition-colors motion-reduce:transition-none ${
+                    selected
+                      ? 'border-success bg-success font-semibold text-on-success'
+                      : 'border-line bg-surface text-ink-soft hover:border-success hover:text-ink'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {serviceType === 'DINE_IN' && (
+            <div className="flex min-w-0 items-center gap-2">
+              <label htmlFor="pos-table" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+                Table
+              </label>
+              <select
+                id="pos-table"
+                aria-label="Select a table"
+                value={tableId}
+                onChange={(event) => {
+                  setTableId(event.target.value);
+                  setTableNotice('');
+                }}
+                className="max-w-full rounded-field border border-line bg-surface px-2 py-1 text-xs text-ink outline-none focus:border-ink"
+              >
+                <option value="">Select a table</option>
+                {tables.map((table) => (
+                  <option key={table.id} value={table.id}>
+                    T{table.number} · {table.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="flex min-w-0 items-center gap-2">
+            <label
+              htmlFor="pos-customer-name"
+              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft"
+            >
+              Customer name
+            </label>
+            <input
+              id="pos-customer-name"
+              type="text"
+              maxLength={80}
+              autoComplete="name"
+              aria-label="Customer name (optional)"
+              placeholder="Optional"
+              value={customerName}
+              onChange={(event) => setCustomerName(event.target.value)}
+              className="w-32 min-w-0 rounded-field border border-line bg-surface px-2 py-1 text-xs text-ink outline-none placeholder:text-ink-soft focus:border-ink"
+            />
+          </div>
+
+          {serviceType === 'DINE_IN' && tableNotice && (
+            <p role="status" className="w-full text-xs text-danger">
+              {tableNotice}
+            </p>
+          )}
+        </section>
+
         {favourites.length > 0 && (
           <div role="group" aria-label="Quick add" className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
@@ -810,8 +949,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
           </section>
 
           <aside className="sticky top-24 hidden self-start space-y-4 overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
-            <section aria-label="Payment method" className="rounded-card border border-line bg-surface p-4 shadow-soft">
-              <h2 className="text-sm font-semibold text-ink">Payment method</h2>
+            <section aria-label="Payment method" className="border-y border-line py-3">
+              <h2 className="text-base font-semibold text-ink">Payment method</h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {brandConfig.paymentMethods.map((method, index) => {
                   const selected = method.id === paymentMethod;
@@ -825,10 +964,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                         setPaymentMethod(method.id);
                         setMessage('');
                       }}
-                      className={`rounded-full border px-3 py-2.5 text-sm transition-colors ${
+                      className={`rounded-full border px-4 py-3 text-[15px] font-medium transition-colors ${
                         selected
-                          ? 'border-ink bg-ink font-semibold text-white'
-                          : 'border-line bg-surface text-ink hover:border-ink hover:bg-surface-soft'
+                          ? 'border-brand bg-brand font-semibold text-on-brand'
+                          : 'border-line bg-surface text-ink hover:border-brand-line hover:bg-brand-soft'
                       }`}
                     >
                       {method.label}
@@ -917,10 +1056,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                         setPaymentMethod(method.id);
                         setMessage('');
                       }}
-                      className={`rounded-full border px-3 py-2 text-xs transition-colors motion-reduce:transition-none ${
+                      className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none ${
                         selected
-                          ? 'border-ink bg-ink font-semibold text-white'
-                          : 'border-line bg-surface text-ink hover:border-ink hover:bg-surface-soft'
+                          ? 'border-brand bg-brand font-semibold text-on-brand'
+                          : 'border-line bg-surface text-ink hover:border-brand-line hover:bg-brand-soft'
                       }`}
                     >
                       {method.label}

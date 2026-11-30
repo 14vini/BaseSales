@@ -29,10 +29,11 @@ const sheenStyles = `
 `;
 
 const variants: Record<Variant, string> = {
-  primary: 'btn-sheen relative isolate overflow-hidden bg-ink text-white shadow-soft hover:bg-ink/90',
-  accent: 'btn-sheen relative isolate overflow-hidden bg-ink text-white shadow-soft hover:bg-ink/90',
-  outline: 'border border-line bg-surface text-ink hover:bg-surface-soft',
-  ghost: 'text-ink-soft hover:bg-surface-soft hover:text-ink',
+  /* Brand green is reserved for primary/active actions; outline + ghost stay neutral. */
+  primary: 'btn-sheen relative isolate overflow-hidden bg-brand text-on-brand shadow-soft hover:bg-brand-deep active:bg-brand-deep',
+  accent: 'btn-sheen relative isolate overflow-hidden bg-brand text-on-brand shadow-soft hover:bg-brand-deep active:bg-brand-deep',
+  outline: 'border border-line bg-surface text-ink hover:border-brand-line hover:bg-surface-soft',
+  ghost: 'text-ink-soft hover:bg-brand-soft hover:text-brand-ink',
 };
 
 const sizes: Record<Size, string> = {

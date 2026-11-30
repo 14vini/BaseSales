@@ -14,6 +14,15 @@
   --color-stock: #16161a;
   --color-rail: #17171a;
 
+  /* Brand green is for navigation, active states and primary actions only.
+     It is deliberately distinct from --color-success, which keeps its status meaning. */
+  --color-brand: #16834b;
+  --color-brand-deep: #0f6b3b;
+  --color-brand-soft: #e7f4eb;
+  --color-brand-line: #bcdfc9;
+  --color-brand-ink: #14663a;
+  --color-on-brand: #ffffff;
+
   /* Status hue never flips between themes; only lightness is tuned per theme. */
   --color-success: #237a4b;
   --color-success-soft: #e6f4ea;
@@ -30,9 +39,9 @@
   --color-on-warning: #ffffff;
   --color-on-info: #ffffff;
 
-  /* Neutral loading fill + sheen — stronger than surface-soft, still quiet. */
-  --color-skeleton: #e4e4df;
-  --color-skeleton-sheen: #f6f6f3;
+  /* Loading fill + sheen — quiet, with the faintest mint cast. */
+  --color-skeleton: #e8efe9;
+  --color-skeleton-sheen: #f5f8f5;
 
   --font-ui: var(--font-display), ui-sans-serif, system-ui, sans-serif;
 
@@ -64,6 +73,15 @@
   --color-stock: #f5f4f1;
   --color-rail: #101012;
 
+  /* Brand green on dark stays green (never inverted to a neutral); a lighter fill
+     carries dark foreground text so solid actions remain high contrast. */
+  --color-brand: #4ad28b;
+  --color-brand-deep: #6fe0a6;
+  --color-brand-soft: #17352a;
+  --color-brand-line: #2e6d4c;
+  --color-brand-ink: #8ee7b2;
+  --color-on-brand: #0c1f16;
+
   /* Same meanings as light: red = problem, green = OK, amber = warning, blue = info. */
   --color-success: #5ccf93;
   --color-success-soft: #163026;
@@ -79,11 +97,12 @@
   --color-on-warning: #141416;
   --color-on-info: #141416;
 
-  --color-skeleton: #34343a;
-  --color-skeleton-sheen: #484850;
+  --color-skeleton: #2d362f;
+  --color-skeleton-sheen: #3b473e;
 }
 
-/* In dark, the primary action stays a high-contrast light-on-dark accent button. */
+/* Monochrome buttons outside the shared Button keep their light-on-dark contrast in dark mode;
+   brand buttons use the token pairs above instead. */
 :root[data-theme='dark'] .bg-ink.text-white:not(:disabled) {
   background-color: var(--color-accent);
   color: var(--color-page);
@@ -120,7 +139,7 @@
   left: -10rem;
   width: 44rem;
   height: 30rem;
-  background: var(--color-accent-soft);
+  background: var(--color-brand-soft);
 }
 
 /* Soft ambient light drifting behind the navigation rail. */
