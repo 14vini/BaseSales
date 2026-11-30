@@ -57,6 +57,12 @@ export default async function Home() {
         >
           Manage products
         </Link>
+        <Link
+          href="/dashboard"
+          className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-medium hover:bg-slate-100"
+        >
+          Dashboard
+        </Link>
       </nav>
     </main>
   );

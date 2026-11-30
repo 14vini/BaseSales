@@ -21,9 +21,14 @@ export default async function RootLayout({
         {session && (
           <header className="border-b bg-white">
             <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3 text-sm">
-              <Link href="/" className="font-medium hover:underline">
-                {brandConfig.storeName}
-              </Link>
+              <div className="flex items-center gap-4">
+                <Link href="/" className="font-medium hover:underline">
+                  {brandConfig.storeName}
+                </Link>
+                <Link href="/dashboard" className="text-slate-600 hover:underline">
+                  Dashboard
+                </Link>
+              </div>
               <div className="flex items-center gap-4">
                 <span className="text-slate-500">{session.subject}</span>
                 <form action={logout}>
