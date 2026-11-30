@@ -1,0 +1,114 @@
+/* POS receipt: hidden on screen, printed as a clean monochrome block. */
+
+.receipt-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: var(--color-surface) !important;
+    color: var(--color-ink) !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-print,
+  .receipt-print * {
+    visibility: visible;
+  }
+
+  .receipt-print {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 80mm;
+    max-width: 100%;
+    color: var(--color-ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .receipt-head {
+    border-bottom: 1px solid var(--color-line);
+    padding-bottom: 8px;
+    text-align: center;
+  }
+
+  .receipt-store {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .receipt-tagline {
+    margin-top: 2px;
+    color: var(--color-ink-soft);
+  }
+
+  .receipt-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  .receipt-meta div {
+    display: flex;
+    gap: 4px;
+  }
+
+  .receipt-meta dt {
+    color: var(--color-ink-soft);
+  }
+
+  .receipt-meta dd {
+    margin: 0;
+  }
+
+  .receipt-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .receipt-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .receipt-item span:last-child {
+    white-space: nowrap;
+  }
+
+  .receipt-total {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--color-line);
+    margin-top: 8px;
+    padding-top: 8px;
+    font-weight: 700;
+  }
+
+  .receipt-payment {
+    margin-top: 8px;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt-print,
+  .receipt-print * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

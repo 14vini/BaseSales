@@ -1,13 +1,15 @@
-import type { InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, Ref } from 'react';
 
 type SearchFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   label?: string;
+  ref?: Ref<HTMLInputElement>;
 };
 
 export default function SearchField({
   label = 'Search',
   placeholder = 'Search for coffee, food etc',
   className = '',
+  ref,
   ...props
 }: SearchFieldProps) {
   return (
@@ -24,6 +26,7 @@ export default function SearchField({
         <path d="m16 16 4 4" strokeLinecap="round" />
       </svg>
       <input
+        ref={ref}
         type="search"
         aria-label={label}
         placeholder={placeholder}

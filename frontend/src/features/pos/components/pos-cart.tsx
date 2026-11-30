@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   brandConfig,
   getCategoryLabel,
@@ -16,6 +17,7 @@ import EmptyState from '@/shared/ui/EmptyState';
 import OrderPanel from '@/shared/ui/OrderPanel';
 import ProductCard from '@/shared/ui/ProductCard';
 import SearchField from '@/shared/ui/SearchField';
+import './receipt.css';
 
 type PosProduct = {
   id: string;
@@ -27,11 +29,19 @@ type PosProduct = {
   lowStock: boolean;
 };
 
+type ReceiptLine = {
+  name: string;
+  quantity: number;
+  priceLabel: string;
+};
+
 type Receipt = {
   saleId: string;
   totalCents: number;
   itemCount: number;
   method: PaymentMethodId;
+  createdAt: string;
+  lines: ReceiptLine[];
 };
 
 const categories = [
@@ -42,6 +52,24 @@ const categories = [
   })),
 ];
 
+const shortcutHints = [
+  { keys: '/', label: 'Search' },
+  { keys: '1–4', label: 'Payment' },
+  { keys: 'Enter', label: 'Checkout' },
+  { keys: 'Esc', label: 'Clear' },
+];
+
+const SCAN_GAP_MS = 60;
+const SCAN_MIN_CHARS = 2;
+const emptyScan = { startedAt: 0, lastAt: 0, count: 0 };
+
+function formatReceiptDate(iso: string) {
+  return new Intl.DateTimeFormat(brandConfig.locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(iso));
+}
+
 export default function PosCart({ products }: { products: PosProduct[] }) {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [activeCategory, setActiveCategory] = useState('all');
@@ -51,16 +79,19 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   );
   const [message, setMessage] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const searchRef = useRef<HTMLInputElement>(null);
+  const scanRef = useRef({ ...emptyScan });
 
   useEffect(() => {
-    if (!message && !receipt) return;
+    if (!message && !showSuccessToast) return;
     const timeout = window.setTimeout(() => {
       setMessage('');
-      setReceipt(null);
+      setShowSuccessToast(false);
     }, 4000);
     return () => window.clearTimeout(timeout);
-  }, [message, receipt]);
+  }, [message, showSuccessToast]);
 
   const visibleProducts = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -74,9 +105,13 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     });
   }, [products, activeCategory, query]);
 
-  const cart = products
-    .filter((product) => (quantities[product.id] ?? 0) > 0)
-    .map((product) => ({ product, quantity: quantities[product.id] }));
+  const cart = useMemo(
+    () =>
+      products
+        .filter((product) => (quantities[product.id] ?? 0) > 0)
+        .map((product) => ({ product, quantity: quantities[product.id] })),
+    [products, quantities],
+  );
   const subtotalCents = cart.reduce(
     (sum, line) => sum + line.product.priceCents * line.quantity,
     0,
@@ -109,7 +144,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     setMessage('');
   }
 
-  function checkout() {
+  const checkout = useCallback(() => {
     if (cart.length === 0) return;
     startTransition(async () => {
       const result = await processCheckout({
@@ -120,14 +155,114 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         paymentMethod,
       });
       if (result.ok) {
-        setReceipt({ ...result.data, method: paymentMethod });
+        setReceipt({
+          ...result.data,
+          method: paymentMethod,
+          createdAt: new Date().toISOString(),
+          lines: cart.map((line) => ({
+            name: line.product.name,
+            quantity: line.quantity,
+            priceLabel: formatCents(line.product.priceCents * line.quantity),
+          })),
+        });
+        setShowSuccessToast(true);
         setQuantities({});
         setMessage('');
       } else {
         setMessage(result.error);
+        setShowSuccessToast(false);
       }
     });
+  }, [cart, paymentMethod]);
+
+  function handleSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Escape') return;
+
+    if (event.key === 'Enter') {
+      const scan = scanRef.current;
+      const now = Date.now();
+      if (scan.count >= SCAN_MIN_CHARS && now - scan.lastAt <= SCAN_GAP_MS) {
+        const code = event.currentTarget.value.trim().toLocaleLowerCase();
+        const match = products.find(
+          (product) =>
+            product.id.toLocaleLowerCase() === code ||
+            product.name.toLocaleLowerCase() === code,
+        );
+        if (match) {
+          event.preventDefault();
+          addProduct(match);
+          setQuery('');
+          scanRef.current = { ...emptyScan };
+          event.currentTarget.blur();
+          return;
+        }
+      }
+      scanRef.current = { ...emptyScan };
+      return;
+    }
+
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const now = Date.now();
+      const scan = scanRef.current;
+      scanRef.current =
+        scan.count > 0 && now - scan.lastAt <= SCAN_GAP_MS
+          ? { startedAt: scan.startedAt, lastAt: now, count: scan.count + 1 }
+          : { startedAt: now, lastAt: now, count: 1 };
+    } else {
+      scanRef.current = { ...emptyScan };
+    }
   }
+
+  function printReceipt() {
+    window.print();
+  }
+
+  useEffect(() => {
+    function isTyping(target: EventTarget | null) {
+      if (!(target instanceof HTMLElement)) return false;
+      return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setQuery('');
+        scanRef.current = { ...emptyScan };
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        return;
+      }
+      if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (event.key === '/') {
+        event.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+        return;
+      }
+      if (/^[1-4]$/.test(event.key)) {
+        const method = brandConfig.paymentMethods[Number(event.key) - 1];
+        if (method) {
+          setPaymentMethod(method.id);
+          setMessage('');
+        }
+        return;
+      }
+      if (
+        event.key === 'Enter' &&
+        cart.length > 0 &&
+        !isPending &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest('button, a, [role="button"]')
+        )
+      ) {
+        event.preventDefault();
+        checkout();
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [cart.length, checkout, isPending]);
 
   return (
     <AppShell
@@ -135,9 +270,12 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       title="Point of Sale"
       search={
         <SearchField
+          ref={searchRef}
           aria-label="Search products"
+          placeholder="Scan or search…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={handleSearchKeyDown}
         />
       }
     >
@@ -147,6 +285,22 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
           activeId={activeCategory}
           onChange={setActiveCategory}
         />
+
+        <div
+          role="group"
+          aria-label="Keyboard shortcuts"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-soft"
+        >
+          <span className="font-semibold uppercase tracking-wide">Shortcuts</span>
+          {shortcutHints.map((hint) => (
+            <span key={hint.keys}>
+              <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-semibold text-ink">
+                {hint.keys}
+              </kbd>{' '}
+              {hint.label}
+            </span>
+          ))}
+        </div>
 
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <section aria-label="Products" className="min-w-0 scroll-mt-24">
@@ -176,13 +330,14 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             <section aria-label="Payment method" className="rounded-card border border-line bg-surface p-4 shadow-soft">
               <h2 className="text-sm font-semibold text-ink">Payment method</h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                {brandConfig.paymentMethods.map((method) => {
+                {brandConfig.paymentMethods.map((method, index) => {
                   const selected = method.id === paymentMethod;
                   return (
                     <button
                       key={method.id}
                       type="button"
                       aria-pressed={selected}
+                      aria-label={`${method.label} (${index + 1})`}
                       onClick={() => {
                         setPaymentMethod(method.id);
                         setMessage('');
@@ -249,10 +404,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         </div>
       </div>
 
-      {(message || receipt) && (
+      {(message || showSuccessToast) && (
         <div
           role={message ? 'alert' : 'status'}
-          className={`fixed bottom-24 right-5 z-40 max-w-sm rounded-card border px-4 py-3 text-sm shadow-soft xl:bottom-5 ${
+          className={`fixed bottom-24 right-5 z-40 flex max-w-sm flex-col gap-2 rounded-card border px-4 py-3 text-sm shadow-soft xl:bottom-5 ${
             message
               ? 'border-stock bg-surface text-stock'
               : 'border-line bg-surface text-ink'
@@ -263,15 +418,72 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
           ) : (
             <>
               <p className="font-semibold">Sale {receipt?.saleId} confirmed</p>
-              <p className="mt-0.5 text-ink-soft">
+              <p className="text-ink-soft">
                 {receipt?.itemCount} item(s) · {getPaymentMethodLabel(receipt?.method ?? paymentMethod)} ·{' '}
                 <span className="font-semibold text-ink">
                   {formatCents(receipt?.totalCents ?? 0)}
                 </span>
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={printReceipt}
+                aria-label="Print receipt"
+                className="self-start"
+              >
+                Print receipt
+              </Button>
             </>
           )}
         </div>
+      )}
+
+      {receipt && !showSuccessToast && (
+        <div className="fixed bottom-24 right-5 z-40 xl:bottom-5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={printReceipt}
+            aria-label="Print receipt"
+            className="shadow-soft"
+          >
+            Print receipt
+          </Button>
+        </div>
+      )}
+
+      {receipt && (
+        <section className="receipt-print" aria-label="Printable receipt">
+          <div className="receipt-head">
+            <p className="receipt-store">{brandConfig.storeName}</p>
+            <p className="receipt-tagline">{brandConfig.tagline}</p>
+          </div>
+          <dl className="receipt-meta">
+            <div>
+              <dt>Sale</dt>
+              <dd>{receipt.saleId}</dd>
+            </div>
+            <div>
+              <dt>Date</dt>
+              <dd>{formatReceiptDate(receipt.createdAt)}</dd>
+            </div>
+          </dl>
+          <ul className="receipt-items">
+            {receipt.lines.map((line, index) => (
+              <li key={`${line.name}-${index}`} className="receipt-item">
+                <span>
+                  {line.quantity} × {line.name}
+                </span>
+                <span>{line.priceLabel}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="receipt-total">
+            <span>Total</span>
+            <span>{formatCents(receipt.totalCents)}</span>
+          </div>
+          <p className="receipt-payment">{getPaymentMethodLabel(receipt.method)}</p>
+        </section>
       )}
     </AppShell>
   );
