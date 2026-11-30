@@ -1,8 +1,8 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import './env';
-import { prisma } from '../src/lib/db';
-import { brandConfig } from '../src/lib/brand-config';
+import { prisma } from '../src/infrastructure/prisma';
+import { brandConfig } from '../src/shared/brand-config';
 import { getDailyDashboard } from '../src/queries/dashboard-queries';
 import { getPosCatalog } from '../src/queries/pos-queries';
 

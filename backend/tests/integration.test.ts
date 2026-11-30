@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import './env';
-import { prisma } from '../src/lib/db';
+import { prisma } from '../src/infrastructure/prisma';
 import { processCheckout } from '../src/actions/pos-actions';
 import {
   createProduct,

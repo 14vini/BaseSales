@@ -6,7 +6,7 @@ import {
   fromCents,
   parsePriceToCents,
   toCents,
-} from '../src/lib/money';
+} from '../src/shared/money';
 
 test('money stays in integer cents', () => {
   assert.equal(toCents(12.9), 1290);

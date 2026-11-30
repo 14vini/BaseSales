@@ -12,7 +12,7 @@ export function fromCents(cents: number): number {
   return cents / 100;
 }
 
-/** Parse a price typed by a user: "12.90" or "12,90" -> 1290 cents. */
+/** Function to parse a typed price into cents. */
 export function parsePriceToCents(input: string): number | null {
   const normalized = input.trim().replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {

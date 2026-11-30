@@ -9,7 +9,7 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-// Must stay in sync with brandConfig.paymentMethods in src/lib/brand-config.ts.
+// Must stay in sync with brandConfig.paymentMethods in src/shared/brand-config.ts.
 enum PaymentMethod {
   PIX
   CREDIT

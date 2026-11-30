@@ -2,7 +2,7 @@ import { isCategoryId, isPaymentMethodId, type PaymentMethodId } from './brand-c
 import { ValidationError } from './errors';
 import { parsePriceToCents } from './money';
 
-/** Read one field from FormData. Files and missing values become ''. */
+/** Function to read a trimmed field from FormData. */
 export function readString(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === 'string' ? value.trim() : '';
@@ -43,7 +43,7 @@ export function requireInt(
   return parsed;
 }
 
-/** User enters major units ("12.90"); we store integer cents. */
+/** Function to validate a price and return cents. */
 export function requirePriceCents(value: unknown, field = 'price'): number {
   const text = requireString(value, field, 20);
   const cents = parsePriceToCents(text);

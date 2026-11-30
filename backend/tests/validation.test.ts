@@ -9,7 +9,7 @@ import {
   requirePriceCents,
   requireString,
   readString,
-} from '../src/lib/validation';
+} from '../src/shared/validation';
 
 test('integer validation enforces range and safe integers', () => {
   assert.equal(requireInt('3', 'quantity', 1), 3);

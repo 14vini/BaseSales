@@ -1,0 +1,84 @@
+import { Prisma } from '../../generated/prisma/client';
+import { prisma } from '../../infrastructure/prisma';
+import type { PaymentMethodId } from '../../shared/brand-config';
+
+/** Opaque handle for an open checkout transaction. */
+export type CheckoutTransaction = object;
+
+export interface CheckoutProductRow {
+  id: string;
+  name: string;
+  active: boolean;
+  stockQty: number;
+  priceCents: number;
+}
+
+export interface CheckoutSaleLine {
+  productId: string;
+  quantity: number;
+  unitPriceCents: number;
+}
+
+export interface CheckoutSaleData {
+  totalCents: number;
+  paymentMethod: PaymentMethodId;
+  items: CheckoutSaleLine[];
+}
+
+export interface CheckoutRepository {
+  $transaction<T>(work: (tx: CheckoutTransaction) => Promise<T>): Promise<T>;
+  findProductsByIds(
+    tx: CheckoutTransaction,
+    ids: string[],
+  ): Promise<CheckoutProductRow[]>;
+  createSale(tx: CheckoutTransaction, data: CheckoutSaleData): Promise<{ id: string }>;
+  decrementStockIfAvailable(
+    tx: CheckoutTransaction,
+    productId: string,
+    quantity: number,
+  ): Promise<number>;
+}
+
+function asTransaction(handle: CheckoutTransaction): Prisma.TransactionClient {
+  return handle as unknown as Prisma.TransactionClient;
+}
+
+/** Prisma-backed checkout repository. */
+export const checkoutRepository: CheckoutRepository = {
+  $transaction<T>(work: (tx: CheckoutTransaction) => Promise<T>): Promise<T> {
+    return prisma.$transaction((tx) => work(tx as unknown as CheckoutTransaction));
+  },
+  findProductsByIds(tx, ids) {
+    return asTransaction(tx).product.findMany({
+      where: { id: { in: ids } },
+      select: {
+        id: true,
+        name: true,
+        active: true,
+        stockQty: true,
+        priceCents: true,
+      },
+    });
+  },
+  createSale(tx, data) {
+    return asTransaction(tx).sale.create({
+      data: {
+        totalCents: data.totalCents,
+        paymentMethod: data.paymentMethod,
+        items: { create: data.items.map((item) => ({ ...item })) },
+      },
+      select: { id: true },
+    });
+  },
+  async decrementStockIfAvailable(tx, productId, quantity) {
+    const updated = await asTransaction(tx).product.updateMany({
+      where: {
+        id: productId,
+        active: true,
+        stockQty: { gte: quantity },
+      },
+      data: { stockQty: { decrement: quantity } },
+    });
+    return updated.count;
+  },
+};

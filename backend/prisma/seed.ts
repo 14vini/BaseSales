@@ -1,5 +1,5 @@
-import { isCategoryId } from '../src/lib/brand-config';
-import { prisma } from '../src/lib/db';
+import { isCategoryId } from '../src/shared/brand-config';
+import { prisma } from '../src/infrastructure/prisma';
 
 /** Prices are written as integer cents, never as decimals. */
 const products = [

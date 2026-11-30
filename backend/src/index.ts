@@ -1,20 +1,24 @@
 /** Backend public API. */
 
-export { prisma } from './lib/db';
+export { prisma } from './infrastructure/prisma';
 export {
   checkCredentials,
   createSession,
   sessionCookieName,
   verifySession,
-} from './lib/auth';
-export { brandConfig, getCategoryLabel, getPaymentMethodLabel } from './lib/brand-config';
+} from './shared/auth';
+export {
+  brandConfig,
+  getCategoryLabel,
+  getPaymentMethodLabel,
+} from './shared/brand-config';
 export type {
   CategoryId,
   CurrencyCode,
   PaymentMethodId,
   StoreCategory,
-} from './lib/brand-config';
-export { formatCents, fromCents, parsePriceToCents, toCents } from './lib/money';
+} from './shared/brand-config';
+export { formatCents, fromCents, parsePriceToCents, toCents } from './shared/money';
 export {
   readString,
   requireCategory,
@@ -23,17 +27,26 @@ export {
   requirePaymentMethod,
   requirePriceCents,
   requireString,
-} from './lib/validation';
-export { isLowStock } from './lib/stock';
-export { CheckoutError, ValidationError, toErrorMessage } from './lib/errors';
+} from './shared/validation';
+export { isLowStock } from './shared/stock';
+export {
+  CheckoutError,
+  NotFoundError,
+  ValidationError,
+  toErrorMessage,
+} from './shared/errors';
 export type {
   ActionResult,
   CheckoutInput,
   CheckoutLineInput,
   CheckoutResultData,
-} from './lib/action-types';
-export { fail, ok } from './lib/action-types';
-export { createProduct, restockProduct, updateProduct } from './actions/product-actions';
+} from './shared/action-types';
+export { fail, ok } from './shared/action-types';
+export {
+  createProduct,
+  restockProduct,
+  updateProduct,
+} from './actions/product-actions';
 export { processCheckout } from './actions/pos-actions';
 export { getDailyDashboard } from './queries/dashboard-queries';
 export type {
