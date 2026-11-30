@@ -14,3 +14,10 @@ export async function requireSession() {
   if (!session) redirect('/login');
   return session;
 }
+
+/** Function to require an admin operator. */
+export async function requireAdmin() {
+  const session = await requireSession();
+  if (session.role !== 'ADMIN') redirect('/pos');
+  return session;
+}

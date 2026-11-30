@@ -16,7 +16,8 @@ import ExportButton from './export-button';
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
-  await requireSession();
+  const session = await requireSession();
+  const isAdmin = session.role === 'ADMIN';
   const data = await getDailyDashboard();
   const recentSales = [...data.recentSales]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -45,55 +46,72 @@ export default async function DashboardPage() {
             >
               Go to POS <span aria-hidden="true">→</span>
             </Link>
-            <ExportButton />
+            {isAdmin && <ExportButton />}
           </div>
         </header>
 
-        <section
-          aria-label="Daily metrics"
-          className="grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0"
-        >
-          <div className="space-y-1 py-4 sm:pr-8">
-            <span className={labelClass}>Revenue</span>
-            <span className="block text-xl font-semibold tabular-nums text-ink sm:text-2xl">
-              {formatCents(data.revenueCents)}
-            </span>
-          </div>
-          <div className="space-y-1 py-4 sm:pl-8">
-            <span className={labelClass}>Sales</span>
-            <span className="block text-xl font-semibold tabular-nums text-ink sm:text-2xl">
-              {data.salesCount}
-            </span>
-          </div>
-        </section>
+        {isAdmin && (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 space-y-5">
+            <section
+              aria-label="Daily metrics"
+              className="grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0"
+            >
+              <div className="space-y-1 py-4 sm:pr-8">
+                <span className={labelClass}>Revenue</span>
+                <span className="block text-xl font-semibold tabular-nums text-ink sm:text-2xl">
+                  {formatCents(data.revenueCents)}
+                </span>
+              </div>
+              <div className="space-y-1 py-4 sm:pl-8">
+                <span className={labelClass}>Sales</span>
+                <span className="block text-xl font-semibold tabular-nums text-ink sm:text-2xl">
+                  {data.salesCount}
+                </span>
+              </div>
+            </section>
 
-        <section aria-label="Daily goal" className="space-y-1.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span className={labelClass}>Daily goal</span>
-            <span className="text-xs text-ink-soft tabular-nums">
-              {formatCents(data.revenueCents)} of{' '}
-              {formatCents(brandConfig.dailyGoalCents)}
-            </span>
+            <section
+              aria-label="Daily goal"
+              className="border-y border-line py-4"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+                <div>
+                  <span className={labelClass}>Daily goal</span>
+                  <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
+                    {goalPercent}%
+                  </p>
+                </div>
+                <p className="text-sm font-medium tabular-nums text-ink-soft">
+                  {formatCents(data.revenueCents)} of{' '}
+                  <span className="font-semibold text-ink">
+                    {formatCents(brandConfig.dailyGoalCents)}
+                  </span>
+                </p>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Daily goal progress"
+                aria-valuenow={goalPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-surface-soft"
+              >
+                <div
+                  className="h-full rounded-full bg-success transition-[width] duration-500"
+                  style={{ width: `${goalPercent}%` }}
+                />
+              </div>
+            </section>
           </div>
-          <div
-            role="progressbar"
-            aria-label="Daily goal progress"
-            aria-valuenow={goalPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="h-1 w-full overflow-hidden rounded-full bg-surface-soft"
-          >
-            <div
-              className="h-full rounded-full bg-success transition-[width] duration-500"
-              style={{ width: `${goalPercent}%` }}
-            />
-          </div>
-        </section>
 
-        <CashPanel />
+          <CashPanel />
+        </div>
+        )}
 
         <section aria-label="Daily details" className="rounded-tile border border-line bg-surface p-4 sm:p-5">
           <div className="grid gap-y-5 lg:grid-cols-2 lg:gap-x-8">
+            {isAdmin && (
             <div className="min-w-0 lg:border-r lg:border-line lg:pr-8">
               <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className={labelClass}>Payment methods</h2>
@@ -125,6 +143,7 @@ export default async function DashboardPage() {
                 </ul>
               )}
             </div>
+            )}
 
             <div className="min-w-0">
               <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
