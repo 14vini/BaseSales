@@ -16,5 +16,6 @@
 | D10 | 2026-11-29 | Shims `lib/*` removidos; frontend usa barrel só em server, subpaths `shared/*` em client | barrel exporta `prisma` e quebraria o bundle do navegador | ativa |
 | D11 | 2026-11-29 | Deploy: `build` roda `db:generate`; host usa `db:deploy` | cliente Prisma é gitignored; schema precisa ser reproduzível | ativa |
 | D12 | 2026-11-29 | Migration inicial criada com `migrate diff` e marcada como applied | banco já existia via `db:push`, sem histórico | ativa |
+| D13 | 2026-11-29 | `brandConfig.logoText` para a palavra-chave; fonte `Outfit` via `next/font`; login animado só com CSS | identidade trocável em um arquivo, sem assets de imagem | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.

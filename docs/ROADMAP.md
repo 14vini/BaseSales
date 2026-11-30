@@ -13,6 +13,7 @@
 ## Próximo
 
 1. ✅ Tela `/dashboard` consumindo `getDailyDashboard` (T7).
+1a. ✅ Login com fundo animado, marca configurável e transições suaves (T9).
 2. PDV com abas de categoria e busca rápida; bloquear estoque 0 visualmente.
 3. ✅ Revisão final da arquitetura migrada (T6) concluída e `dev` publicado no GitHub.
 

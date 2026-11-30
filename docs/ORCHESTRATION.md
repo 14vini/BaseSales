@@ -42,3 +42,4 @@ Não criamos agentes "de contexto" ou "de planejamento" de mentira: são respons
 | T6 revisão final | reviewer | pass with suggestions; no blocking defects; 11 doc fixes applied |
 | T7 tela `/dashboard` | 1 coder | concluída; 6 rotas no build; doc da feature criada |
 | T8 deploy prep | orquestrador | `db:generate` no build, `db:deploy`, migration inicial |
+| T9 login visual | 1 coder | concluída; fundo animado CSS, fonte Outfit, marca configurável |

@@ -4,7 +4,7 @@
 
 | Métrica | Valor observado |
 |---|---|
-| Tarefas concluídas | T1–T8 (dashboard, migration baseline and deploy prep included) |
+| Tarefas concluídas | T1–T9 (dashboard, migration baseline, deploy prep, animated login) |
 | Agentes paralelos | 2 coders (T1, T2) |
 | Retrabalho | 1 correção de isolamento em T3; 3 sugestões de T4 aplicadas; 11 correções de docs de T6 aplicadas |
 | Acceptance rate | 17/17 testes com banco; 7/7 unitários |
