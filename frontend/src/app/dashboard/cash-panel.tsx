@@ -125,18 +125,13 @@ export default function CashPanel() {
       </div>
 
       {feedback.tone === 'warning' ? (
-        <div
+        <p
           role="alert"
-          className="mt-3 flex items-center gap-2 rounded-tile border border-line bg-page-deep px-3 py-2 text-xs font-semibold text-ink shadow-soft"
+          className="mt-2 flex min-h-4 items-center gap-2 border-l-2 border-warning pl-2 text-xs font-semibold text-warning"
         >
-          <span
-            aria-hidden="true"
-            className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-ink text-[10px] font-bold text-white"
-          >
-            !
-          </span>
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning" />
           {feedback.text}
-        </div>
+        </p>
       ) : feedback.tone === 'success' ? (
         <p role="status" className="mt-2 flex min-h-4 items-center gap-2 text-xs text-success">
           <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" />
@@ -145,7 +140,9 @@ export default function CashPanel() {
       ) : (
         <p
           role={feedback.tone === 'error' ? 'alert' : 'status'}
-          className="mt-2 min-h-4 text-xs text-ink-soft tabular-nums"
+          className={`mt-2 min-h-4 text-xs tabular-nums ${
+            feedback.tone === 'error' ? 'font-semibold text-danger' : 'text-ink-soft'
+          }`}
         >
           {feedback.text}
         </p>

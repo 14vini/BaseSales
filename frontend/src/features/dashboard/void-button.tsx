@@ -108,7 +108,10 @@ export default function VoidButton({ saleId }: { saleId: string }) {
         {isPending ? 'Voiding…' : voided ? 'Voided' : 'Void'}
       </button>
       {feedback && (
-        <span role={isError ? 'alert' : 'status'} className="text-[11px] text-ink-soft">
+        <span
+          role={isError ? 'alert' : 'status'}
+          className={`text-[11px] font-medium ${isError ? 'text-danger' : 'text-success'}`}
+        >
           {feedback}
         </span>
       )}

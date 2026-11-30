@@ -9,11 +9,12 @@ type SkeletonProps = {
   className?: string;
 };
 
+/* Denser rhythm for list rows and tiles; tokens live in globals.css (.skeleton). */
 const heights: Record<SkeletonVariant, string> = {
   line: 'h-3',
-  tile: 'h-20',
-  card: 'h-24',
-  row: 'h-12',
+  tile: 'h-16',
+  card: 'h-20',
+  row: 'h-10',
 };
 
 export default function Skeleton({
@@ -28,7 +29,7 @@ export default function Skeleton({
     <div
       aria-hidden="true"
       style={style}
-      className={`w-full animate-pulse rounded-field bg-surface-soft motion-reduce:animate-none ${heights[variant]} ${className}`}
+      className={`skeleton w-full ${heights[variant]} ${className}`}
     />
   );
 }

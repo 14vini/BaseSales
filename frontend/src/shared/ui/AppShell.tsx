@@ -59,7 +59,7 @@ export default function AppShell({
           aria-hidden="true"
           className="rail-glow pointer-events-none absolute left-2 top-[14vh] z-0 h-[68vh] w-12 rounded-rail sm:left-5 sm:w-36"
         />
-        <aside className="relative z-20 flex w-16 shrink-0 flex-col rounded-r-rail bg-ink px-2 py-6 text-white shadow-[10px_0_34px_-12px_rgba(38,28,18,0.55)] dark:bg-surface dark:text-ink sm:w-44 sm:px-3">
+        <aside className="relative z-20 flex w-16 shrink-0 flex-col rounded-r-rail bg-rail px-2 py-6 text-white shadow-[10px_0_34px_-12px_rgba(38,28,18,0.55)] sm:w-44 sm:px-3">
           <div aria-hidden="true" className="mb-10 flex flex-col gap-1.5 px-1.5 sm:px-3">
             <span className="h-0.5 w-6 rounded-full bg-white/70 sm:w-7" />
             <span className="h-0.5 w-4 rounded-full bg-white/40 sm:w-5" />
