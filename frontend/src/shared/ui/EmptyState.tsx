@@ -14,10 +14,10 @@ export default function EmptyState({
   className = '',
 }: EmptyStateProps) {
   return (
-    <div className={`rounded-card border border-dashed border-line bg-surface-soft px-6 py-10 text-center ${className}`}>
+    <div className={`py-2 text-[13px] ${className}`}>
       <p className="font-semibold text-ink">{title}</p>
-      {description && <p className="mt-1 text-sm text-ink-soft">{description}</p>}
-      {action && <div className="mt-4 flex justify-center">{action}</div>}
+      {description && <p className="mt-0.5 text-xs text-ink-soft">{description}</p>}
+      {action && <div className="mt-2">{action}</div>}
     </div>
   );
 }

@@ -129,7 +129,7 @@ export default function VoidButton({ saleId }: { saleId: string }) {
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}
-            className="w-full max-w-sm rounded-card border border-line bg-surface p-5 shadow-card"
+            className="w-full max-w-sm rounded-card border border-line bg-surface p-5 shadow-soft"
           >
             <h2 id={titleId} className="text-base font-bold text-ink">
               Void this sale?

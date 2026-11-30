@@ -67,7 +67,7 @@ export default function CashPanel() {
     'w-24 rounded-full border border-line bg-surface px-3 py-1.5 text-sm tabular-nums text-ink placeholder:text-ink-soft';
 
   return (
-    <section aria-label="Cash drawer" className="rounded-tile border border-line bg-surface-soft p-4">
+    <section aria-label="Cash drawer" className="border border-line p-4 shadow-soft">
       <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
           Cash drawer
