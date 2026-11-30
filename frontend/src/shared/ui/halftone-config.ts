@@ -1,0 +1,29 @@
+import type { GradientConfig } from 'hazeglow';
+
+/** Blue halftone gradient shared by the login backdrop and the app shells. */
+export const halftoneGradient: GradientConfig = {
+  version: 1,
+  seed: 7,
+  shape: 'band',
+  center: [0.5, 0.66],
+  size: [1.3, 0.92],
+  roundness: 0.85,
+  softness: 0.58,
+  rotation: 12,
+  rampDirection: 1,
+  angle: 90,
+  warp: 0.45,
+  warpScale: 0.9,
+  palette: ['#ffffff', '#dceeff', '#a8d0fa', '#6aa4e0', '#4d86cf', '#2f62a8'],
+  background: '#000000',
+  mesh: [],
+  grain: 0.06,
+  motion: 'flow',
+  speed: 0.95,
+  loop: 0,
+  hover: 0.3,
+  hoverMode: 'pull',
+  effect: 'halftone',
+  effectSize: 10,
+  effectAmount: 0.72,
+};

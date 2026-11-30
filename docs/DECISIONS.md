@@ -35,5 +35,6 @@
 | D29 | 2026-12-01 | Status semânticos: vermelho=problema, verde=OK, amarelo=aviso; toasts com cor sólida e sem transparência | usuário quer avisos legíveis e sem cards translúcidos | ativa |
 | D30 | 2026-12-01 | Dark mode com paleta neutra projetada, não inversão literal; contraste reforçado em todas as telas | usuário achou o dark apagado e invertido demais | ativa |
 | D31 | 2026-12-01 | Catálogo sem cards internos; tabela pura com edição inline de preço | usuário quer controle rápido e leitura imediata | ativa |
+| D32 | 2026-12-01 | Sem top bar: busca flutuante e pagamento fixo no topo; controles na rail; fundo halftone do login com blur nas demais telas | usuário quer menos chrome e mais foco no caixa | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.

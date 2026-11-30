@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { brandConfig, type OperatorRoleId } from '@basesales/backend';
 import { logout } from '@/app/actions';
+import HalftoneBackground from '@/shared/ui/halftone-background';
 import RoleBadge from './role-badge';
 
 type PageFrameProps = {
@@ -90,7 +91,9 @@ export default function PageFrame({
 }: PageFrameProps) {
   return (
     <div className="app-canvas min-h-screen w-full font-ui text-ink">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[1600px]">
+      <HalftoneBackground />
+
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px]">
         <aside className="relative z-20 flex w-16 shrink-0 flex-col border-r border-line bg-surface px-2 py-5 sm:w-48 sm:px-3">
           <Link href="/pos" className="mb-6 flex min-w-0 items-center gap-2 px-1 sm:px-2" aria-label={`${brandConfig.logoText} home`}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-field bg-success text-sm font-bold text-on-success">

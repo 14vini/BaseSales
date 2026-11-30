@@ -3,10 +3,18 @@ import Link from 'next/link';
 import { logout } from '@/app/actions';
 import OfflineBadge from '@/features/offline/offline-badge';
 import ThemeToggle from '@/features/theme/theme-toggle';
+import HalftoneBackground from './halftone-background';
 
 type AppShellProps = {
   children: ReactNode;
-  active: 'pos' | 'tables' | 'delivery' | 'products' | 'dashboard';
+  active:
+    | 'pos'
+    | 'tables'
+    | 'delivery'
+    | 'products'
+    | 'dashboard'
+    | 'history'
+    | 'settings';
   search?: ReactNode;
   title?: string;
 };
@@ -67,17 +75,36 @@ const navItems = [
       </svg>
     ),
   },
+  {
+    id: 'history',
+    href: '/history',
+    label: 'Sales history',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4 shrink-0">
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" strokeLinejoin="round" />
+        <path d="M9 8h6M9 12h6" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'settings',
+    href: '/settings',
+    label: 'Settings',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-4 w-4 shrink-0">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.1 2.1-.06-.06A1.7 1.7 0 0 0 16 18.7a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.4v-.6a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.88.34l-.06.06-2.1-2.1.06-.06A1.7 1.7 0 0 0 4.7 16a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3V9.4h.6a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.34-1.88L5.2 6.36l2.1-2.1.06.06A1.7 1.7 0 0 0 9.4 4.7h.6a1.7 1.7 0 0 0 1-1.6V3h2.6v.6a1.7 1.7 0 0 0 1.1 1.6 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.1 2.1-.06.06A1.7 1.7 0 0 0 18.7 9.4v.6a1.7 1.7 0 0 0 1.6 1H21v2.6h-.6a1.7 1.7 0 0 0-1 1Z" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 ] as const;
 
-export default function AppShell({
-  children,
-  active,
-  search,
-  title = 'BaseSales',
-}: AppShellProps) {
+export default function AppShell({ children, active, search }: AppShellProps) {
   return (
     <div className="app-canvas min-h-screen w-full font-ui text-ink">
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[1600px]">
+      <HalftoneBackground />
+
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px]">
         <div
           aria-hidden="true"
           className="rail-glow pointer-events-none absolute left-2 top-[14vh] z-0 h-[68vh] w-12 rounded-rail sm:left-5 sm:w-36"
@@ -109,78 +136,47 @@ export default function AppShell({
               );
             })}
           </nav>
+
+          <div className="mt-auto flex flex-col gap-1.5 border-t border-white/10 pt-3">
+            <OfflineBadge />
+            <Link
+              href="/order"
+              aria-label="Order ahead"
+              title="Order ahead"
+              className="flex items-center justify-center gap-2 rounded-field px-2 py-2 text-[11px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white motion-reduce:transition-none sm:justify-start sm:px-3"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
+                <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="hidden truncate sm:inline">Order ahead</span>
+            </Link>
+            <div className="[&>button]:rounded-field [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-white [&>button]:hover:bg-white/20">
+              <ThemeToggle />
+            </div>
+            <form action={logout}>
+              <button
+                type="submit"
+                aria-label="Sign out"
+                title="Sign out"
+                className="flex w-full items-center justify-center gap-2 rounded-field px-2 py-2 text-[11px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white motion-reduce:transition-none sm:justify-start sm:px-3"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
+                  <path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="hidden truncate sm:inline">Sign out</span>
+              </button>
+            </form>
+          </div>
         </aside>
 
         <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
-          <header className="glass-bar sticky top-3 z-30 mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-white/60 bg-white/70 px-5 py-4 shadow-[0_12px_34px_-22px_rgba(0,0,0,0.5)] backdrop-blur-lg backdrop-saturate-150 dark:border-white/10 dark:bg-surface/70 sm:px-7">
-            <Link href="/" className="flex items-center gap-2.5" aria-label="Home">
-              <span className="grid h-8 w-8 place-items-center rounded-field bg-ink text-sm font-bold text-white dark:bg-surface-soft dark:text-ink">
-                {title.charAt(0)}
-              </span>
-              <span className="wordmark text-lg text-ink">{title}</span>
-            </Link>
-
-            {search && (
-              <div className="order-3 w-full sm:order-none sm:mx-auto sm:w-auto sm:max-w-xl sm:flex-1">
-                {search}
-              </div>
-            )}
-
-            <div className="ml-auto flex items-center gap-2">
-              <OfflineBadge />
-              <Link
-                href="/dashboard"
-                aria-label="Orders"
-                title="Orders"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition duration-200 hover:scale-105 hover:rotate-3 hover:bg-surface-soft hover:text-ink active:scale-95 motion-reduce:transform-none"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                  <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" strokeLinejoin="round" />
-                  <path d="M9 8h6M9 12h6" strokeLinecap="round" />
-                </svg>
-              </Link>
-              <Link
-                href="/dashboard"
-                aria-label="Reports"
-                title="Reports"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition duration-200 hover:scale-105 hover:rotate-3 hover:bg-surface-soft hover:text-ink active:scale-95 motion-reduce:transform-none"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                  <path d="M4 19h16M7 19v-6M12 19V6M17 19v-9" strokeLinecap="round" />
-                </svg>
-              </Link>
-              <Link
-                href="/order"
-                className="hidden items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-soft transition duration-200 hover:bg-surface-soft hover:text-ink md:inline-flex"
-              >
-                Order ahead <span aria-hidden="true">↗</span>
-              </Link>
-              <ThemeToggle />
-              <div className="ml-2 flex items-center gap-2 border-l border-line pl-3">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-page-deep text-xs font-bold text-ink">
-                  CA
-                </span>
-                <div className="hidden sm:block">
-                  <span className="block text-sm font-medium leading-tight text-ink">Cashier</span>
-                </div>
-                <form action={logout}>
-                  <button
-                    type="submit"
-                    aria-label="Sign out"
-                    title="Sign out"
-                    className="flex h-9 w-9 items-center justify-center rounded-field text-ink-soft transition duration-200 hover:scale-105 hover:rotate-3 hover:bg-surface-soft hover:text-ink active:scale-95 motion-reduce:transform-none sm:h-auto sm:w-auto sm:gap-1 sm:px-1"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
-                      <path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <span className="hidden text-xs sm:inline">Sign out</span>
-                  </button>
-                </form>
-              </div>
+          {search && (
+            <div className="sticky top-3 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">
+              {search}
             </div>
-          </header>
+          )}
 
-          <main>{children}</main>
+          <main className="relative">{children}</main>
         </div>
       </div>
     </div>

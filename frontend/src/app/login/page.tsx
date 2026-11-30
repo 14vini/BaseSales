@@ -1,36 +1,10 @@
 import type { CSSProperties } from 'react';
-import { Hazeglow, type GradientConfig } from 'hazeglow';
+import { Hazeglow } from 'hazeglow';
 import { brandConfig } from '@basesales/backend';
 import LoginForm from '@/features/auth/components/login-form';
+import { halftoneGradient } from '@/shared/ui/halftone-config';
 import TextCarousel from './text-carousel';
 import './login.css';
-
-const loginGradient: GradientConfig = {
-  version: 1,
-  seed: 7,
-  shape: 'band',
-  center: [0.5, 0.66],
-  size: [1.3, 0.92],
-  roundness: 0.85,
-  softness: 0.58,
-  rotation: 12,
-  rampDirection: 1,
-  angle: 90,
-  warp: 0.45,
-  warpScale: 0.9,
-  palette: ['#ffffff', '#dceeff', '#a8d0fa', '#6aa4e0', '#4d86cf', '#2f62a8'],
-  background: '#000000',
-  mesh: [],
-  grain: 0.06,
-  motion: 'flow',
-  speed: 0.95,
-  loop: 0,
-  hover: 0.3,
-  hoverMode: 'pull',
-  effect: 'halftone',
-  effectSize: 10,
-  effectAmount: 0.72,
-};
 
 async function onUnsupported() {
   'use server';
@@ -54,7 +28,7 @@ export default function LoginPage() {
         className="login-fallback pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
         <Hazeglow
-          config={loginGradient}
+          config={halftoneGradient}
           onUnsupported={onUnsupported}
           style={{ mixBlendMode: 'screen' }}
         />

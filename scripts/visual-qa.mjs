@@ -47,8 +47,8 @@ await new Promise((resolve) => setTimeout(resolve, 900));
 await shot('onboarding-2');
 
 await page.goto(`${base}/login`, { waitUntil: 'networkidle2' });
-await page.type('input[name="username"]', 'admin');
-await page.type('input[name="password"]', 'admin123');
+await page.type('input[name="username"]', 'admin.qa@basesales.test');
+await page.type('input[name="password"]', 'admin12345');
 await page.click('button[type="submit"]');
 await page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {});
 
