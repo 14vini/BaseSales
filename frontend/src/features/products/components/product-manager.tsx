@@ -17,6 +17,7 @@ type ProductRow = {
   priceCents: number;
   stockQty: number;
   minStockAlert: number;
+  imageUrl: string | null;
   active: boolean;
 };
 
@@ -24,6 +25,7 @@ type FormState = {
   id: string;
   name: string;
   category: string;
+  imageUrl: string;
   price: string;
   stockQty: string;
   minStockAlert: string;
@@ -34,6 +36,7 @@ const emptyForm: FormState = {
   id: '',
   name: '',
   category: brandConfig.categories[0].id,
+  imageUrl: '',
   price: '',
   stockQty: '0',
   minStockAlert: String(brandConfig.defaults.minStockAlert),
@@ -55,6 +58,7 @@ export default function ProductManager({ products }: { products: ProductRow[] })
       id: product.id,
       name: product.name,
       category: product.category,
+      imageUrl: product.imageUrl ?? '',
       price: (product.priceCents / 100).toFixed(2),
       stockQty: String(product.stockQty),
       minStockAlert: String(product.minStockAlert),
@@ -71,6 +75,7 @@ export default function ProductManager({ products }: { products: ProductRow[] })
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    data.set('imageUrl', form.imageUrl);
     startTransition(async () => {
       const result = editing ? await updateProduct(data) : await createProduct(data);
       setMessage(result.ok ? 'Saved.' : result.error);
@@ -117,11 +122,21 @@ export default function ProductManager({ products }: { products: ProductRow[] })
                   className="rounded-card border border-line bg-surface-soft p-4 shadow-soft transition-colors hover:border-accent/60 hover:bg-surface"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold text-ink">{product.name}</p>
-                      <p className="mt-0.5 text-xs text-ink-soft">
-                        {getCategoryLabel(product.category)}
-                      </p>
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      {product.imageUrl && (
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          loading="lazy"
+                          className="h-10 w-10 shrink-0 rounded-field border border-line object-cover"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-ink">{product.name}</p>
+                        <p className="mt-0.5 text-xs text-ink-soft">
+                          {getCategoryLabel(product.category)}
+                        </p>
+                      </div>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <span className="text-sm font-bold text-ink">
@@ -233,6 +248,17 @@ export default function ProductManager({ products }: { products: ProductRow[] })
                 </option>
               ))}
             </select>
+          </label>
+          <label className="block text-xs font-semibold uppercase tracking-wide text-ink-soft">
+            Image URL (optional)
+            <input
+              name="imageUrl"
+              type="url"
+              value={form.imageUrl}
+              onChange={(e) => updateField('imageUrl', e.target.value)}
+              placeholder="https://example.com/photo.jpg"
+              className={fieldClass}
+            />
           </label>
           <label className="block text-xs font-semibold uppercase tracking-wide text-ink-soft">
             Price ({brandConfig.currency.active})

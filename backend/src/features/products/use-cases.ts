@@ -8,6 +8,7 @@ import {
   requireInt,
   requirePriceCents,
   requireString,
+  parseOptionalUrl,
 } from '../../shared/validation';
 import type { ProductRepository } from './repository';
 import type { ProductInput } from './types';
@@ -23,6 +24,7 @@ function parseProductForm(formData: FormData): ProductInput {
   return {
     name: requireString(readString(formData, 'name'), 'name'),
     category: requireCategory(readString(formData, 'category')),
+    imageUrl: parseOptionalUrl(readString(formData, 'imageUrl')),
     priceCents: requirePriceCents(readString(formData, 'price'), 'price'),
     stockQty: requireInt(readString(formData, 'stockQty'), 'stockQty', 0),
     minStockAlert: requireInt(

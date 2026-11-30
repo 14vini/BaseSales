@@ -69,6 +69,21 @@ export function requirePaymentMethod(value: unknown): PaymentMethodId {
   return method;
 }
 
+/** Function to parse an optional http(s) URL into a string or null. */
+export function parseOptionalUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(value.trim());
+  } catch {
+    throw new ValidationError('Image URL must be a valid URL.');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new ValidationError('Image URL must use http or https.');
+  }
+  return parsed.toString();
+}
+
 /** Function to require a non-empty id. */
 export function requireId(value: unknown, field = 'id'): string {
   return requireString(value, field, 64);

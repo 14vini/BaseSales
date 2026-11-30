@@ -1,4 +1,4 @@
-import { prisma } from '@basesales/backend';
+import { isLowStock, prisma } from '@basesales/backend';
 import PosCart from '@/features/pos/components/pos-cart';
 import { requireSession } from '@/shared/session';
 
@@ -15,8 +15,17 @@ export default async function PosPage() {
       category: true,
       priceCents: true,
       stockQty: true,
+      minStockAlert: true,
+      imageUrl: true,
     },
   });
 
-  return <PosCart products={products} />;
+  return (
+    <PosCart
+      products={products.map((product) => ({
+        ...product,
+        lowStock: isLowStock(product),
+      }))}
+    />
+  );
 }

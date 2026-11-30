@@ -22,6 +22,7 @@ model Product {
   name          String
   // String on purpose: categories are defined in brand-config.ts, not in the DB.
   category      String
+  imageUrl      String?
   priceCents    Int
   stockQty      Int
   minStockAlert Int

@@ -22,6 +22,8 @@ type PosProduct = {
   category: string;
   priceCents: number;
   stockQty: number;
+  imageUrl: string | null;
+  lowStock: boolean;
 };
 
 type Receipt = {
@@ -144,12 +146,15 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 description="Try another category or search term."
               />
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                 {visibleProducts.map((product) => (
                   <ProductCard
                     key={product.id}
                     product={product}
                     priceLabel={formatCents(product.priceCents)}
+                    imageUrl={product.imageUrl}
+                    lowStock={product.lowStock}
+                    outOfStock={product.stockQty <= 0}
                     onAdd={() => addProduct(product)}
                   />
                 ))}

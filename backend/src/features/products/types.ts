@@ -3,6 +3,7 @@
 export interface ProductInput {
   name: string;
   category: string;
+  imageUrl: string | null;
   priceCents: number;
   stockQty: number;
   minStockAlert: number;

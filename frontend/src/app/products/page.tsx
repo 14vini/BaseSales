@@ -17,6 +17,7 @@ export default async function ProductsPage() {
       priceCents: true,
       stockQty: true,
       minStockAlert: true,
+      imageUrl: true,
       active: true,
     },
   });
