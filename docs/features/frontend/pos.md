@@ -2,7 +2,7 @@
 
 - **Código:** `frontend/src/features/pos/components/pos-cart.tsx`
 - **Rota:** `frontend/src/app/pos/page.tsx`
-- **Atualizado em:** 2026-11-29 · **Commit:** `dd88545` · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `dd88545` · **Confiança:** alta
 
 ## Propósito
 
@@ -10,7 +10,7 @@ Tela de balcão: montar o carrinho e finalizar a venda.
 
 ## Como funciona
 
-1. A página é Server Component: chama `getPosCatalog` e passa produtos/categorias ao componente cliente.
+1. A página é Server Component: consulta `prisma.product.findMany` (ativos) e passa apenas `products` ao componente cliente. `getPosCatalog` existe como adaptador de backend, mas a página ainda não o usa (roadmap).
 2. `pos-cart` agrupa produtos por categoria e mantém quantidades em estado local.
 3. `+`/`-` respeitam `stockQty` (não passam do disponível).
 4. Total é calculado no cliente apenas para exibição; o valor real é recalculado no backend.

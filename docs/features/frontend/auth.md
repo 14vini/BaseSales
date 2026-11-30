@@ -3,7 +3,7 @@
 - **Código:** `frontend/src/features/auth/components/login-form.tsx`
 - **Serviços:** `frontend/src/app/actions.ts` (`login`, `logout`), `frontend/src/shared/session.ts`
 - **Rota:** `/login`
-- **Atualizado em:** 2026-11-29 · **Commit:** `dd88545` · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `dd88545` · **Confiança:** alta
 
 ## Propósito
 

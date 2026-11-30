@@ -30,10 +30,10 @@
 
 | Informação | Origem | Validação | Arquivos | Confiança |
 |---|---|---|---|---|
-| Prisma 7 exige `PrismaPg` | docs oficiais + código | 2026-11-29 | `backend/prisma.config.ts`, `db.ts` | alta |
+| Prisma 7 exige `PrismaPg` | docs oficiais + código | 2026-11-29 | `backend/prisma.config.ts`, `backend/src/infrastructure/prisma.ts` | alta |
 | Backend é biblioteca, não servidor | decisão do orquestrador | 2026-11-29 | `package.json`, `next.config.ts` | alta |
-| Dinheiro em centavos | regra de negócio | 2026-11-29 | `schema.prisma`, `money.ts`, testes | alta |
-| `recentSales` apenas do dia | brief do usuário | 2026-11-29 | `dashboard-queries.ts` | alta |
+| Dinheiro em centavos | regra de negócio | 2026-11-29 | `backend/prisma/schema.prisma`, `backend/src/shared/money.ts`, testes | alta |
+| `recentSales` apenas do dia | brief do usuário | 2026-11-29 | `backend/src/features/dashboard/use-cases.ts`, `repository.ts` | alta |
 | Banco remoto `db.prisma.io` | usuário forneceu URL | 2026-11-29 | `.env` (ignorado) | alta |
 
 ## Invalidação

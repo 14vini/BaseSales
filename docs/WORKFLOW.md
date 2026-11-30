@@ -23,7 +23,7 @@ Mensagens imperativas curtas em inglês: `add dashboard queries`, `harden dashbo
 ## Documentação por feature
 
 - Cada feature possui `docs/features/{backend,frontend}/<feature>.md`.
-- O documento traz propósito, API, regras, arquivos, dependências, testes, data, commit e confiança.
+- O documento traz no mínimo propósito, API, regras, arquivos, data, commit e confiança; testes e dependências são incluídos quando aplicável.
 - **Toda edição de uma feature atualiza o `.md` correspondente no mesmo commit.** Se a regra mudar, atualizar também `DECISIONS.md`.
 - Nunca criar `.md` dentro de `src/` — documentação fica fora do código.
 

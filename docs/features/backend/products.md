@@ -2,7 +2,7 @@
 
 - **Código:** `backend/src/features/products/`
 - **Adaptador:** `backend/src/actions/product-actions.ts`
-- **Atualizado em:** 2026-11-29 · **Commit:** `dd88545` · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `6ee7ef3` · **Confiança:** alta
 
 ## Propósito
 
@@ -18,7 +18,7 @@ Cadastrar, editar e repor produtos. A tela `/products` consome estas funções v
 
 ## Como funciona
 
-1. O adaptador injeta `prismaProductRepository` no use-case.
+1. O adaptador injeta `productRepository` no use-case.
 2. `parseProductForm` valida nome, categoria, preço, estoque, alerta e ativo.
 3. Preço digitado em unidades maiores (`"12.90"` ou `"13,50"`) é convertido para centavos.
 4. `minStockAlert` e `active` usam os defaults de `brandConfig` quando ausentes.

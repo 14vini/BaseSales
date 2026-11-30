@@ -16,12 +16,14 @@ navegador → Server Component / Client Component → Server Action (frontend)
           → revalidatePath → UI atualizada
 ```
 
+Exception: `/`, `/pos` and `/products` still call `prisma` directly from Server Components. The use-case/repository path is used by Server Actions, query adapters and tests. Wiring those pages to the query adapters is a roadmap item.
+
 ## Estrutura atual (migração concluída em 2026-11-29)
 
 ```
 backend/src/
   shared/          config, dinheiro, validação, erros, auth, tipos
-  infrastructure/  cliente Prisma e implementações de repositório
+  infrastructure/  singleton do cliente Prisma (repositórios ficam em features/*/repository.ts)
   features/
     products/{use-cases,repository,types}
     checkout/{use-cases,repository}
@@ -49,9 +51,9 @@ Cada feature tem seu documento em `docs/features/backend/` ou `docs/features/fro
 
 - `shared` não importa features, Prisma ou Next.
 - Use-cases não importam Prisma nem Next; falam com interfaces de repositório.
-- `infrastructure` implementa as interfaces com Prisma.
+- `infrastructure` cria o cliente Prisma; as interfaces são implementadas em `features/*/repository.ts`.
 - `actions/` e `queries/` são adaptadores finos — apenas delegam aos use-cases com as implementações padrão.
-- Frontend nunca importa arquivos internos do backend; usa somente a API pública (`@basesales/backend`).
+- Server Components e Server Actions do frontend usam o barrel `@basesales/backend`. Client Components importam somente os subpaths client-safe `@basesales/backend/shared/brand-config` e `@basesales/backend/shared/money` — importar o barrel deles traria `pg` para o bundle do navegador.
 
 ## Invariantes de negócio
 

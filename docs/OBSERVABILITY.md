@@ -4,12 +4,12 @@
 
 | Métrica | Valor observado |
 |---|---|
-| Tarefas concluídas | T1, T2, T3, T4, T5(em andamento) |
+| Tarefas concluídas | T1, T2, T3, T4, T5, T6 (review closed) |
 | Agentes paralelos | 2 coders (T1, T2) |
-| Retrabalho | 1 correção de isolamento de tempo em T3; 3 sugestões do reviewer aplicadas |
+| Retrabalho | 1 correção de isolamento em T3; 3 sugestões de T4 aplicadas; 11 correções de docs de T6 aplicadas |
 | Acceptance rate | 17/17 testes com banco; 7/7 unitários |
 | Build | `next build` OK, 5 rotas |
-| Commits | 12 + commits desta migração |
+| Commits | 16 on `dev` after T6 doc fixes |
 | T5 | 2 coders paralelos; 1 divergência de import aceita; 1 erro de bundle corrigido; 1 panic de Turbopack resolvido por limpeza de cache |
 | Tokens por agente | não medido — sem instrumentação |
 | Cache hit rate | não medido — contexto reutilizado manualmente via `docs/` |

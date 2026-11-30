@@ -14,7 +14,7 @@
 
 1. Tela `/dashboard` consumindo `getDailyDashboard`.
 2. PDV com abas de categoria e busca rápida; bloquear estoque 0 visualmente.
-3. Revisão final da arquitetura migrada (T6) e publicação no GitHub. ✅ estrutura migrada; revisão em andamento.
+3. ✅ Revisão final da arquitetura migrada (T6) concluída e `dev` publicado no GitHub.
 
 ## Fase 2 (fora do MVP)
 

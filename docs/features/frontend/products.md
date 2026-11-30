@@ -2,7 +2,7 @@
 
 - **Código:** `frontend/src/features/products/components/product-manager.tsx`
 - **Rota:** `frontend/src/app/products/page.tsx`
-- **Atualizado em:** 2026-11-29 · **Commit:** `dd88545` · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `dd88545` · **Confiança:** alta
 
 ## Propósito
 

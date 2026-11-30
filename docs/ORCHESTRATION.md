@@ -39,4 +39,4 @@ Não criamos agentes "de contexto" ou "de planejamento" de mentira: são respons
 | T3 testes | orquestrador | 17 testes; correção de isolamento temporal |
 | T4 revisão | reviewer independente | 1 dúvida de escopo (resolvida pelo brief) + 3 sugestões aplicadas |
 | T5 documentação + migração | 2 coders paralelos + consolidação | docs criados; backend e frontend migrados; 17/17 testes; build OK |
-| T6 revisão final | reviewer | pendente neste fechamento |
+| T6 revisão final | reviewer | pass with suggestions; no blocking defects; 11 doc fixes applied |

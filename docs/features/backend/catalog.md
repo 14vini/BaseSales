@@ -2,11 +2,11 @@
 
 - **Código:** `backend/src/features/catalog/`
 - **Adaptador:** `backend/src/queries/pos-queries.ts`
-- **Atualizado em:** 2026-11-29 · **Commit:** `dd88545` · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `6ee7ef3` · **Confiança:** alta
 
 ## Propósito
 
-Fornecer ao PDV os dados do catálogo já filtrados e formatados para exibição.
+Fornecer ao PDV os dados do catálogo já filtrados, prontos para a UI formatar. A página `/pos` ainda não consome este adaptador (roadmap).
 
 ## API pública
 

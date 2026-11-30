@@ -2,7 +2,7 @@
 
 - **Código:** `backend/src/features/checkout/`
 - **Adaptador:** `backend/src/actions/pos-actions.ts`
-- **Atualizado em:** 2026-11-29 · **Commit:** `dd88545` · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `6ee7ef3` · **Confiança:** alta
 
 ## Propósito
 
