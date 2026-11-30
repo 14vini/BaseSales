@@ -12,6 +12,7 @@ import {
   createSession,
   exportSalesCsv as runExportSalesCsv,
   findOperatorByEmail,
+  getDailyDashboard as runGetDailyDashboard,
   getLoyalty as runGetLoyalty,
   getStockHistory as runGetStockHistory,
   openCashSession as runOpenCashSession,
@@ -26,6 +27,7 @@ import {
   type CashSessionResultData,
   type CheckoutInput,
   type CheckoutResultData,
+  type DashboardSale,
   type LoyaltyCustomerView,
   type StockMovementView,
   type VoidSaleInput,
@@ -201,5 +203,18 @@ export async function getLoyalty(
     return { ok: true, data: await runGetLoyalty(limit) };
   } catch {
     return { ok: false, error: 'Could not load loyalty customers.' };
+  }
+}
+
+export async function getRecentSales(): Promise<ActionResult<DashboardSale[]>> {
+  if (!(await signedIn())) return { ok: false, error: 'Please sign in.' };
+  try {
+    const data = await runGetDailyDashboard();
+    const sales = [...data.recentSales]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 10);
+    return { ok: true, data: sales };
+  } catch {
+    return { ok: false, error: 'Could not load recent sales.' };
   }
 }

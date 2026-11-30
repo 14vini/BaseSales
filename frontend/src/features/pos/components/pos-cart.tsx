@@ -6,6 +6,7 @@ import {
   brandConfig,
   getCategoryLabel,
   getPaymentMethodLabel,
+  isPaymentMethodId,
   type PaymentMethodId,
 } from '@basesales/backend/shared/brand-config';
 import { formatCents } from '@basesales/backend/shared/money';
@@ -22,6 +23,7 @@ import Button from '@/shared/ui/Button';
 import CategoryTabs from '@/shared/ui/CategoryTabs';
 import EmptyState from '@/shared/ui/EmptyState';
 import OrderPanel from '@/shared/ui/OrderPanel';
+import Toast from '@/shared/ui/Toast';
 import ProductCard from '@/shared/ui/ProductCard';
 import SearchField from '@/shared/ui/SearchField';
 import './receipt.css';
@@ -75,6 +77,83 @@ const shortcutHints = [
 const SCAN_GAP_MS = 60;
 const SCAN_MIN_CHARS = 2;
 const emptyScan = { startedAt: 0, lastAt: 0, count: 0 };
+const LAST_SALE_KEY = 'basesales:last-sale';
+
+type SavedSaleLine = { productId: string; quantity: number };
+type SavedSale = { items: SavedSaleLine[]; paymentMethod: PaymentMethodId };
+
+function readLastSale(products: PosProduct[]): SavedSale | null {
+  try {
+    const raw = window.localStorage.getItem(LAST_SALE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const { items, paymentMethod } = parsed as { items?: unknown; paymentMethod?: unknown };
+    if (!Array.isArray(items) || items.length === 0) return null;
+    if (typeof paymentMethod !== 'string' || !isPaymentMethodId(paymentMethod)) return null;
+
+    const valid: SavedSaleLine[] = [];
+    for (const item of items) {
+      if (!item || typeof item !== 'object') continue;
+      const { productId, quantity } = item as { productId?: unknown; quantity?: unknown };
+      if (typeof productId !== 'string' || typeof quantity !== 'number') continue;
+      if (!Number.isFinite(quantity)) continue;
+      const product = products.find((entry) => entry.id === productId);
+      if (!product || product.stockQty <= 0) continue;
+      valid.push({
+        productId,
+        quantity: Math.min(product.stockQty, Math.max(1, Math.floor(quantity))),
+      });
+    }
+
+    return valid.length > 0 ? { items: valid, paymentMethod } : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberLastSale(sale: SavedSale) {
+  try {
+    window.localStorage.setItem(LAST_SALE_KEY, JSON.stringify(sale));
+  } catch {
+    // Storage may be unavailable; checkout still succeeds.
+  }
+}
+
+function playSuccessCue() {
+  if (typeof window === 'undefined') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(30);
+    }
+  } catch {
+    // Haptics are optional.
+  }
+  try {
+    if (!window.AudioContext) return;
+    const context = new window.AudioContext();
+    const start = context.currentTime;
+    for (const [index, frequency] of [660, 880].entries()) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = frequency;
+      const at = start + index * 0.09;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.04, at + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start(at);
+      oscillator.stop(at + 0.14);
+    }
+    window.setTimeout(() => {
+      void context.close().catch(() => {});
+    }, 350);
+  } catch {
+    // Audio is optional and must never block checkout.
+  }
+}
 
 function formatReceiptDate(iso: string) {
   return new Intl.DateTimeFormat(brandConfig.locale, {
@@ -101,6 +180,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
   const [cartSheetOpen, setCartSheetOpen] = useState(false);
+  const [lastSale, setLastSale] = useState<SavedSale | null>(null);
   const [isPending, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
   const cartToggleRef = useRef<HTMLButtonElement>(null);
@@ -126,6 +206,16 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       window.removeEventListener('offline', update);
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) setLastSale(readLastSale(products));
+    });
+    return () => {
+      active = false;
+    };
+  }, [products]);
 
   useEffect(() => {
     if (!message && !showSuccessToast && !syncNotice) return;
@@ -217,6 +307,14 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     [products],
   );
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: products.length };
+    for (const product of products) {
+      counts[product.category] = (counts[product.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [products]);
+
   const cart = useMemo(
     () =>
       products
@@ -259,6 +357,25 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     clearAddedNotice();
   }
 
+  function repeatLastSale() {
+    if (!lastSale) return;
+    const restored: Record<string, number> = {};
+    for (const line of lastSale.items) {
+      const product = products.find((entry) => entry.id === line.productId);
+      if (product && product.stockQty > 0) {
+        restored[line.productId] = Math.min(product.stockQty, line.quantity);
+      }
+    }
+    if (Object.keys(restored).length === 0) {
+      setLastSale(null);
+      return;
+    }
+    setQuantities(restored);
+    setPaymentMethod(lastSale.paymentMethod);
+    setMessage('');
+    clearAddedNotice();
+  }
+
   const checkout = useCallback(() => {
     if (cart.length === 0) return;
     const items = cart.map((line) => ({
@@ -276,6 +393,13 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         ...(phoneDigits ? { customerPhone: phoneDigits } : {}),
         queuedAt: new Date().toISOString(),
       });
+      const saved: SavedSale = {
+        items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
+        paymentMethod,
+      };
+      rememberLastSale(saved);
+      setLastSale(saved);
+      playSuccessCue();
       setQuantities({});
       setMessage('Sale queued — it will sync when the connection returns.');
       setShowSuccessToast(false);
@@ -293,6 +417,13 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         ...(phoneDigits ? { customerPhone: phoneDigits } : {}),
       });
       if (result.ok) {
+        const saved: SavedSale = {
+          items: cart.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
+          paymentMethod,
+        };
+        rememberLastSale(saved);
+        setLastSale(saved);
+        playSuccessCue();
         setReceipt({
           ...result.data,
           method: paymentMethod,
@@ -547,10 +678,27 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
           </div>
         )}
 
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={repeatLastSale}
+            disabled={!lastSale}
+            aria-label="Repeat last sale"
+            title={lastSale ? 'Restore your last sale' : 'No previous sale to repeat'}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-3.5 w-3.5">
+              <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Repeat last sale
+          </button>
+        </div>
+
         <CategoryTabs
           categories={categories}
           activeId={activeCategory}
           onChange={setActiveCategory}
+          counts={categoryCounts}
         />
 
         <div
@@ -640,17 +788,22 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 description="Try another category or search term."
               />
             ) : (
-              <div key={activeCategory} className="category-enter grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                {visibleProducts.map((product) => (
-                  <ProductCard
+              <div key={activeCategory} className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                {visibleProducts.map((product, index) => (
+                  <div
                     key={product.id}
-                    product={product}
-                    priceLabel={formatCents(product.priceCents)}
-                    imageUrl={product.imageUrl}
-                    lowStock={product.lowStock}
-                    outOfStock={product.stockQty <= 0}
-                    onAdd={() => addProduct(product)}
-                  />
+                    className="category-enter"
+                    style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}
+                  >
+                    <ProductCard
+                      product={product}
+                      priceLabel={formatCents(product.priceCents)}
+                      imageUrl={product.imageUrl}
+                      lowStock={product.lowStock}
+                      outOfStock={product.stockQty <= 0}
+                      onAdd={() => addProduct(product)}
+                    />
+                  </div>
                 ))}
               </div>
             )}
@@ -783,49 +936,32 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       </div>
 
       {addedNotice && (
-        <div
-          role="status"
-          className="fixed bottom-36 right-5 z-40 flex max-w-xs items-center gap-2 rounded-full border border-success/20 bg-success-soft px-3 py-2 text-xs font-semibold text-ink shadow-soft xl:bottom-20"
-        >
-          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-success" />
-          <span className="truncate">Added {addedNotice}</span>
-        </div>
+        <Toast tone="success" message={`Added ${addedNotice}`} />
       )}
 
-      {(message || showSuccessToast || syncNotice) && (
-        <div
-          role={message ? 'alert' : 'status'}
-          className={`fixed bottom-24 right-5 z-40 flex max-w-sm flex-col gap-2 rounded-card border px-4 py-3 text-sm shadow-soft xl:bottom-5 ${
-            message
-              ? 'border-stock bg-surface text-stock'
-              : 'border-line bg-surface text-ink'
-          }`}
-        >
-          {message ? (
-            <p className="font-semibold">{message}</p>
-          ) : syncNotice ? (
-            <p className="font-semibold">{syncNotice}</p>
-          ) : (
+      {message && (
+        <Toast tone="error" message={message} onDismiss={() => setMessage('')} />
+      )}
+
+      {syncNotice && (
+        <Toast tone="info" message={syncNotice} onDismiss={() => setSyncNotice('')} />
+      )}
+
+      {showSuccessToast && receipt && (
+        <Toast
+          tone="success"
+          message={
             <>
-              <p className="font-semibold">Sale {receipt?.saleId} confirmed</p>
-              <p className="text-ink-soft">
-                {receipt?.itemCount} item(s) · {getPaymentMethodLabel(receipt?.method ?? paymentMethod)} ·{' '}
-                <span className="font-semibold text-ink">
-                  {formatCents(receipt?.totalCents ?? 0)}
-                </span>
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={printReceipt}
-                aria-label="Print receipt"
-                className="self-start"
-              >
-                Print receipt
-              </Button>
+              Sale {receipt.saleId} confirmed · {receipt.itemCount} item(s) ·{' '}
+              {getPaymentMethodLabel(receipt.method)} · {formatCents(receipt.totalCents)}
             </>
-          )}
-        </div>
+          }
+          action={
+            <Button variant="outline" size="sm" onClick={printReceipt} aria-label="Print receipt">
+              Print receipt
+            </Button>
+          }
+        />
       )}
 
       {receipt && !showSuccessToast && (

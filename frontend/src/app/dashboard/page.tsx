@@ -4,13 +4,12 @@ import {
   formatCents,
   getCategoryLabel,
   getDailyDashboard,
-  getPaymentMethodLabel,
 } from '@basesales/backend';
 import AppShell from '@/shared/ui/AppShell';
 import EmptyState from '@/shared/ui/EmptyState';
 import { requireSession } from '@/shared/session';
+import LiveSales from '@/features/dashboard/live-sales';
 import LoyaltyPanel from '@/features/dashboard/loyalty-panel';
-import VoidButton from '@/features/dashboard/void-button';
 import CashPanel from './cash-panel';
 import ExportButton from './export-button';
 
@@ -159,45 +158,7 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          <div className="mt-5 border-t border-line pt-4">
-            <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className={labelClass}>Recent sales</h2>
-              <span className="text-[11px] tabular-nums text-ink-soft">
-                {recentSales.length} sale(s)
-              </span>
-            </header>
-            {recentSales.length === 0 ? (
-              <EmptyState title="No sales today yet." />
-            ) : (
-              <ul className="divide-y divide-line">
-                {recentSales.map((sale) => (
-                  <li key={sale.id} className="py-2.5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                      <span className="text-[13px] font-semibold tabular-nums text-ink">
-                        {new Date(sale.createdAt).toLocaleTimeString()}
-                      </span>
-                      <div className="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-0.5">
-                        <span className="text-sm font-bold tabular-nums text-ink">
-                          {formatCents(sale.totalCents)}
-                        </span>
-                        <VoidButton saleId={sale.id} />
-                      </div>
-                    </div>
-                    <p className="mt-1 text-[11px] text-ink-soft">
-                      {getPaymentMethodLabel(sale.paymentMethod)}
-                    </p>
-                    <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-ink-soft">
-                      {sale.items.map((item, index) => (
-                        <li key={`${sale.id}-${index}`}>
-                          {item.quantity} × {item.name}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <LiveSales initialSales={recentSales} />
 
           <LoyaltyPanel />
         </section>
