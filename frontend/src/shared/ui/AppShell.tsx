@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { logout } from '@/app/actions';
+import ThemeToggle from '@/features/theme/theme-toggle';
 
 type AppShellProps = {
   children: ReactNode;
@@ -57,7 +58,7 @@ export default function AppShell({
           aria-hidden="true"
           className="rail-glow pointer-events-none absolute left-2 top-[14vh] z-0 h-[68vh] w-12 rounded-rail sm:left-5 sm:w-36"
         />
-        <aside className="relative z-20 flex w-16 shrink-0 flex-col rounded-r-rail bg-ink px-2 py-6 text-white shadow-[10px_0_34px_-12px_rgba(38,28,18,0.55)] sm:w-44 sm:px-3">
+        <aside className="relative z-20 flex w-16 shrink-0 flex-col rounded-r-rail bg-ink px-2 py-6 text-white shadow-[10px_0_34px_-12px_rgba(38,28,18,0.55)] dark:bg-surface dark:text-ink sm:w-44 sm:px-3">
           <div aria-hidden="true" className="mb-10 flex flex-col gap-1.5 px-1.5 sm:px-3">
             <span className="h-0.5 w-6 rounded-full bg-white/70 sm:w-7" />
             <span className="h-0.5 w-4 rounded-full bg-white/40 sm:w-5" />
@@ -74,7 +75,7 @@ export default function AppShell({
                   aria-current={selected ? 'page' : undefined}
                   className={`flex items-center justify-center gap-2.5 rounded-field px-2 py-2.5 text-xs transition-colors sm:justify-start sm:px-3 sm:text-sm ${
                     selected
-                      ? 'bg-white font-semibold text-ink'
+                      ? 'bg-white font-semibold text-ink dark:bg-surface-soft'
                       : 'text-white/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -87,9 +88,9 @@ export default function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
-          <header className="glass-bar sticky top-3 z-30 mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-white/60 bg-white/70 px-5 py-4 shadow-[0_12px_34px_-22px_rgba(0,0,0,0.5)] backdrop-blur-lg backdrop-saturate-150 sm:px-7">
+          <header className="glass-bar sticky top-3 z-30 mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-white/60 bg-white/70 px-5 py-4 shadow-[0_12px_34px_-22px_rgba(0,0,0,0.5)] backdrop-blur-lg backdrop-saturate-150 dark:border-white/10 dark:bg-surface/70 sm:px-7">
             <Link href="/" className="flex items-center gap-2.5" aria-label="Home">
-              <span className="grid h-8 w-8 place-items-center rounded-field bg-ink text-sm font-bold text-white">
+              <span className="grid h-8 w-8 place-items-center rounded-field bg-ink text-sm font-bold text-white dark:bg-surface-soft dark:text-ink">
                 {title.charAt(0)}
               </span>
               <span className="wordmark text-lg text-ink">{title}</span>
@@ -124,16 +125,12 @@ export default function AppShell({
                 </svg>
               </Link>
               <Link
-                href="/products"
-                aria-label="Manage products"
-                title="Manage products"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition duration-200 hover:scale-105 hover:rotate-3 hover:bg-surface-soft hover:text-ink active:scale-95 motion-reduce:transform-none"
+                href="/order"
+                className="hidden items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-soft transition duration-200 hover:bg-surface-soft hover:text-ink md:inline-flex"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" strokeLinecap="round" />
-                </svg>
+                Order ahead <span aria-hidden="true">↗</span>
               </Link>
+              <ThemeToggle />
               <div className="ml-2 flex items-center gap-2 border-l border-line pl-3">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-page-deep text-xs font-bold text-ink">
                   CA

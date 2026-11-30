@@ -25,6 +25,27 @@
   --shadow-soft: 0 6px 18px -12px rgb(0 0 0 / 0.35);
 }
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #0b0b0b;
+  --color-page-deep: #1a1a1a;
+  --color-surface: #151515;
+  --color-surface-soft: #212120;
+  --color-ink: #f4f4f2;
+  --color-ink-soft: #a3a39e;
+  --color-line: #2d2d2b;
+  --color-accent: #f4f4f2;
+  --color-accent-soft: #272725;
+  --color-stock: #f4f4f2;
+}
+
+:root[data-theme='dark'] .bg-ink.text-white:not(:disabled) {
+  background-color: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+
 /* Quiet monochrome canvas. */
 .app-canvas {
   position: relative;

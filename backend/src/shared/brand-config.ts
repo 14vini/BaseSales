@@ -24,6 +24,8 @@ export const brandConfig = {
   tagline: 'Fresh bread, cakes and coffee',
   locale: 'pt-BR',
   dailyGoalCents: 100000,
+  /** Optional WhatsApp number for order-ahead links, digits only. */
+  whatsappNumber: '',
 
   currency: {
     active: 'BRL' as CurrencyCode,
