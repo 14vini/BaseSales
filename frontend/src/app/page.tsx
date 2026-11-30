@@ -25,7 +25,7 @@ export default async function Home() {
 
   return (
     <AppShell active="dashboard" title={brandConfig.storeName}>
-      <div className="mx-auto max-w-5xl space-y-7">
+      <div className="mx-auto max-w-5xl space-y-6">
         <header className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">
             {brandConfig.tagline}
@@ -41,34 +41,35 @@ export default async function Home() {
           </p>
         </header>
 
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="flex flex-wrap items-baseline gap-x-10 gap-y-3 border-y border-line py-4 sm:gap-x-16">
           {cards.map((card) => (
-            <article
-              key={card.label}
-              className="rounded-card border border-line bg-surface p-5 shadow-card"
-            >
-              <p className="text-sm text-ink-soft">{card.label}</p>
-              <p className="mt-2 text-2xl font-bold text-ink">{card.value}</p>
-            </article>
+            <div key={card.label} className="flex items-baseline gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+                {card.label}
+              </span>
+              <span className="text-base font-semibold text-ink tabular-nums">
+                {card.value}
+              </span>
+            </div>
           ))}
         </section>
 
         <nav aria-label="Main screens" className="flex flex-wrap gap-3">
           <Link
             href="/pos"
-            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-ink/90"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-ink/90"
           >
             Open POS <span aria-hidden="true">→</span>
           </Link>
           <Link
             href="/products"
-            className="inline-flex items-center rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-soft transition-colors hover:bg-surface-soft"
+            className="inline-flex items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft"
           >
             Manage products
           </Link>
           <Link
             href="/dashboard"
-            className="inline-flex items-center rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-soft transition-colors hover:bg-surface-soft"
+            className="inline-flex items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-soft"
           >
             Dashboard
           </Link>
