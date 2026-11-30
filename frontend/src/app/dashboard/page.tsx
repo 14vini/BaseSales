@@ -9,6 +9,8 @@ import {
 import AppShell from '@/shared/ui/AppShell';
 import EmptyState from '@/shared/ui/EmptyState';
 import { requireSession } from '@/shared/session';
+import VoidButton from '@/features/dashboard/void-button';
+import CashPanel from './cash-panel';
 import ExportButton from './export-button';
 
 export const dynamic = 'force-dynamic';
@@ -81,6 +83,8 @@ export default async function DashboardPage() {
             <div className="h-full bg-ink" style={{ width: `${goalPercent}%` }} />
           </div>
         </section>
+
+        <CashPanel />
 
         <section className="rounded-tile border border-line bg-surface-soft p-4">
           <div className="grid gap-y-5 lg:grid-cols-2 lg:gap-x-8">
@@ -165,9 +169,12 @@ export default async function DashboardPage() {
                       <span className="text-[13px] font-medium text-ink tabular-nums">
                         {new Date(sale.createdAt).toLocaleTimeString()}
                       </span>
-                      <span className="text-sm font-semibold text-ink tabular-nums">
-                        {formatCents(sale.totalCents)}
-                      </span>
+                      <div className="flex flex-wrap items-baseline justify-end gap-x-3 gap-y-0.5">
+                        <span className="text-sm font-semibold text-ink tabular-nums">
+                          {formatCents(sale.totalCents)}
+                        </span>
+                        <VoidButton saleId={sale.id} />
+                      </div>
                     </div>
                     <p className="mt-0.5 text-xs text-ink-soft">
                       {getPaymentMethodLabel(sale.paymentMethod)}

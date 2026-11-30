@@ -52,6 +52,10 @@ const categories = [
   })),
 ];
 
+const sizes = ['Tall', 'Grande', 'Venti', 'Trenta'];
+
+const plantMilkModifier = 'Plant milk';
+
 const shortcutHints = [
   { keys: '/', label: 'Search' },
   { keys: '1–4', label: 'Payment' },
@@ -77,6 +81,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>(
     brandConfig.paymentMethods[0].id,
   );
+  const [size, setSize] = useState(sizes[0]);
+  const [plantMilk, setPlantMilk] = useState(false);
   const [message, setMessage] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
@@ -151,6 +157,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         items: cart.map((line) => ({
           productId: line.product.id,
           quantity: line.quantity,
+          variantLabel: size,
+          modifiers: plantMilk ? [plantMilkModifier] : [],
         })),
         paymentMethod,
       });
@@ -160,7 +168,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
           method: paymentMethod,
           createdAt: new Date().toISOString(),
           lines: cart.map((line) => ({
-            name: line.product.name,
+            name: `${line.product.name} · ${size}${plantMilk ? ` · ${plantMilkModifier}` : ''}`,
             quantity: line.quantity,
             priceLabel: formatCents(line.product.priceCents * line.quantity),
           })),
@@ -173,7 +181,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         setShowSuccessToast(false);
       }
     });
-  }, [cart, paymentMethod]);
+  }, [cart, paymentMethod, size, plantMilk]);
 
   function handleSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Escape') return;
@@ -303,7 +311,48 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         </div>
 
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <section aria-label="Products" className="min-w-0 scroll-mt-24">
+          <section aria-label="Products" className="min-w-0 scroll-mt-24 space-y-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-tile border border-line bg-surface px-3 py-2">
+              <div role="group" aria-label="Size" className="flex flex-wrap items-center gap-1">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+                  Size
+                </span>
+                {sizes.map((option) => {
+                  const selected = option === size;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setSize(option)}
+                      className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
+                        selected
+                          ? 'border-ink bg-ink font-semibold text-white'
+                          : 'border-line bg-surface text-ink-soft hover:border-ink hover:text-ink'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+              <span aria-hidden="true" className="h-4 w-px bg-line" />
+              <button
+                type="button"
+                role="switch"
+                aria-checked={plantMilk}
+                onClick={() => setPlantMilk((current) => !current)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${
+                  plantMilk
+                    ? 'border-ink bg-ink font-semibold text-white'
+                    : 'border-line bg-surface text-ink-soft hover:border-ink hover:text-ink'
+                }`}
+              >
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+                Plant milk
+              </button>
+            </div>
+
             {visibleProducts.length === 0 ? (
               <EmptyState
                 title="No products found"
@@ -360,7 +409,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
               lines={cart.map(({ product, quantity }) => ({
                 id: product.id,
                 name: product.name,
-                subtitle: `${getCategoryLabel(product.category)} · ${formatCents(product.priceCents)} each`,
+                subtitle: `${getCategoryLabel(product.category)} · ${size}${plantMilk ? ` · ${plantMilkModifier}` : ''} · ${formatCents(product.priceCents)} each`,
                 priceLabel: formatCents(product.priceCents * quantity),
                 quantity,
                 max: product.stockQty,
