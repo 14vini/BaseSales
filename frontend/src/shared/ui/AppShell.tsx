@@ -167,11 +167,11 @@ export default function AppShell({ children, active, search }: AppShellProps) {
           </div>
         </aside>
 
-        <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
+        <div className="min-w-0 flex-1 px-3 pb-3 sm:px-5 sm:pb-5 lg:px-7 lg:pb-7">
           <HalftoneBand />
 
           {search && (
-            <div className="app-shell-search-over-band sticky top-3 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">
+            <div className="app-shell-search-over-band sticky top-0 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">
               {search}
             </div>
           )}

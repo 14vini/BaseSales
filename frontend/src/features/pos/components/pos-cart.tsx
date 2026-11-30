@@ -742,8 +742,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
           aria-label="Service details"
           className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line pb-2"
         >
-          <div role="group" aria-label="Service mode" className="flex min-w-0 flex-wrap items-center gap-1">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+          <div role="group" aria-label="Service mode" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="border-b border-line pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
               Service
             </span>
             {serviceModes.map((mode) => {
@@ -757,10 +757,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                     setServiceType(mode.id);
                     setTableNotice('');
                   }}
-                  className={`rounded-full border px-2 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
+                  className={`px-1 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
                     selected
-                      ? 'border-success bg-success font-semibold text-on-success'
-                      : 'border-line bg-surface text-ink-soft hover:border-success hover:text-ink'
+                      ? 'rounded-full bg-brand px-2 font-semibold text-on-brand'
+                      : 'text-ink-soft underline decoration-1 decoration-line underline-offset-4 hover:text-ink hover:decoration-ink'
                   }`}
                 >
                   {mode.label}
@@ -782,7 +782,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                   setTableId(event.target.value);
                   setTableNotice('');
                 }}
-                className="max-w-[8rem] min-w-0 rounded-field border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink outline-none focus:border-ink"
+                className="max-w-[8rem] min-w-0 border-b border-line bg-transparent px-0 py-0.5 text-[11px] text-ink outline-none focus:border-brand"
               >
                 <option value="">Select a table</option>
                 {tables.map((table) => (
@@ -810,14 +810,14 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
               placeholder="Optional"
               value={customerName}
               onChange={(event) => setCustomerName(event.target.value)}
-              className="w-24 min-w-0 rounded-field border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink outline-none placeholder:text-ink-soft focus:border-ink"
+              className="w-24 min-w-0 border-b border-line bg-transparent px-0 py-0.5 text-[11px] text-ink outline-none placeholder:text-ink-soft focus:border-brand"
             />
           </div>
 
           <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:block" />
 
-          <div role="group" aria-label="Size" className="flex min-w-0 flex-wrap items-center gap-1">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+          <div role="group" aria-label="Size" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="border-b border-line pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
               Size
             </span>
             {sizes.map((option) => {
@@ -828,10 +828,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setSize(option)}
-                  className={`rounded-full border px-2 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
+                  className={`px-1 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
                     selected
-                      ? 'border-ink bg-ink font-semibold text-white'
-                      : 'border-line bg-surface text-ink-soft hover:border-ink hover:text-ink'
+                      ? 'rounded-full bg-ink px-2 font-semibold text-white'
+                      : 'text-ink-soft underline decoration-1 decoration-line underline-offset-4 hover:text-ink hover:decoration-ink'
                   }`}
                 >
                   {option}
@@ -845,13 +845,16 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             role="switch"
             aria-checked={plantMilk}
             onClick={() => setPlantMilk((current) => !current)}
-            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
+            className={`inline-flex items-center gap-1 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
               plantMilk
-                ? 'border-ink bg-ink font-semibold text-white'
-                : 'border-line bg-surface text-ink-soft hover:border-ink hover:text-ink'
+                ? 'font-semibold text-brand-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
-            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${plantMilk ? 'bg-brand' : 'bg-line'}`}
+            />
             Plant milk
           </button>
 
@@ -874,7 +877,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
               onChange={(event) =>
                 setCustomerPhone(event.target.value.replace(/\D/g, '').slice(0, 15))
               }
-              className="w-20 min-w-0 rounded-field border border-line bg-surface px-1.5 py-0.5 text-[11px] text-ink outline-none placeholder:text-ink-soft focus:border-ink"
+              className="w-20 min-w-0 border-b border-line bg-transparent px-0 py-0.5 text-[11px] text-ink outline-none placeholder:text-ink-soft focus:border-brand"
             />
           </div>
 
@@ -887,8 +890,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {favourites.length > 0 && (
-            <div role="group" aria-label="Quick add" className="flex min-w-0 flex-wrap items-center gap-1">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+            <div role="group" aria-label="Quick add" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="border-b border-line pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
                 Quick add
               </span>
               {favourites.map((product) => (
@@ -898,13 +901,15 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                   onClick={() => addProduct(product)}
                   disabled={product.stockQty <= 0}
                   aria-label={`Quick add ${product.name}`}
-                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] text-ink transition-colors hover:border-ink hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+                  className="group inline-flex max-w-full items-center gap-1 py-0.5 text-[11px] text-ink transition-colors hover:text-brand-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
                 >
-                  <span className="max-w-[6rem] truncate sm:max-w-none">{product.name}</span>
+                  <span className="max-w-[6rem] truncate underline decoration-1 decoration-line underline-offset-4 group-hover:decoration-brand sm:max-w-none">
+                    {product.name}
+                  </span>
                   <span className="hidden font-semibold text-ink-soft sm:inline">
                     {formatCents(product.priceCents)}
                   </span>
-                  <span aria-hidden="true" className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full bg-success-soft text-[10px] font-bold text-success">
+                  <span aria-hidden="true" className="shrink-0 text-sm font-bold leading-none text-brand">
                     +
                   </span>
                 </button>
@@ -918,7 +923,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             disabled={!lastSale}
             aria-label="Repeat last sale"
             title={lastSale ? 'Restore your last sale' : 'No previous sale to repeat'}
-            className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink-soft transition-colors hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+            className="inline-flex items-center gap-1 py-0.5 text-[11px] text-ink-soft transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-3 w-3">
               <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" strokeLinecap="round" strokeLinejoin="round" />
@@ -934,7 +939,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             <span className="font-semibold uppercase tracking-wide">Shortcuts</span>
             {shortcutHints.map((hint) => (
               <span key={hint.keys}>
-                <kbd className="rounded border border-line bg-surface px-1 font-semibold text-ink">
+                <kbd className="font-semibold text-ink">
                   {hint.keys}
                 </kbd>{' '}
                 {hint.label}

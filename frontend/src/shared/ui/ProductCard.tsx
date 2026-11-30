@@ -48,7 +48,7 @@ export default function ProductCard({
   const imageSrc = imageUrl || placeholderFor(product.category);
 
   return (
-    <article className="overflow-hidden rounded-card bg-transparent transition duration-200 hover:-translate-y-0.5 active:translate-y-0 motion-reduce:transform-none">
+    <article className="overflow-hidden rounded-card bg-transparent shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 motion-reduce:transform-none">
       <div className="tile-gradient relative grid h-24 place-items-center overflow-hidden rounded-t-tile">
         {imageFailed ? (
           <span
