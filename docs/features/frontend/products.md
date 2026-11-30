@@ -2,7 +2,7 @@
 
 - **Código:** `frontend/src/features/products/components/product-manager.tsx`
 - **Rota:** `frontend/src/app/products/page.tsx`
-- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `dd88545` · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Task:** T15 · **Confiança:** alta
 
 ## Propósito
 
@@ -16,6 +16,10 @@ Cadastrar/editar produtos e repor estoque rapidamente pela tabela.
 4. Cada linha tem campo de quantidade e botão **+ stock** (delta positivo).
 5. O formulário cria ou edita; `Edit` carrega os dados, `Cancel` limpa.
 6. Chamadas passam pelas Server Actions de `app/actions.ts`.
+
+## Visual
+
+Página dentro de `AppShell` (`active="products"`), fundo peach com blobs CSS, cards brancos com cantos arredondados e sombra suave. `stockQty <= minStockAlert` recebe badge amarelo/vermelho. Formulário usa tokens de campo e botões pill; foco e erro com transições suaves. Sem tabs rotacionadas e sem imagens.
 
 ## Regras
 

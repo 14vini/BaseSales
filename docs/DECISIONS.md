@@ -18,5 +18,6 @@
 | D12 | 2026-11-29 | Migration inicial criada com `migrate diff` e marcada como applied | banco já existia via `db:push`, sem histórico | ativa |
 | D13 | 2026-11-29 | `brandConfig.logoText` + fonte `Outfit`; login full-screen com `hazeglow` (WebGL2, halftone, flow) sobre fallback CSS | fundo fluido na GPU, identidade trocável em um arquivo, sem assets de imagem | ativa |
 | D14 | 2026-11-29 | Sem moldura escura e sem painel dividido no login | direção do usuário: tela cheia e fluida | ativa |
+| D15 | 2026-11-29 | Design system com tokens `@theme` + componentes em `shared/ui`; rail com labels horizontais | consistência entre POS, produtos e dashboard; usuário vetou tabs deitadas | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.

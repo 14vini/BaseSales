@@ -4,7 +4,7 @@
 
 | Métrica | Valor observado |
 |---|---|
-| Tarefas concluídas | T1–T10 (dashboard, migration baseline, deploy prep, full-screen GPU login) |
+| Tarefas concluídas | T1–T15 (backend, deploy, login final, design system e 4 telas restilizadas) |
 | Agentes paralelos | 2 coders (T1, T2) |
 | Retrabalho | 1 correção de isolamento em T3; 3 sugestões de T4 aplicadas; 11 correções de docs de T6 aplicadas |
 | Acceptance rate | 17/17 testes com banco; 7/7 unitários |

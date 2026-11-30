@@ -20,10 +20,12 @@ Proteger o balcão com login de operador único e deixar as páginas saberem se 
 
 ## Visual
 
-- Fonte de exibição `Outfit` via `next/font/google`, exposta como `--font-display` no layout.
-- Tela cheia: fundo azul com halftone animado por `hazeglow` (`shape: band`, `effect: halftone`, `motion: flow`, `hover: 0.18`), sobre um fallback CSS azul estático.
-- Um único card branco centralizado com o formulário; sem moldura escura e sem painel dividido.
-- `prefers-reduced-motion: reduce` mantém um frame estático.
+- Fontes: `Outfit` (`--font-display`) e `Cormorant Garamond` 300 (`--font-elegant`) via `next/font/google`.
+- Tela cheia: fundo azul com halftone animado por `hazeglow` (`shape: band`, `effect: halftone`, `motion: flow`, `speed: 0.95`, `hover: 0.3`, `hoverMode: pull`), sobre fallback CSS azul estático.
+- Sem moldura escura, sem linha preta e sem painel por trás do texto: a apresentação fica direto sobre o fundo.
+- `TextCarousel` (client) cicla uma linha por vez: "Fresh bread.", "Warm coffee.", "Every morning.", `brandConfig.logoText`. Cross-fade/slide de 700ms com easing `cubic-bezier(0.22,1,0.36,1)`, hold de 2200ms.
+- Um único card branco à direita com o formulário; transições de entrada, foco, erro e pending em `login.css`.
+- `prefers-reduced-motion: reduce` mostra linha estática e frame parado.
 
 ## Regras
 

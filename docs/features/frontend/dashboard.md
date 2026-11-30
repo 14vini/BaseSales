@@ -2,7 +2,7 @@
 
 - **Código:** `frontend/src/app/dashboard/page.tsx`
 - **Rota:** `/dashboard`
-- **Atualizado em:** 2026-11-29 · **Task:** T7 · **Confiança:** alta
+- **Atualizado em:** 2026-11-29 · **Task:** T15 · **Confiança:** alta
 
 ## Propósito
 
@@ -17,6 +17,10 @@ Fechar o caixa: mostrar o faturamento do dia, as vendas, a quebra por forma de p
 5. Lista estoque baixo com etiqueta vermelha e `stockQty / minStockAlert`.
 6. Lista até 10 vendas recentes com horário, forma de pagamento e itens (`quantity × name`).
 7. Listas vazias têm mensagem explícita.
+
+## Visual
+
+Página dentro de `AppShell` (`active="dashboard"`). Cards de métrica, quebra por pagamento, estoque baixo e últimas vendas usam os mesmos tokens: superfícies brancas, bordas finas, sombra suave, meta em cinza e badges quentes para alerta. Sem tabs rotacionadas.
 
 ## Regras
 

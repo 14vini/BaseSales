@@ -42,4 +42,7 @@ Não criamos agentes "de contexto" ou "de planejamento" de mentira: são respons
 | T6 revisão final | reviewer | pass with suggestions; no blocking defects; 11 doc fixes applied |
 | T7 tela `/dashboard` | 1 coder | concluída; 6 rotas no build; doc da feature criada |
 | T8 deploy prep | orquestrador | `db:generate` no build, `db:deploy`, migration inicial |
-| T9 login visual | 1 coder | concluída; fundo animado CSS, fonte Outfit, marca configurável |
+| T9–T13 login | coders + correções | concluída; full-screen hazeglow, carrossel de texto, sem moldura escura |
+| T11 design system | 1 coder | tokens `@theme` + 9 componentes em `shared/ui` |
+| T14 POS restyle | 1 coder | `AppShell`, abas horizontais, `ProductCard`, `OrderPanel`, checkout preservado |
+| T15 demais páginas | 1 coder | home, `/products` e `/dashboard` no mesmo design system |

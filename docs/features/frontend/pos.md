@@ -1,29 +1,32 @@
 # Feature — POS (frontend)
 
-- **Código:** `frontend/src/features/pos/components/pos-cart.tsx`
-- **Rota:** `frontend/src/app/pos/page.tsx`
-- **Atualizado em:** 2026-11-29 · **Docs:** `3a88446` · **Code:** `dd88545` · **Confiança:** alta
+- **Código:** `frontend/src/app/pos/page.tsx`, `frontend/src/features/pos/components/pos-cart.tsx`
+- **Rota:** `/pos`
+- **Atualizado em:** 2026-11-29 · **Task:** T14 · **Confiança:** alta
 
 ## Propósito
 
-Tela de balcão: montar o carrinho e finalizar a venda.
+Tela de balcão: montar o carrinho e finalizar a venda, com a identidade visual do design system.
 
 ## Como funciona
 
-1. A página é Server Component: consulta `prisma.product.findMany` (ativos) e passa apenas `products` ao componente cliente. `getPosCatalog` existe como adaptador de backend, mas a página ainda não o usa (roadmap).
-2. `pos-cart` agrupa produtos por categoria e mantém quantidades em estado local.
-3. `+`/`-` respeitam `stockQty` (não passam do disponível).
-4. Total é calculado no cliente apenas para exibição; o valor real é recalculado no backend.
-5. `processCheckout` recebe só `productId`, `quantity` e `paymentMethod`.
-6. Sucesso: mostra recibo, limpa carrinho; o `revalidatePath` da action atualiza estoque e cards.
+1. `page.tsx` é Server Component: consulta produtos ativos e passa `products` ao `PosCart`.
+2. `PosCart` (client) renderiza `AppShell` com `active="pos"` e um `SearchField` controlado.
+3. `CategoryTabs` filtra por categoria (`All` + `brandConfig.categories`); a busca filtra por nome no cliente.
+4. `ProductCard` mostra tile com emoji, botão laranja de adicionar, nome, preço e meta de estoque baixo. Estoque 0 não pode ser adicionado.
+5. `OrderPanel` lista linhas com `QtyStepper`, subtotal, taxa zero, total, `Clear All` e botão escuro "Finalizar Venda".
+6. Pills de pagamento vêm de `brandConfig.paymentMethods`. `processCheckout` recebe só `productId`, `quantity` e `paymentMethod`.
+7. Sucesso: toast de recibo, carrinho limpo; `revalidatePath` atualiza estoque. Erro: toast de falha. Botão desabilitado enquanto pendente.
 
 ## Regras
 
-- Formas de pagamento e labels vêm de `brandConfig.paymentMethods`.
-- Preço formatado com `formatCents` (BRL/pt-BR).
-- Nenhum preço é enviado do cliente para o checkout.
-- Abas de filtro e busca rápida ainda não existem — estão no roadmap.
+- Abas são **horizontais** — nenhuma label rotacionada/deitada.
+- Componentes e tokens vêm de `shared/ui` e `globals.css`; sem hex solto no componente.
+- Nenhum asset de imagem; tiles são gradientes CSS com emoji.
+- Preço formatado com `formatCents`; nenhum preço é enviado ao checkout.
+- Client Components importam `@basesales/backend/shared/*`, nunca o barrel.
+- Empilhamento responsivo: painel de pedido abaixo dos produtos em telas estreitas.
 
 ## Atualizar este documento quando
 
-Mudar carrinho, limites de quantidade, formas de pagamento ou feedback de venda. Mesmo commit do código.
+Mudar filtros, cards, painel de pedido, pagamentos ou feedback. Mesmo commit do código.
