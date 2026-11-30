@@ -28,15 +28,19 @@ export default function TextCarousel({ lines }: TextCarouselProps) {
 
   return (
     <div className="login-carousel">
-      {lines.map((line, index) => (
-        <p
-          key={line}
-          aria-hidden={index !== active}
-          className={`login-carousel-line login-wordmark ${index === active ? 'is-active' : ''}`}
-        >
-          {line}
-        </p>
-      ))}
+      {lines.map((line, index) => {
+        const isActive = index === active;
+        return (
+          <p
+            key={line}
+            aria-hidden={!isActive}
+            className={`login-carousel-line login-wordmark ${isActive ? 'is-active' : ''}`}
+          >
+            <span className="login-carousel-text">{line}</span>
+            {isActive && <span aria-hidden="true" className="login-caret" />}
+          </p>
+        );
+      })}
     </div>
   );
 }
