@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Outfit } from 'next/font/google';
+import { Cormorant_Garamond, Outfit } from 'next/font/google';
 import { brandConfig } from '@basesales/backend';
 import { logout } from '@/app/actions';
 import { getSession } from '@/shared/session';
@@ -9,6 +9,13 @@ import './globals.css';
 const display = Outfit({
   subsets: ['latin'],
   variable: '--font-display',
+  display: 'swap',
+});
+
+const elegant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: '300',
+  variable: '--font-elegant',
   display: 'swap',
 });
 
@@ -23,7 +30,7 @@ export default async function RootLayout({
   const session = await getSession();
 
   return (
-    <html lang={brandConfig.locale} className={display.variable}>
+    <html lang={brandConfig.locale} className={`${display.variable} ${elegant.variable}`}>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
         {session && (
           <header className="border-b bg-white">

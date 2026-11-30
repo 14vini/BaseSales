@@ -61,13 +61,13 @@ export default function LoginForm() {
             className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white"
           />
         )}
-        {isPending ? 'Signing in…' : 'Sign in'}
+        {isPending ? 'Signing in...' : 'Sign in'}
       </button>
       {message && (
         <p
           role="alert"
           aria-live="polite"
-          className="login-error rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200"
+          className="login-alert rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200"
         >
           {message}
         </p>
