@@ -10,7 +10,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants: Record<Variant, string> = {
   primary: 'bg-ink text-white shadow-soft hover:bg-ink/90',
-  accent: 'bg-accent text-ink shadow-soft hover:bg-accent/90',
+  accent: 'bg-ink text-white shadow-soft hover:bg-ink/90',
   outline: 'border border-line bg-surface text-ink hover:bg-surface-soft',
   ghost: 'text-ink-soft hover:bg-surface-soft hover:text-ink',
 };

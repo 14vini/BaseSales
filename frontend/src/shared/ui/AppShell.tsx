@@ -39,7 +39,7 @@ export default function AppShell({
                   aria-current={selected ? 'page' : undefined}
                   className={`flex items-center gap-2.5 rounded-field px-3 py-2.5 text-sm transition-colors ${
                     selected
-                      ? 'bg-accent font-semibold text-ink'
+                      ? 'bg-white font-semibold text-ink'
                       : 'text-white/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -55,9 +55,9 @@ export default function AppShell({
         </aside>
 
         <div className="min-w-0 flex-1 p-3 sm:p-5 lg:p-7">
-          <header className="mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-line bg-surface/95 px-5 py-4 shadow-soft backdrop-blur-sm sm:px-7">
+          <header className="glass-bar sticky top-3 z-30 mb-5 flex flex-wrap items-center gap-3 rounded-shell border border-white/60 bg-white/70 px-5 py-4 shadow-[0_12px_34px_-22px_rgba(0,0,0,0.5)] backdrop-blur-xl backdrop-saturate-150 sm:px-7">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-field bg-accent text-sm font-bold text-ink">
+              <span className="grid h-8 w-8 place-items-center rounded-field bg-ink text-sm font-bold text-white">
                 {title.charAt(0)}
               </span>
               <span className="wordmark text-lg text-ink">{title}</span>
