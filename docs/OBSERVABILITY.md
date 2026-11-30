@@ -4,7 +4,8 @@
 
 | Métrica | Valor observado |
 |---|---|
-| Tarefas concluídas | T1–T17 (backend, deploy, login, design system, telas restilizadas, imagens opcionais) |
+| Tarefas em execução | T23–T26 (login/shell, skeletons, signup, onboarding) |
+| QA visual | screenshots desktop/mobile via `scripts/visual-qa.mjs`; login/pos/products/dashboard capturados |
 | Agentes paralelos | 2 coders (T1, T2) |
 | Retrabalho | 1 correção de isolamento em T3; 3 sugestões de T4 aplicadas; 11 correções de docs de T6 aplicadas |
 | Acceptance rate | 17/17 testes com banco; 7/7 unitários |

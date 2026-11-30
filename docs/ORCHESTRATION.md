@@ -48,3 +48,5 @@ Não criamos agentes "de contexto" ou "de planejamento" de mentira: são respons
 | T15 demais páginas | 1 coder | home, `/products` e `/dashboard` no mesmo design system |
 | T16 review UI | reviewer | 2 bloqueantes (sign-out mobile, doc de radius) + sugestões; correções aplicadas |
 | T17 imagens e densidade | 1 coder | `imageUrl` opcional, cards menores, alerta de estoque alinhado |
+| T18–T22 UI review + polish | reviewers e coders | revisão, correções, POS sticky, tabela de produtos, dashboard compacto |
+| T23–T26 grande polish | 4 coders paralelos | login/shell Apple-futurista, skeletons, signup real, onboarding |
