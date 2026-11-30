@@ -86,11 +86,13 @@
   --halftone-band-opacity: 1;
   --halftone-band-top: var(--color-info);
   --halftone-pill-flow: 54px;
+  --halftone-compact-flow: 64px;
 }
 
 @media (min-width: 640px) {
   :root {
     --halftone-band-height: 120px;
+    --halftone-compact-flow: 80px;
   }
 }
 
@@ -286,6 +288,11 @@
 
 .app-shell-after-band {
   margin-top: calc(var(--halftone-band-height) - var(--halftone-pill-flow));
+}
+
+/* Reclaim the faded tail of the band on screens without a search pill. */
+.halftone-compact {
+  margin-bottom: calc(var(--halftone-compact-flow) - var(--halftone-band-height));
 }
 
 /* Soft ambient light drifting behind the navigation rail. */
