@@ -40,6 +40,7 @@ Helper classes: `.app-canvas` (CSS blobs), `.tile-gradient` (product tile placeh
 3. No image assets; product tiles are CSS gradients with emoji/letter placeholders.
 4. Client boundary only where interaction exists (`CategoryTabs`, `ProductCard`, `QtyStepper`, `OrderPanel`).
 5. Login keeps its own classes in `login.css`; it does not use `AppShell`.
+6. Product images are optional: `imageUrl` or a local monochrome SVG placeholder from `public/products/`. No emoji tiles.
 6. Reduced-motion always has a static fallback.
 
 ## Update rule

@@ -24,5 +24,6 @@
 | D18 | 2026-11-30 | Sem card grande envolvendo as páginas; rail flutuante com sombra; search só quando há slot funcional | usuário quer canvas limpo e sem controles mortos | ativa |
 | D19 | 2026-11-30 | Paleta monocrômica no app (preto/branco/cinza); login mantém fundo azul | usuário pediu linha luxuosa e cards pouco coloridos | ativa |
 | D20 | 2026-11-30 | Nav bar superior com vidro (blur + saturação), sticky; rail flutuante; `overflow: clip` no canvas para sticky funcionar | usuário quer elegância Apple e funções sempre visíveis | ativa |
+| D21 | 2026-11-30 | Imagens fictícias locais em `public/products/*.svg`; cards com 2 linhas de nome; categoria com animação curta | usuário quer imagens na venda e cards legíveis sem excesso de movimento | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.

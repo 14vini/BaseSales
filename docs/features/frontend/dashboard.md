@@ -2,7 +2,7 @@
 
 - **Código:** `frontend/src/app/dashboard/page.tsx`
 - **Rota:** `/dashboard`
-- **Atualizado em:** 2026-11-29 · **Task:** T15 · **Confiança:** alta
+- **Atualizado em:** 2026-11-30 · **Task:** T22 · **Confiança:** alta
 
 ## Propósito
 
@@ -20,7 +20,7 @@ Fechar o caixa: mostrar o faturamento do dia, as vendas, a quebra por forma de p
 
 ## Visual
 
-Página dentro de `AppShell` (`active="dashboard"`). Cards de métrica, quebra por pagamento, estoque baixo e últimas vendas usam os mesmos tokens: superfícies brancas, bordas finas, sombra suave, meta em cinza e badges quentes para alerta. Sem tabs rotacionadas.
+Página dentro de `AppShell` (`active="dashboard"`). Métricas em uma faixa compacta com divisórias finas; pagamentos, estoque baixo e últimas vendas em uma única superfície clara com linhas `divide-line`, sem cards grandes, ícones decorativos ou números enormes. Sem tabs rotacionadas.
 
 ## Regras
 
