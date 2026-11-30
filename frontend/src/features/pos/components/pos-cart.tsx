@@ -662,8 +662,11 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   }, [cart.length, checkout, isPending, cartSheetOpen]);
 
   const paymentPicker = (
-    <section aria-label="Payment method" className="border-y border-line py-3">
-      <h2 className="mb-2 text-base font-semibold text-ink">Payment method</h2>
+    <section
+      aria-label="Payment method"
+      className="dark-rail rounded-t-tile border-b border-rail-line bg-rail px-4 py-3"
+    >
+      <h2 className="mb-2 text-base font-semibold text-on-rail">Payment method</h2>
       <div role="group" aria-label="Payment method" className="flex flex-wrap gap-2">
         {brandConfig.paymentMethods.map((method, index) => {
           const selected = method.id === paymentMethod;
@@ -680,7 +683,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
               className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none ${
                 selected
                   ? 'border-brand bg-brand font-semibold text-on-brand'
-                  : 'border-line bg-surface text-ink hover:border-brand-line hover:bg-brand-soft'
+                  : 'border-rail-line bg-rail-soft text-on-rail-soft hover:border-rail-brand hover:text-on-rail'
               }`}
             >
               {method.label}
@@ -716,8 +719,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       success={checkoutSuccess}
     >
       <div className="mt-1.5 flex items-center justify-between gap-3">
-        <span className="text-ink-soft">Discount</span>
-        <span className="text-ink">{formatCents(0)}</span>
+        <span className="text-on-rail-soft">Discount</span>
+        <span className="text-on-rail">{formatCents(0)}</span>
       </div>
     </OrderPanel>
   );
@@ -984,7 +987,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             )}
           </section>
 
-          <aside className="sticky top-24 hidden self-start space-y-3 overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
+          <aside className="sticky top-24 hidden self-start overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
             {paymentPicker}
             {orderPanel}
           </aside>
@@ -1052,7 +1055,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 </button>
               </div>
 
-              <div className="mt-3 space-y-3">
+              <div className="mt-3">
                 {paymentPicker}
                 {orderPanel}
               </div>

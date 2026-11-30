@@ -14,6 +14,14 @@
   --color-stock: #16161a;
   --color-rail: #17171a;
 
+  /* The sale rail is always dark, in both app themes. These fixed foregrounds
+     keep its text, hairlines and prices high-contrast without theme flips. */
+  --color-on-rail: #f5f4f1;
+  --color-on-rail-soft: #b9b8b2;
+  --color-rail-soft: #242428;
+  --color-rail-line: #3b3b3f;
+  --color-rail-brand: #8ee7b2;
+
   /* Brand green is for navigation, active states and primary actions only.
      It is deliberately distinct from --color-success, which keeps its status meaning. */
   --color-brand: #16834b;
@@ -210,6 +218,29 @@
     border-color: var(--color-metal-line-hover);
     box-shadow: inset 0 1px 0 var(--color-metal-rim), var(--shadow-soft);
   }
+}
+
+/* Always-dark sale rail: a quiet scrollbar for the scrolling item list, a
+   readable stepper count, and focus rings that stay visible on dark surfaces. */
+.rail-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rail-line) transparent;
+}
+.rail-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.rail-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rail-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--color-rail-line);
+  border-radius: 9999px;
+}
+.dark-rail li [aria-live='polite'] {
+  color: var(--color-on-rail);
+}
+.dark-rail :focus-visible {
+  outline-color: var(--color-on-rail);
 }
 
 /* Monochrome buttons outside the shared Button keep their light-on-dark contrast in dark mode;

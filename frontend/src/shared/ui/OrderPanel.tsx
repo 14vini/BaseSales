@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import Button from './Button';
-import EmptyState from './EmptyState';
 import QtyStepper from './QtyStepper';
 
 type OrderLine = {
@@ -56,38 +55,37 @@ export default function OrderPanel({
   const state = success ? 'success' : busy ? 'processing' : 'idle';
 
   return (
-    <section className="border-y border-line py-3">
+    <section className="dark-rail rounded-b-tile bg-rail px-4 py-3">
       <header className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <h2 className="text-base font-semibold text-on-rail">{title}</h2>
         <button
           type="button"
           onClick={onClear}
-          className="text-sm text-ink-soft transition-colors hover:text-brand-ink"
+          className="text-sm text-on-rail-soft transition-colors hover:text-on-rail motion-reduce:transition-none"
         >
           Clear All
         </button>
       </header>
 
       {lines.length === 0 ? (
-        <EmptyState
-          className="mt-3 !rounded-none !border-0 !bg-transparent !px-0 !py-3"
-          title="No items yet"
-          description="Add products to start an order."
-        />
+        <div className="mt-3">
+          <p className="text-sm text-on-rail">No items yet</p>
+          <p className="mt-0.5 text-xs text-on-rail-soft">Add products to start an order.</p>
+        </div>
       ) : (
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="rail-scroll mt-3 max-h-44 divide-y divide-rail-line overflow-x-hidden overflow-y-auto overscroll-contain xl:max-h-64">
           {lines.map((line) => (
             <li key={line.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <img
                 src={line.imageUrl || placeholderFor(line.category)}
                 alt={line.name}
                 loading="lazy"
-                className="tile-gradient h-11 w-11 shrink-0 rounded-field object-cover"
+                className="tile-gradient h-11 w-11 shrink-0 rounded-field object-cover ring-1 ring-rail-line"
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold text-ink">{line.name}</p>
-                <p className="truncate text-sm text-ink-soft">{line.subtitle}</p>
-                <p className="text-[15px] font-bold text-brand-ink">{line.priceLabel}</p>
+                <p className="truncate text-[15px] font-semibold text-on-rail">{line.name}</p>
+                <p className="truncate text-sm text-on-rail-soft">{line.subtitle}</p>
+                <p className="text-[15px] font-bold text-rail-brand">{line.priceLabel}</p>
               </div>
               <QtyStepper
                 value={line.quantity}
@@ -100,21 +98,21 @@ export default function OrderPanel({
         </ul>
       )}
 
-      <div className="mt-3 border-t border-line pt-3 text-[15px]">
+      <div className="mt-3 border-t border-rail-line pt-3 text-[15px]">
         <div className="flex items-center justify-between gap-3 py-1">
-          <span className="text-ink-soft">Subtotal</span>
-          <span className="font-medium text-ink tabular-nums">{subtotalLabel}</span>
+          <span className="text-on-rail-soft">Subtotal</span>
+          <span className="font-medium text-on-rail tabular-nums">{subtotalLabel}</span>
         </div>
         {children}
         {taxLabel && (
           <div className="flex items-center justify-between gap-3 py-1">
-            <span className="text-ink-soft">Tax</span>
-            <span className="text-ink tabular-nums">{taxLabel}</span>
+            <span className="text-on-rail-soft">Tax</span>
+            <span className="text-on-rail tabular-nums">{taxLabel}</span>
           </div>
         )}
-        <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-3">
-          <span className="text-base font-semibold text-ink">Total</span>
-          <span className="text-xl font-bold text-ink tabular-nums">{totalLabel}</span>
+        <div className="mt-2 flex items-center justify-between gap-3 border-t border-rail-line pt-3">
+          <span className="text-base font-semibold text-on-rail">Total</span>
+          <span className="text-xl font-bold text-on-rail tabular-nums">{totalLabel}</span>
         </div>
       </div>
 
