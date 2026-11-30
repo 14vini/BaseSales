@@ -1,0 +1,24 @@
+# Observabilidade
+
+> Dados das execuções de 2026-11-29. Confiança: alta para contagens; baixa para tokens (sem telemetria).
+
+| Métrica | Valor observado |
+|---|---|
+| Tarefas concluídas | T1, T2, T3, T4, T5(em andamento) |
+| Agentes paralelos | 2 coders (T1, T2) |
+| Retrabalho | 1 correção de isolamento de tempo em T3; 3 sugestões do reviewer aplicadas |
+| Acceptance rate | 17/17 testes com banco; 7/7 unitários |
+| Build | `next build` OK, 5 rotas |
+| Commits | 10 + commits desta migração |
+| Tokens por agente | não medido — sem instrumentação |
+| Cache hit rate | não medido — contexto reutilizado manualmente via `docs/` |
+
+## Lições registradas
+
+1. Testes que dependem de "hoje" devem receber a data como parâmetro.
+2. `revalidatePath` só funciona dentro de request do Next — por isso a revalidação ficou no frontend.
+3. Contagens globais em testes paralelos são frágeis; isolar por ids ou janela.
+4. `cp .env.example .env` destrói configuração local existente.
+5. Um servidor iniciado em background pelo agente não responde ao `Ctrl+C` do usuário.
+
+Não há benchmark automatizado ainda; comparar estratégias é trabalho futuro.

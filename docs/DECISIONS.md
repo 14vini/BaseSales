@@ -1,0 +1,17 @@
+# Decisões
+
+> Confiança: alta. Atualizado em 2026-11-29.
+
+| ID | Data | Decisão | Motivo | Status |
+|---|---|---|---|---|
+| D01 | 2026-11-29 | Next 16 + Prisma 7 + `PrismaPg` | versões atuais do npm; Prisma 7 exige driver adapter | ativa |
+| D02 | 2026-11-29 | Backend como biblioteca, não servidor | Server Actions já são a interface; menos processo e menos latência | ativa |
+| D03 | 2026-11-29 | `revalidatePath` no frontend | é API do Next; mantém backend testável fora de request | ativa |
+| D04 | 2026-11-29 | `Product.category` como `String` | white-label sem migration por loja | ativa |
+| D05 | 2026-11-29 | Dinheiro em centavos inteiros | evita erro de arredondamento | ativa |
+| D06 | 2026-11-29 | Confirmação de reviewer: `recentSales` só do dia | brief diz "últimas vendas do dia" | ativa |
+| D07 | 2026-11-29 | Banco remoto temporário resgatado pelo usuário | sem Postgres local; dados fora do Mac | ativa |
+| D08 | 2026-11-29 | Auth de operador único por env | fora do MVP: multi-usuário e permissões | ativa, temporária |
+| D09 | 2026-11-29 | Clean Architecture enxuta + features | pedido do usuário; sem DI container por ser overengineering | em implementação |
+
+Decisões revertidas devem ser marcadas aqui, nunca apagadas.
