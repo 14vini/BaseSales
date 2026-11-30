@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { brandConfig, formatCents, prisma } from '@basesales/backend';
+import AppShell from '@/shared/ui/AppShell';
 import { requireSession } from '@/shared/session';
 
 export const dynamic = 'force-dynamic';
@@ -23,47 +24,56 @@ export default async function Home() {
   ];
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 p-6 md:p-10">
-      <header className="space-y-1">
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          {brandConfig.tagline}
-        </p>
-        <h1 className="text-3xl font-semibold">{brandConfig.storeName}</h1>
-        <p className="text-slate-600">
-          White-label POS — branding, currency, categories and payment methods come
-          from <code className="rounded bg-slate-200 px-1">brand-config.ts</code>.
-        </p>
-      </header>
+    <AppShell active="dashboard" title={brandConfig.storeName}>
+      <div className="mx-auto max-w-5xl space-y-7">
+        <header className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft">
+            {brandConfig.tagline}
+          </p>
+          <h1 className="text-3xl font-bold text-ink">{brandConfig.storeName}</h1>
+          <p className="max-w-2xl text-sm text-ink-soft">
+            White-label POS — branding, currency, categories and payment methods come
+            from{' '}
+            <code className="rounded-field bg-surface-soft px-1.5 py-0.5 text-ink">
+              brand-config.ts
+            </code>
+            .
+          </p>
+        </header>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((card) => (
-          <div key={card.label} className="rounded-xl border bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">{card.label}</p>
-            <p className="mt-1 text-2xl font-semibold">{card.value}</p>
-          </div>
-        ))}
-      </section>
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {cards.map((card) => (
+            <article
+              key={card.label}
+              className="rounded-card border border-line bg-surface p-5 shadow-card"
+            >
+              <p className="text-sm text-ink-soft">{card.label}</p>
+              <p className="mt-2 text-2xl font-bold text-ink">{card.value}</p>
+            </article>
+          ))}
+        </section>
 
-      <nav className="flex flex-wrap gap-3">
-        <Link
-          href="/pos"
-          className="rounded-lg bg-emerald-700 px-5 py-3 font-medium text-white hover:bg-emerald-800"
-        >
-          Open POS →
-        </Link>
-        <Link
-          href="/products"
-          className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-medium hover:bg-slate-100"
-        >
-          Manage products
-        </Link>
-        <Link
-          href="/dashboard"
-          className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-medium hover:bg-slate-100"
-        >
-          Dashboard
-        </Link>
-      </nav>
-    </main>
+        <nav aria-label="Main screens" className="flex flex-wrap gap-3">
+          <Link
+            href="/pos"
+            className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-ink/90"
+          >
+            Open POS <span aria-hidden="true">→</span>
+          </Link>
+          <Link
+            href="/products"
+            className="inline-flex items-center rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-soft transition-colors hover:bg-surface-soft"
+          >
+            Manage products
+          </Link>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink shadow-soft transition-colors hover:bg-surface-soft"
+          >
+            Dashboard
+          </Link>
+        </nav>
+      </div>
+    </AppShell>
   );
 }
