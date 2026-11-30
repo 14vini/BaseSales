@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 type Product = {
   id: string;
   name: string;
@@ -21,6 +23,12 @@ function initialFor(category: string) {
   return category.trim().charAt(0).toUpperCase() || 'B';
 }
 
+function placeholderFor(category: string) {
+  const key = category.trim().toLocaleLowerCase();
+  const known = ['cakes', 'breads', 'coffee', 'other'];
+  return `/products/${known.includes(key) ? key : 'other'}.svg`;
+}
+
 export default function ProductCard({
   product,
   priceLabel,
@@ -30,18 +38,13 @@ export default function ProductCard({
   outOfStock,
 }: ProductCardProps) {
   const isOutOfStock = outOfStock ?? product.stockQty <= 0;
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageSrc = imageUrl || placeholderFor(product.category);
 
   return (
-    <article className="rounded-card border border-line bg-surface p-1.5 transition-transform duration-300 ease-out hover:-translate-y-0.5">
+    <article className="rounded-card border border-line bg-surface p-1.5">
       <div className="relative flex h-20 items-center justify-center overflow-hidden rounded-tile tile-gradient">
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={product.name}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
+        {imageFailed ? (
           <span
             aria-hidden="true"
             className="text-4xl leading-none text-ink/70"
@@ -49,13 +52,21 @@ export default function ProductCard({
           >
             {initialFor(product.category)}
           </span>
+        ) : (
+          <img
+            src={imageSrc}
+            alt={product.name}
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+            className="h-full w-full object-cover"
+          />
         )}
         <button
           type="button"
           onClick={onAdd}
           disabled={isOutOfStock}
           aria-label={`Add ${product.name}`}
-          className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-ink text-white transition-colors enabled:hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-ink-soft"
+          className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-full bg-ink text-white enabled:hover:bg-ink/85 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-ink-soft"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
             <path d="M12 5v14M5 12h14" strokeLinecap="round" />
@@ -64,7 +75,7 @@ export default function ProductCard({
       </div>
 
       <div className="mt-1.5 flex items-baseline justify-between gap-2">
-        <h3 className="truncate text-[13px] font-semibold text-ink">{product.name}</h3>
+        <h3 className="line-clamp-2 min-w-0 text-[13px] font-semibold text-ink">{product.name}</h3>
         <span className="shrink-0 text-[13px] font-bold text-ink">{priceLabel}</span>
       </div>
 

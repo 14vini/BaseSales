@@ -12,6 +12,8 @@ type OrderLine = {
   priceLabel: string;
   quantity: number;
   max: number;
+  imageUrl?: string | null;
+  category?: string;
 };
 
 type OrderPanelProps = {
@@ -28,6 +30,12 @@ type OrderPanelProps = {
   children?: ReactNode;
 };
 
+function placeholderFor(category?: string) {
+  const key = category?.trim().toLocaleLowerCase() ?? '';
+  const known = ['cakes', 'breads', 'coffee', 'other'];
+  return `/products/${known.includes(key) ? key : 'other'}.svg`;
+}
+
 export default function OrderPanel({
   title,
   lines,
@@ -42,9 +50,9 @@ export default function OrderPanel({
   children,
 }: OrderPanelProps) {
   return (
-    <section className="rounded-card border border-line bg-surface p-5 shadow-soft">
+    <section className="rounded-card border border-line bg-surface p-4 shadow-soft">
       <header className="flex items-center justify-between gap-3">
-        <h2 className="font-bold text-ink">{title}</h2>
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
         <button
           type="button"
           onClick={onClear}
@@ -56,20 +64,20 @@ export default function OrderPanel({
 
       {lines.length === 0 ? (
         <EmptyState
-          className="mt-4"
+          className="mt-3"
           title="No items yet"
           description="Add products to start an order."
         />
       ) : (
-        <ul className="mt-4 divide-y divide-line">
+        <ul className="mt-3 divide-y divide-line">
           {lines.map((line) => (
-            <li key={line.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <span
-                aria-hidden="true"
-                className="tile-gradient grid h-10 w-10 shrink-0 place-items-center rounded-field text-sm font-bold text-ink/70"
-              >
-                {line.name.charAt(0).toUpperCase()}
-              </span>
+            <li key={line.id} className="flex items-center gap-2 py-2 first:pt-0 last:pb-0">
+              <img
+                src={line.imageUrl || placeholderFor(line.category)}
+                alt={line.name}
+                loading="lazy"
+                className="tile-gradient h-9 w-9 shrink-0 rounded-field object-cover"
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink">{line.name}</p>
                 <p className="truncate text-xs text-ink-soft">{line.subtitle}</p>
@@ -86,7 +94,7 @@ export default function OrderPanel({
         </ul>
       )}
 
-      <div className="mt-5 rounded-tile border border-line bg-surface-soft p-4 text-sm">
+      <div className="mt-3 rounded-tile border border-line bg-surface-soft p-3 text-sm">
         <div className="flex items-center justify-between gap-3">
           <span className="text-ink-soft">Subtotal</span>
           <span className="font-semibold text-ink">{subtotalLabel}</span>
@@ -98,13 +106,13 @@ export default function OrderPanel({
             <span className="text-ink">{taxLabel}</span>
           </div>
         )}
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+        <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2">
           <span className="font-semibold text-ink">Total</span>
           <span className="text-lg font-bold text-ink">{totalLabel}</span>
         </div>
       </div>
 
-      <Button className="mt-4 w-full rounded-full!" onClick={onPrimary} disabled={disabled}>
+      <Button className="mt-3 w-full rounded-full!" onClick={onPrimary} disabled={disabled}>
         {primaryLabel}
       </Button>
     </section>

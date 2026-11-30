@@ -11,7 +11,7 @@ export default function SearchField({
   ...props
 }: SearchFieldProps) {
   return (
-    <label className={`flex min-w-0 items-center gap-3 rounded-field border border-line bg-surface px-4 shadow-soft focus-within:border-accent ${className}`}>
+    <label className={`flex min-w-0 items-center gap-3 rounded-field border border-line bg-surface px-4 shadow-soft focus-within:border-ink ${className}`}>
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"

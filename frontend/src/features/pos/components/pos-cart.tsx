@@ -149,14 +149,14 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         />
 
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <section aria-label="Products" className="min-w-0">
+          <section aria-label="Products" className="min-w-0 scroll-mt-24">
             {visibleProducts.length === 0 ? (
               <EmptyState
                 title="No products found"
                 description="Try another category or search term."
               />
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              <div key={activeCategory} className="category-enter grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                 {visibleProducts.map((product) => (
                   <ProductCard
                     key={product.id}
@@ -172,7 +172,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             )}
           </section>
 
-          <aside className="sticky top-4 self-start max-h-[calc(100vh-2rem)] space-y-4 overflow-y-auto">
+          <aside className="sticky top-24 self-start max-h-[calc(100vh-7rem)] space-y-4 overflow-y-auto">
             <section aria-label="Payment method" className="rounded-card border border-line bg-surface p-4 shadow-soft">
               <h2 className="text-sm font-semibold text-ink">Payment method</h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -209,6 +209,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 priceLabel: formatCents(product.priceCents * quantity),
                 quantity,
                 max: product.stockQty,
+                imageUrl: product.imageUrl,
+                category: product.category,
               }))}
               subtotalLabel={formatCents(subtotalCents)}
               taxLabel={formatCents(0)}
