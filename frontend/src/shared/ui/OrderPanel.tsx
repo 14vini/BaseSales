@@ -27,6 +27,8 @@ type OrderPanelProps = {
   primaryLabel: string;
   onPrimary: () => void;
   disabled?: boolean;
+  busy?: boolean;
+  success?: boolean;
   children?: ReactNode;
 };
 
@@ -47,8 +49,12 @@ export default function OrderPanel({
   primaryLabel,
   onPrimary,
   disabled = false,
+  busy = false,
+  success = false,
   children,
 }: OrderPanelProps) {
+  const state = success ? 'success' : busy ? 'processing' : 'idle';
+
   return (
     <section className="rounded-card border border-line bg-surface p-4 shadow-soft">
       <header className="flex items-center justify-between gap-3">
@@ -116,9 +122,16 @@ export default function OrderPanel({
         className="pay-button mt-3 w-full rounded-full!"
         onClick={onPrimary}
         disabled={disabled}
-        data-busy={disabled ? 'true' : undefined}
+        data-state={state}
       >
-        {primaryLabel}
+        {success && (
+          <svg className="pay-check" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12.5l5 5L20 6.5" />
+          </svg>
+        )}
+        <span className="pay-button-label">
+          {success ? 'Sale confirmed' : primaryLabel}
+        </span>
       </Button>
     </section>
   );

@@ -12,6 +12,8 @@
   --color-accent: #111111;
   --color-accent-soft: #ecece9;
   --color-stock: #111111;
+  --color-success: #2f7d5b;
+  --color-success-soft: #e9f5ee;
 
   --font-ui: var(--font-display), ui-sans-serif, system-ui, sans-serif;
 
@@ -39,6 +41,8 @@
   --color-accent: #f4f4f2;
   --color-accent-soft: #272725;
   --color-stock: #f4f4f2;
+  --color-success: #3d946d;
+  --color-success-soft: #1b3328;
 }
 
 :root[data-theme='dark'] .bg-ink.text-white:not(:disabled) {
@@ -157,22 +161,73 @@ select:focus-visible {
   animation: category-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes pay-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(0.975);
+/* Finalize button: green sweep while processing, drawn check on success. */
+.pay-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.pay-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-color: var(--color-success);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pay-button[data-state='processing']::before,
+.pay-button[data-state='success']::before {
+  transform: scaleX(1);
+}
+
+.pay-button[data-state='processing'],
+.pay-button[data-state='success'] {
+  opacity: 1;
+}
+
+.pay-button[data-state='processing'] {
+  cursor: progress;
+}
+
+.pay-button-label,
+.pay-check {
+  position: relative;
+  z-index: 1;
+}
+
+.pay-check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.pay-check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+
+.pay-button[data-state='success'] .pay-check path {
+  animation: check-draw 0.35s ease-out forwards;
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 .pay-button:active {
   transform: scale(0.97);
-}
-
-.pay-button[data-busy='true'] {
-  animation: pay-pulse 0.9s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -182,8 +237,12 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 
+  .pay-check path {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+
   .rail-glow,
-  .pay-button[data-busy='true'],
   .glass-bar,
   .category-enter {
     animation: none !important;

@@ -96,10 +96,14 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const [syncNotice, setSyncNotice] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+  const [addedNotice, setAddedNotice] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const searchRef = useRef<HTMLInputElement>(null);
   const scanRef = useRef({ ...emptyScan });
   const syncingRef = useRef(false);
+  const successTimerRef = useRef<number | null>(null);
+  const addedTimerRef = useRef<number | null>(null);
 
   const phoneDigits = customerPhone.replace(/\D/g, '');
 
@@ -126,6 +130,38 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     }, 4000);
     return () => window.clearTimeout(timeout);
   }, [message, showSuccessToast, syncNotice]);
+
+  const clearSuccessTimer = useCallback(() => {
+    if (successTimerRef.current !== null) {
+      window.clearTimeout(successTimerRef.current);
+      successTimerRef.current = null;
+    }
+  }, []);
+
+  const clearAddedNotice = useCallback(() => {
+    if (addedTimerRef.current !== null) {
+      window.clearTimeout(addedTimerRef.current);
+      addedTimerRef.current = null;
+    }
+    setAddedNotice(null);
+  }, []);
+
+  const showAddedNotice = useCallback((name: string) => {
+    if (addedTimerRef.current !== null) window.clearTimeout(addedTimerRef.current);
+    setAddedNotice(name);
+    addedTimerRef.current = window.setTimeout(() => {
+      setAddedNotice(null);
+      addedTimerRef.current = null;
+    }, 1400);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (successTimerRef.current !== null) window.clearTimeout(successTimerRef.current);
+      if (addedTimerRef.current !== null) window.clearTimeout(addedTimerRef.current);
+    },
+    [],
+  );
 
   const visibleProducts = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -161,11 +197,13 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
 
   function addProduct(product: PosProduct) {
     if (product.stockQty <= 0) return;
+    if ((quantities[product.id] ?? 0) >= product.stockQty) return;
     setMessage('');
     setQuantities((current) => ({
       ...current,
       [product.id]: Math.min(product.stockQty, (current[product.id] ?? 0) + 1),
     }));
+    showAddedNotice(product.name);
   }
 
   function changeCartQuantity(id: string, quantity: number) {
@@ -176,6 +214,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   function clearCart() {
     setQuantities({});
     setMessage('');
+    clearAddedNotice();
   }
 
   const checkout = useCallback(() => {
@@ -199,6 +238,9 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       setMessage('Sale queued — it will sync when the connection returns.');
       setShowSuccessToast(false);
       setSyncNotice('');
+      clearSuccessTimer();
+      setCheckoutSuccess(false);
+      clearAddedNotice();
       return;
     }
 
@@ -223,13 +265,22 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
         setQuantities({});
         setMessage('');
         setSyncNotice('');
+        clearAddedNotice();
+        clearSuccessTimer();
+        setCheckoutSuccess(true);
+        successTimerRef.current = window.setTimeout(() => {
+          setCheckoutSuccess(false);
+          successTimerRef.current = null;
+        }, 1400);
       } else {
         setMessage(result.error);
         setShowSuccessToast(false);
         setSyncNotice('');
+        clearSuccessTimer();
+        setCheckoutSuccess(false);
       }
     });
-  }, [cart, paymentMethod, size, plantMilk, phoneDigits, online]);
+  }, [cart, paymentMethod, size, plantMilk, phoneDigits, online, clearSuccessTimer, clearAddedNotice]);
 
   const syncQueue = useCallback(() => {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
@@ -551,6 +602,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
               primaryLabel={isPending ? 'Processing…' : 'Finalizar Venda'}
               onPrimary={checkout}
               disabled={isPending || cart.length === 0}
+              busy={isPending}
+              success={checkoutSuccess}
             >
               <div className="mt-1.5 flex items-center justify-between gap-3">
                 <span className="text-ink-soft">Discount</span>
@@ -579,6 +632,16 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
           </Button>
         </div>
       </div>
+
+      {addedNotice && (
+        <div
+          role="status"
+          className="fixed bottom-36 right-5 z-40 flex max-w-xs items-center gap-2 rounded-full border border-success/20 bg-success-soft px-3 py-2 text-xs font-semibold text-ink shadow-soft xl:bottom-20"
+        >
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-success" />
+          <span className="truncate">Added {addedNotice}</span>
+        </div>
+      )}
 
       {(message || showSuccessToast || syncNotice) && (
         <div
