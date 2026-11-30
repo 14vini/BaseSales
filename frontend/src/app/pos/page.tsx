@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { prisma } from '@basesales/backend/lib/db';
 import { brandConfig } from '@basesales/backend/lib/brand-config';
-import PosCart from '@/components/pos-cart';
-import { requireSession } from '@/lib/session';
+import PosCart from '@/features/pos/components/pos-cart';
+import { requireSession } from '@/shared/session';
 
 export const dynamic = 'force-dynamic';
 

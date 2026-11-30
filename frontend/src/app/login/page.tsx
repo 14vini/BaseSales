@@ -1,5 +1,5 @@
 import { brandConfig } from '@basesales/backend/lib/brand-config';
-import LoginForm from '@/components/login-form';
+import LoginForm from '@/features/auth/components/login-form';
 
 export default function LoginPage() {
   return (

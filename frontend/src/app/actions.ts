@@ -20,7 +20,7 @@ import type {
   CheckoutResultData,
 } from '@basesales/backend/lib/action-types';
 import { readString } from '@basesales/backend/lib/validation';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/shared/session';
 
 /** Server Actions for the store UI. */
 function revalidateStorePaths() {

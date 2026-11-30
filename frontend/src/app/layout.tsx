@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { brandConfig } from '@basesales/backend/lib/brand-config';
 import { logout } from '@/app/actions';
-import { getSession } from '@/lib/session';
+import { getSession } from '@/shared/session';
 import './globals.css';
 
 export const metadata: Metadata = {
