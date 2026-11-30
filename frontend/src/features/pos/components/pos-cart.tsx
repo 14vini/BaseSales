@@ -661,6 +661,36 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [cart.length, checkout, isPending, cartSheetOpen]);
 
+  const paymentPicker = (
+    <section aria-label="Payment method" className="border-y border-line py-3">
+      <h2 className="mb-2 text-base font-semibold text-ink">Payment method</h2>
+      <div role="group" aria-label="Payment method" className="flex flex-wrap gap-2">
+        {brandConfig.paymentMethods.map((method, index) => {
+          const selected = method.id === paymentMethod;
+          return (
+            <button
+              key={method.id}
+              type="button"
+              aria-pressed={selected}
+              aria-label={`${method.label} (${index + 1})`}
+              onClick={() => {
+                setPaymentMethod(method.id);
+                setMessage('');
+              }}
+              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none ${
+                selected
+                  ? 'border-brand bg-brand font-semibold text-on-brand'
+                  : 'border-line bg-surface text-ink hover:border-brand-line hover:bg-brand-soft'
+              }`}
+            >
+              {method.label}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+
   const orderPanel = (
     <OrderPanel
       title="Current sale"
@@ -790,36 +820,6 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             </p>
           )}
         </section>
-
-        <div className="sticky top-[4.5rem] z-20 -mx-1 flex flex-wrap items-center gap-2 rounded-full border border-line/70 bg-surface/90 px-3 py-1.5 shadow-soft backdrop-blur-lg">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
-            Payment
-          </span>
-          <div role="group" aria-label="Payment method" className="flex flex-wrap items-center gap-1.5">
-            {brandConfig.paymentMethods.map((method, index) => {
-              const selected = method.id === paymentMethod;
-              return (
-                <button
-                  key={method.id}
-                  type="button"
-                  aria-pressed={selected}
-                  aria-label={`${method.label} (${index + 1})`}
-                  onClick={() => {
-                    setPaymentMethod(method.id);
-                    setMessage('');
-                  }}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors motion-reduce:transition-none ${
-                    selected
-                      ? 'border-brand bg-brand font-semibold text-on-brand'
-                      : 'border-line bg-surface text-ink hover:border-brand-line hover:bg-brand-soft'
-                  }`}
-                >
-                  {method.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {favourites.length > 0 && (
           <div role="group" aria-label="Quick add" className="flex flex-wrap items-center gap-2">
@@ -978,7 +978,8 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             )}
           </section>
 
-          <aside className="sticky top-24 hidden self-start overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
+          <aside className="sticky top-24 hidden self-start space-y-3 overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
+            {paymentPicker}
             {orderPanel}
           </aside>
         </div>
@@ -1045,7 +1046,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 </button>
               </div>
 
-              <div className="mt-3">{orderPanel}</div>
+              <div className="mt-3 space-y-3">
+                {paymentPicker}
+                {orderPanel}
+              </div>
             </section>
           )}
         </div>
