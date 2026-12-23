@@ -1,26 +1,37 @@
 import type { TableView } from '@basesales/backend';
 import { formatCents } from '@basesales/backend/shared/money';
+import Badge from '@/shared/ui/Badge';
+import Panel from '@/shared/ui/Panel';
+import Row from '@/shared/ui/Row';
 
 export default function TableChips({ tables }: { tables: TableView[] }) {
   return (
-    <ul aria-label="Active tables" className="flex flex-wrap gap-2">
-      {tables.map((table) => (
-        <li
-          key={table.id}
-          aria-label={`Table ${table.number}, ${table.label}, ${table.salesCount} sale(s) today, ${formatCents(table.totalCents)}`}
-          className="flex min-w-0 max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3 py-2"
-        >
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-success-soft text-[11px] font-bold text-success">
-            T{table.number}
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-ink">{table.label}</span>
-            <span className="block truncate text-[11px] tabular-nums text-ink-soft">
-              {table.salesCount} sale(s) · {formatCents(table.totalCents)}
+    <Panel>
+      <div role="list" aria-label="Active tables" className="-mx-4 [&>div:last-child]:border-b-0">
+        {tables.map((table) => (
+          <Row
+            key={table.id}
+            role="listitem"
+            className="justify-between gap-3"
+            aria-label={`Table ${table.number}, ${table.label}, ${table.salesCount} sale(s) today, ${formatCents(table.totalCents)}`}
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <Badge tone="neutral" className="shrink-0 tabular-nums">
+                T{table.number}
+              </Badge>
+              <span className="min-w-0">
+                <span className="block truncate text-body-strong text-ink">{table.label}</span>
+                <span className="block truncate text-caption text-ink-soft">
+                  {table.salesCount} {table.salesCount === 1 ? 'sale' : 'sales'}
+                </span>
+              </span>
             </span>
-          </span>
-        </li>
-      ))}
-    </ul>
+            <span className="shrink-0 text-body-strong tabular-nums text-ink">
+              {formatCents(table.totalCents)}
+            </span>
+          </Row>
+        ))}
+      </div>
+    </Panel>
   );
 }
