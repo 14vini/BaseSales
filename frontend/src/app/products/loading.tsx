@@ -1,100 +1,117 @@
-import type { CSSProperties } from 'react';
 import { brandConfig } from '@basesales/backend/shared/brand-config';
 import AppShell from '@/shared/ui/AppShell';
+import Panel from '@/shared/ui/Panel';
+import Row from '@/shared/ui/Row';
 import Skeleton from '@/shared/ui/Skeleton';
 
-const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_4rem_5rem_6rem_5rem_13rem]';
+const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_6rem_6rem_7rem_5rem_14rem]';
 
-const stagger = (index: number) => ({ '--stagger': index } as CSSProperties);
+const movementGrid =
+  'grid grid-cols-[4rem_minmax(0,1fr)_2.5rem] gap-x-2 sm:grid-cols-[4rem_minmax(0,1fr)_3rem_minmax(0,1fr)] sm:gap-x-3';
 
 export default function Loading() {
   return (
     <AppShell active="products" title={brandConfig.storeName}>
-      <div className="mx-auto max-w-6xl space-y-5">
-        <span role="status" className="sr-only">Loading…</span>
-        <header className="rise-in flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <span role="status" className="sr-only">
+          Loading products…
+        </span>
+        <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
           <div className="min-w-0 space-y-1">
-            <Skeleton width={168} height={10} />
-            <Skeleton width={200} height={28} />
-            <Skeleton width={256} height={12} />
+            <Skeleton width={120} height={11} />
+            <Skeleton width={180} height={28} />
+            <Skeleton width={240} height={13} />
           </div>
-          <Skeleton width={112} height={36} className="rounded-full" />
+          <Skeleton width={112} height={40} className="rounded-field" />
         </header>
 
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <section
-            aria-label="Catalog"
-            className="min-w-0 rounded-card border border-line bg-surface shadow-soft"
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-              <div className="space-y-1">
-                <Skeleton width={72} height={14} />
-                <Skeleton width={96} height={10} />
+          <div className="min-w-0 space-y-4">
+            <Panel className="overflow-hidden p-0!">
+              <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
+                <Skeleton width={64} height={15} />
+                <Skeleton width={72} height={13} />
               </div>
-            </div>
 
-            <div
-              className={`sticky top-0 z-10 hidden grid-cols-[minmax(0,1fr)_4rem_5rem_6rem_5rem_13rem] items-center gap-3 border-b border-line bg-surface-soft px-4 py-2 ${rowGrid} lg:grid`}
-            >
-              {[64, 40, 32, 32, 36, 40].map((width, index) => (
-                <Skeleton key={index} width={width} height={9} />
-              ))}
-            </div>
-
-            <ul>
-              {Array.from({ length: 10 }, (_, index) => (
-                <li
-                  key={index}
-                  className={`row-in grid min-h-12 items-center gap-3 border-b border-line px-4 py-2 last:border-b-0 ${rowGrid} lg:grid`}
-                  style={stagger(index % 6)}
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <Skeleton width={32} height={32} className="shrink-0" />
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <Skeleton width="55%" height={12} />
-                      <Skeleton width="35%" height={10} />
-                    </div>
-                  </div>
-                  <Skeleton width={40} height={11} className="hidden lg:block" />
-                  <Skeleton width={44} height={11} className="hidden lg:block" />
-                  <Skeleton width={36} height={11} className="hidden lg:block" />
-                  <Skeleton width={40} height={11} className="hidden lg:block" />
-                  <Skeleton width={56} height={24} className="hidden lg:block" />
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <aside className="h-fit rounded-card border border-line bg-surface xl:sticky xl:top-5">
-            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-              <div className="space-y-1">
-                <Skeleton width={88} height={14} />
-                <Skeleton width={144} height={10} />
+              <div
+                className={`hidden items-center gap-3 border-b border-line px-4 py-2 lg:grid ${rowGrid}`}
+              >
+                {[56, 48, 36, 36, 36, 48].map((width, index) => (
+                  <Skeleton key={index} width={width} height={11} />
+                ))}
               </div>
-            </div>
-            <div className="space-y-2.5 p-4">
-              {Array.from({ length: 6 }, (_, index) => (
-                <Skeleton key={index} height={34} />
-              ))}
-            </div>
 
-            <section aria-label="Stock history" className="border-t border-line p-4">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <Skeleton width={112} height={11} />
-                <Skeleton width={72} height={10} />
-              </div>
-              <ul className="divide-y divide-line">
-                {Array.from({ length: 4 }, (_, index) => (
-                  <li key={index} className="flex items-center justify-between gap-3 py-2">
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <Skeleton width="70%" height={11} />
-                      <Skeleton width="40%" height={9} />
-                    </div>
-                    <Skeleton width={32} height={11} className="shrink-0" />
+              <ul>
+                {Array.from({ length: 8 }, (_, index) => (
+                  <li key={index}>
+                    <Row className={`flex-wrap gap-3 lg:grid lg:items-center ${rowGrid}`}>
+                      <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
+                        <Skeleton width={32} height={32} />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <Skeleton width="60%" height={13} />
+                          <Skeleton width="35%" height={11} />
+                        </div>
+                      </div>
+                      <Skeleton width={56} height={13} className="hidden lg:block" />
+                      <Skeleton width={48} height={13} className="ml-auto lg:ml-0 lg:justify-self-end" />
+                      <div className="flex basis-full flex-wrap items-center gap-3 lg:contents">
+                        <Skeleton width={48} height={13} />
+                        <Skeleton width={56} height={22} />
+                        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+                          <Skeleton width={64} height={40} />
+                          <Skeleton width={72} height={40} />
+                          <Skeleton width={52} height={40} />
+                        </div>
+                      </div>
+                    </Row>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Panel>
+
+            <Panel className="overflow-hidden p-0!">
+              <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
+                <Skeleton width={88} height={15} />
+                <Skeleton width={96} height={13} />
+              </div>
+              <ul>
+                {Array.from({ length: 4 }, (_, index) => (
+                  <li
+                    key={index}
+                    className={`${movementGrid} items-baseline gap-y-1 border-b border-line px-4 py-2 last:border-b-0`}
+                  >
+                    <Skeleton width="2.5rem" height={11} />
+                    <Skeleton width="70%" height={13} />
+                    <Skeleton width="1.5rem" height={13} className="justify-self-end" />
+                    <Skeleton width="45%" height={11} className="col-span-3 sm:col-span-1" />
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          </div>
+
+          <aside>
+            <Panel className="overflow-hidden p-0!">
+              <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+                <div className="space-y-1">
+                  <Skeleton width={80} height={15} />
+                  <Skeleton width={140} height={13} />
+                </div>
+                <Skeleton width={56} height={22} />
+              </div>
+              <div className="space-y-3 p-4">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className="space-y-1">
+                    <Skeleton width={56} height={13} />
+                    <Skeleton height={40} />
+                  </div>
+                ))}
+                <div className="flex gap-2 pt-1">
+                  <Skeleton height={40} className="flex-1" />
+                  <Skeleton width={64} height={40} />
+                </div>
+              </div>
+            </Panel>
           </aside>
         </div>
       </div>

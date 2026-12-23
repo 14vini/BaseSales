@@ -1,9 +1,10 @@
 'use client';
 
 import {
+  useCallback,
+  useRef,
   useState,
   useTransition,
-  useRef,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -14,8 +15,13 @@ import {
 } from '@basesales/backend/shared/brand-config';
 import { formatCents, fromCents } from '@basesales/backend/shared/money';
 import { createProduct, restockProduct, updateProduct } from '@/app/actions';
+import Badge from '@/shared/ui/Badge';
 import Button from '@/shared/ui/Button';
 import EmptyState from '@/shared/ui/EmptyState';
+import Input from '@/shared/ui/Input';
+import Panel from '@/shared/ui/Panel';
+import Row from '@/shared/ui/Row';
+import ToastHost, { type ToastItem } from '@/shared/ui/ToastHost';
 
 type ProductRow = {
   id: string;
@@ -39,6 +45,8 @@ type FormState = {
   active: string;
 };
 
+type Notify = (tone: ToastItem['tone'], message: string) => void;
+
 const emptyForm: FormState = {
   id: '',
   name: '',
@@ -50,7 +58,10 @@ const emptyForm: FormState = {
   active: 'true',
 };
 
-const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_5rem_7rem_6rem_6rem_13rem]';
+const rowGrid = 'lg:grid-cols-[minmax(0,1fr)_6rem_6rem_7rem_5rem_14rem]';
+
+const selectClass =
+  'h-10 w-full rounded-field border border-line-strong bg-surface px-3 text-body text-ink outline-none transition-[border-color,box-shadow] duration-[var(--motion-hover)] ease-out hover:border-[var(--color-text-tertiary)] focus:border-brand focus:ring-[3px] focus:ring-brand-soft motion-reduce:transition-none';
 
 function initialFor(value: string) {
   return value.trim().charAt(0).toUpperCase() || 'B';
@@ -58,16 +69,15 @@ function initialFor(value: string) {
 
 function PriceCell({
   product,
+  notify,
   className = '',
 }: {
   product: ProductRow;
+  notify: Notify;
   className?: string;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(
-    null,
-  );
   const [isPending, startTransition] = useTransition();
   const canceled = useRef(false);
   const committed = useRef(false);
@@ -76,7 +86,6 @@ function PriceCell({
     canceled.current = false;
     committed.current = false;
     setDraft(fromCents(product.priceCents).toFixed(2));
-    setFeedback(null);
     setEditing(true);
   }
 
@@ -100,7 +109,7 @@ function PriceCell({
     startTransition(async () => {
       const result = await updateProduct(data);
       setEditing(false);
-      setFeedback({ ok: result.ok, text: result.ok ? 'Saved.' : result.error });
+      notify(result.ok ? 'success' : 'error', result.ok ? 'Price saved.' : result.error);
     });
   }
 
@@ -125,7 +134,7 @@ function PriceCell({
   return (
     <span className={`inline-flex min-w-0 flex-col items-end ${className}`}>
       {editing ? (
-        <input
+        <Input
           autoFocus
           name="price"
           type="number"
@@ -138,7 +147,8 @@ function PriceCell({
           onBlur={handleBlur}
           disabled={isPending}
           aria-label={`Price for ${product.name}`}
-          className="w-20 rounded-field border border-line bg-surface px-1.5 py-0.5 text-right text-[13px] font-semibold tabular-nums text-ink outline-none focus:border-ink focus:shadow-soft"
+          containerClassName="w-24"
+          className="text-right font-semibold tabular-nums"
         />
       ) : (
         <button
@@ -146,22 +156,10 @@ function PriceCell({
           onClick={beginEdit}
           title="Edit price"
           aria-label={`Edit price for ${product.name}`}
-          className="max-w-full truncate text-right text-[13px] font-semibold tabular-nums text-ink underline decoration-line decoration-dotted underline-offset-4 transition-colors hover:decoration-ink motion-reduce:transition-none"
+          className="max-w-full truncate rounded-field px-2 py-1 text-right text-body-strong tabular-nums text-ink transition-colors duration-[var(--motion-hover)] hover:bg-surface-soft hover:text-brand-ink focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 motion-reduce:transition-none"
         >
           {formatCents(product.priceCents)}
         </button>
-      )}
-      {feedback && (
-        <span
-          role="status"
-          aria-live="polite"
-          title={feedback.text}
-          className={`max-w-full truncate text-[10px] leading-tight ${
-            feedback.ok ? 'text-success' : 'text-red-600 dark:text-red-400'
-          }`}
-        >
-          {feedback.text}
-        </span>
       )}
     </span>
   );
@@ -175,9 +173,20 @@ export default function ProductManager({
   children?: ReactNode;
 }) {
   const [form, setForm] = useState({ ...emptyForm });
-  const [message, setMessage] = useState('');
   const [isPending, startTransition] = useTransition();
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastId = useRef(0);
   const editing = form.id !== '';
+
+  const notify = useCallback<Notify>((tone, message) => {
+    toastId.current += 1;
+    const id = `product-toast-${toastId.current}`;
+    setToasts((current) => [...current, { id, tone, message }]);
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id));
+  }, []);
 
   function updateField(key: keyof typeof emptyForm, value: string) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -194,12 +203,10 @@ export default function ProductManager({
       minStockAlert: String(product.minStockAlert),
       active: String(product.active),
     });
-    setMessage('');
   }
 
   function resetForm() {
     setForm({ ...emptyForm });
-    setMessage('');
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -208,8 +215,12 @@ export default function ProductManager({
     data.set('imageUrl', form.imageUrl);
     startTransition(async () => {
       const result = editing ? await updateProduct(data) : await createProduct(data);
-      setMessage(result.ok ? 'Saved.' : result.error);
-      if (result.ok) resetForm();
+      if (result.ok) {
+        notify('success', editing ? 'Product updated.' : 'Product created.');
+        resetForm();
+      } else {
+        notify('error', result.error);
+      }
     });
   }
 
@@ -218,296 +229,266 @@ export default function ProductManager({
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
       const result = await restockProduct(data);
-      setMessage(result.ok ? `Stock is now ${result.data.stockQty}.` : result.error);
+      if (result.ok) {
+        notify('success', `Stock is now ${result.data.stockQty}.`);
+      } else {
+        notify('error', result.error);
+      }
     });
   }
 
-  const fieldClass =
-    'mt-1 w-full rounded-field border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-soft/70 focus:border-ink focus:shadow-soft user-invalid:border-ink user-invalid:bg-surface-soft user-invalid:ring-1 user-invalid:ring-ink';
-
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="min-w-0 space-y-3">
-        <section aria-label="Catalog" className="min-w-0">
-          <div className="flex items-baseline justify-between gap-3 pb-2">
-            <h2 className="text-sm font-semibold text-ink">Catalog</h2>
-            <p className="text-[11px] text-ink-soft">
-              {products.length} product{products.length === 1 ? '' : 's'}
-            </p>
-          </div>
+    <>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-4">
+          <Panel className="overflow-hidden p-0!">
+            <div className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
+              <h2 className="text-body-strong text-ink">Catalog</h2>
+              <p className="text-caption text-ink-soft">
+                {products.length} product{products.length === 1 ? '' : 's'}
+              </p>
+            </div>
 
-          {products.length === 0 ? (
-            <EmptyState
-              title="No products yet"
-              description="Create your first product to start selling."
-              className="py-8"
-            />
-          ) : (
-            <>
-              <div
-                className={`hidden items-center gap-3 border-b border-line px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink lg:grid ${rowGrid}`}
-              >
-                <span>Product</span>
-                <span>Category</span>
-                <span className="text-right">Price</span>
-                <span>Stock</span>
-                <span>Status</span>
-                <span className="text-right">Actions</span>
+            {products.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  title="No products yet"
+                  description="Create your first product to start selling."
+                />
               </div>
-              <ul className="divide-y divide-line">
-                {products.map((product) => {
-                  const low = product.stockQty <= product.minStockAlert;
-                  const categoryLabel = getCategoryLabel(product.category);
-                  return (
-                    <li
-                      key={product.id}
-                      className={`px-1 py-3 transition-colors hover:bg-surface-soft motion-reduce:transition-none lg:grid lg:items-center lg:gap-3 lg:py-2.5 ${rowGrid}`}
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        {product.imageUrl ? (
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            loading="lazy"
-                            className="h-8 w-8 shrink-0 object-cover"
-                          />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            className="grid h-8 w-8 shrink-0 place-items-center text-xs font-semibold text-ink-soft"
-                          >
-                            {initialFor(product.category)}
-                          </span>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <p className="truncate text-[13px] font-semibold text-ink">
-                              {product.name}
-                            </p>
-                            <PriceCell product={product} className="lg:hidden" />
+            ) : (
+              <>
+                <div
+                  className={`hidden items-center gap-3 border-b border-line px-4 py-2 text-micro uppercase text-ink-soft lg:grid ${rowGrid}`}
+                >
+                  <span>Product</span>
+                  <span>Category</span>
+                  <span className="text-right">Price</span>
+                  <span>Stock</span>
+                  <span>Status</span>
+                  <span className="text-right">Actions</span>
+                </div>
+                <ul className="[&>li:last-child>div]:border-b-0">
+                  {products.map((product) => {
+                    const low = product.stockQty <= product.minStockAlert;
+                    const categoryLabel = getCategoryLabel(product.category);
+                    return (
+                      <li key={product.id}>
+                        <Row className={`flex-wrap gap-3 lg:grid lg:items-center ${rowGrid}`}>
+                          <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
+                            {product.imageUrl ? (
+                              <img
+                                src={product.imageUrl}
+                                alt={product.name}
+                                loading="lazy"
+                                className="h-8 w-8 shrink-0 rounded-field object-cover"
+                              />
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className="grid h-8 w-8 shrink-0 place-items-center rounded-field bg-surface-soft text-caption font-semibold text-ink-soft"
+                              >
+                                {initialFor(product.category)}
+                              </span>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-body-strong text-ink">
+                                {product.name}
+                              </p>
+                              <p className="truncate text-caption text-ink-soft lg:hidden">
+                                {categoryLabel}
+                              </p>
+                            </div>
                           </div>
-                          <p className="mt-0.5 truncate text-[11px] text-ink-soft lg:hidden">
+
+                          <span className="hidden truncate text-caption text-ink-soft lg:block">
                             {categoryLabel}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span className="hidden truncate text-xs text-ink-soft lg:block">
-                        {categoryLabel}
-                      </span>
-                      <PriceCell product={product} className="hidden lg:flex" />
-
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 pl-[42px] lg:contents">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-ink-soft lg:hidden">
-                            Stock
                           </span>
-                          <span
-                            className={`text-[13px] font-semibold tabular-nums ${
-                              low ? 'text-amber-700 dark:text-amber-300' : 'text-ink'
-                            }`}
-                          >
-                            {product.stockQty}
-                          </span>
-                          {low && (
-                            <span
-                              title={`Alert at ${product.minStockAlert}`}
-                              className="text-[10px] font-semibold text-amber-700 dark:text-amber-300"
-                            >
-                              Low · {product.minStockAlert}
-                            </span>
-                          )}
-                        </div>
-                        <span
-                          className={`inline-flex w-fit items-center gap-1.5 text-[10px] font-semibold ${
-                            product.active ? 'text-success' : 'text-ink-soft'
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              product.active ? 'bg-success' : 'bg-ink-soft/60'
-                            }`}
+
+                          <PriceCell
+                            product={product}
+                            notify={notify}
+                            className="ml-auto lg:ml-0 lg:justify-self-end"
                           />
-                          {product.active ? 'Active' : 'Inactive'}
-                        </span>
-                        <div className="ml-auto flex items-center gap-1.5 lg:ml-0 lg:justify-end">
-                          <form onSubmit={restock} className="flex items-center gap-1.5">
-                            <input type="hidden" name="id" value={product.id} />
-                            <input
-                              name="quantity"
-                              type="number"
-                              min="1"
-                              defaultValue="1"
-                              className="w-11 rounded-field border border-line bg-surface px-1.5 py-1 text-xs text-ink outline-none transition-colors focus:border-ink focus:shadow-soft"
-                              aria-label={`Restock ${product.name}`}
-                            />
-                            <Button
-                              type="submit"
-                              size="sm"
-                              variant="accent"
-                              disabled={isPending}
-                              className="rounded-full! px-2.5!"
-                            >
-                              + stock
-                            </Button>
-                          </form>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => startEdit(product)}
-                            className="rounded-full! px-2.5!"
-                          >
-                            Edit
-                          </Button>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
-        </section>
-        <div className="min-w-0 border-t border-line pt-3">{children}</div>
-      </div>
 
-      <aside className="h-fit rounded-card border border-line bg-surface xl:sticky xl:top-5">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-          <div>
-            <h2 className="text-sm font-semibold text-ink">
-              {editing ? 'Edit product' : 'New product'}
-            </h2>
-            <p className="text-[11px] text-ink-soft">
-              {editing ? 'Update the details below.' : 'Add a new item to the catalog.'}
-            </p>
-          </div>
-          {editing && (
-            <span className="rounded-full border border-ink px-2 py-0.5 text-[10px] font-semibold text-ink">
-              Editing
-            </span>
-          )}
+                          <div className="flex basis-full flex-wrap items-center gap-3 lg:contents">
+                            <div className="flex items-center gap-2">
+                              <span className="text-caption text-ink-soft lg:hidden">
+                                Stock
+                              </span>
+                              <span className="text-body-strong tabular-nums text-ink">
+                                {product.stockQty}
+                              </span>
+                              {low && (
+                                <Badge
+                                  tone="warning"
+                                  dot
+                                  title={`Alert at ${product.minStockAlert}`}
+                                >
+                                  Low · {product.minStockAlert}
+                                </Badge>
+                              )}
+                            </div>
+
+                            <Badge
+                              tone={product.active ? 'brand' : 'neutral'}
+                              dot
+                              className="w-fit"
+                            >
+                              {product.active ? 'Active' : 'Inactive'}
+                            </Badge>
+
+                            <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:justify-end">
+                              <form onSubmit={restock} className="flex items-center gap-2">
+                                <input type="hidden" name="id" value={product.id} />
+                                <Input
+                                  name="quantity"
+                                  type="number"
+                                  min="1"
+                                  defaultValue="1"
+                                  aria-label={`Restock ${product.name}`}
+                                  containerClassName="w-16"
+                                  className="tabular-nums"
+                                />
+                                <Button type="submit" variant="secondary" disabled={isPending}>
+                                  + stock
+                                </Button>
+                              </form>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                onClick={() => startEdit(product)}
+                              >
+                                Edit
+                              </Button>
+                            </div>
+                          </div>
+                        </Row>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </Panel>
+
+          {children ? <div className="min-w-0">{children}</div> : null}
         </div>
 
-        <form onSubmit={submit} className="space-y-2.5 p-4">
-          {editing && <input type="hidden" name="id" value={form.id} />}
-          <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-            Name
-            <input
-              name="name"
-              value={form.name}
-              onChange={(e) => updateField('name', e.target.value)}
-              className={fieldClass}
-              required
-            />
-          </label>
-          <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-            Category
-            <select
-              name="category"
-              value={form.category}
-              onChange={(e) => updateField('category', e.target.value)}
-              className={fieldClass}
-            >
-              {brandConfig.categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-            Image URL (optional)
-            <input
-              name="imageUrl"
-              type="url"
-              value={form.imageUrl}
-              onChange={(e) => updateField('imageUrl', e.target.value)}
-              placeholder="https://example.com/photo.jpg"
-              className={fieldClass}
-            />
-          </label>
-          <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-            Price ({brandConfig.currency.active})
-            <input
-              name="price"
-              type="number"
-              step="0.01"
-              min="0.01"
-              value={form.price}
-              onChange={(e) => updateField('price', e.target.value)}
-              className={fieldClass}
-              required
-            />
-          </label>
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-              Stock
-              <input
-                name="stockQty"
-                type="number"
-                min="0"
-                value={form.stockQty}
-                onChange={(e) => updateField('stockQty', e.target.value)}
-                className={fieldClass}
-              />
-            </label>
-            <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-              Alert at
-              <input
-                name="minStockAlert"
-                type="number"
-                min="0"
-                value={form.minStockAlert}
-                onChange={(e) => updateField('minStockAlert', e.target.value)}
-                className={fieldClass}
-              />
-            </label>
-          </div>
-          <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-            Active
-            <select
-              name="active"
-              value={form.active}
-              onChange={(e) => updateField('active', e.target.value)}
-              className={fieldClass}
-            >
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </label>
-          <div className="flex gap-2 pt-1">
-            <Button
-              type="submit"
-              disabled={isPending}
-              className="flex-1 rounded-full! py-2!"
-            >
-              {isPending ? 'Saving…' : editing ? 'Save changes' : 'Create product'}
-            </Button>
-            {editing && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={resetForm}
-                className="rounded-full! px-3!"
-              >
-                Cancel
-              </Button>
-            )}
-          </div>
-        </form>
+        <aside className="h-fit xl:sticky xl:top-6">
+          <Panel className="overflow-hidden p-0!">
+            <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+              <div className="min-w-0">
+                <h2 className="text-body-strong text-ink">
+                  {editing ? 'Edit product' : 'New product'}
+                </h2>
+                <p className="text-caption text-ink-soft">
+                  {editing ? 'Update the details below.' : 'Add a new item to the catalog.'}
+                </p>
+              </div>
+              {editing && <Badge tone="brand">Editing</Badge>}
+            </div>
 
-        {message && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="mx-4 mb-4 rounded-field border border-line bg-surface-soft px-2.5 py-2 text-xs text-ink-soft"
-          >
-            {message}
-          </p>
-        )}
-      </aside>
-    </div>
+            <form onSubmit={submit} className="space-y-3 p-4">
+              {editing && <input type="hidden" name="id" value={form.id} />}
+              <Input
+                label="Name"
+                name="name"
+                value={form.name}
+                onChange={(event) => updateField('name', event.target.value)}
+                required
+              />
+              <div>
+                <label
+                  htmlFor="product-category"
+                  className="mb-1 block text-caption text-ink-soft"
+                >
+                  Category
+                </label>
+                <select
+                  id="product-category"
+                  name="category"
+                  value={form.category}
+                  onChange={(event) => updateField('category', event.target.value)}
+                  className={selectClass}
+                >
+                  {brandConfig.categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Input
+                label="Image URL (optional)"
+                name="imageUrl"
+                type="url"
+                value={form.imageUrl}
+                onChange={(event) => updateField('imageUrl', event.target.value)}
+                placeholder="https://example.com/photo.jpg"
+              />
+              <Input
+                label={`Price (${brandConfig.currency.active})`}
+                name="price"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={form.price}
+                onChange={(event) => updateField('price', event.target.value)}
+                required
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Stock"
+                  name="stockQty"
+                  type="number"
+                  min="0"
+                  value={form.stockQty}
+                  onChange={(event) => updateField('stockQty', event.target.value)}
+                />
+                <Input
+                  label="Alert at"
+                  name="minStockAlert"
+                  type="number"
+                  min="0"
+                  value={form.minStockAlert}
+                  onChange={(event) => updateField('minStockAlert', event.target.value)}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="product-active"
+                  className="mb-1 block text-caption text-ink-soft"
+                >
+                  Active
+                </label>
+                <select
+                  id="product-active"
+                  name="active"
+                  value={form.active}
+                  onChange={(event) => updateField('active', event.target.value)}
+                  className={selectClass}
+                >
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+              <div className="flex gap-2 pt-1">
+                <Button type="submit" disabled={isPending} className="flex-1">
+                  {isPending ? 'Saving…' : editing ? 'Save changes' : 'Create product'}
+                </Button>
+                {editing && (
+                  <Button type="button" variant="secondary" onClick={resetForm}>
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </form>
+          </Panel>
+        </aside>
+      </div>
+
+      <ToastHost toasts={toasts} onDismiss={dismissToast} />
+    </>
   );
 }

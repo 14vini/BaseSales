@@ -25,18 +25,18 @@ export default async function ProductsPage() {
 
   return (
     <AppShell active="products" title={brandConfig.storeName}>
-      <div className="mx-auto max-w-6xl space-y-5">
+      <div className="mx-auto max-w-6xl space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
           <div className="min-w-0 space-y-1">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-soft">
-              {brandConfig.storeName}
+            <p className="text-micro text-ink-soft">{brandConfig.storeName}</p>
+            <h1 className="text-title text-ink sm:text-display">Products</h1>
+            <p className="text-caption text-ink-soft">
+              Manage the catalog and stock levels.
             </p>
-            <h1 className="text-xl font-bold text-ink sm:text-2xl">Products</h1>
-            <p className="text-xs text-ink-soft">Manage the catalog and stock levels.</p>
           </div>
           <Link
             href="/pos"
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-soft"
+            className="inline-flex h-10 items-center gap-2 rounded-field border border-line-strong bg-surface px-4 text-body-strong text-ink transition-colors duration-[var(--motion-hover)] hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 motion-reduce:transition-none"
           >
             Go to POS <span aria-hidden="true">→</span>
           </Link>

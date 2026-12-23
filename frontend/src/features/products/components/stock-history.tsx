@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { getStockHistory } from '@/app/actions';
+import EmptyState from '@/shared/ui/EmptyState';
+import Panel from '@/shared/ui/Panel';
 import Skeleton from '@/shared/ui/Skeleton';
 
 type Movement = {
@@ -52,55 +54,61 @@ export default function StockHistory() {
     };
   }, []);
 
+  const loading = rows === null;
+
   return (
-    <section aria-label="Stock history" className="min-w-0">
-      <header className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
-          Stock history
-        </h2>
-        <span className="text-[11px] text-ink-soft">Recent movements</span>
+    <Panel className="overflow-hidden p-0!">
+      <header className="flex items-baseline justify-between gap-3 border-b border-line px-4 py-3">
+        <h2 className="text-body-strong text-ink">Stock history</h2>
+        <span
+          role={loading ? 'status' : undefined}
+          className="text-caption text-ink-soft"
+        >
+          {loading ? 'Loading stock movements' : 'Recent movements'}
+        </span>
       </header>
 
       {error ? (
-        <p role="status" className="py-3 text-[13px] text-ink-soft">
-          {error}
-        </p>
-      ) : rows === null ? (
-        <ul aria-hidden="true" className="space-y-2 py-2.5">
+        <p className="px-4 py-3 text-caption text-danger">{error}</p>
+      ) : loading ? (
+        <ul aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
-            <li key={index} className={`${rowGrid} gap-y-1`}>
-              <Skeleton width="3.25rem" />
-              <Skeleton width="60%" />
-              <Skeleton width="1.75rem" />
-              <Skeleton className="col-span-3 sm:col-span-1" width="45%" />
+            <li
+              key={index}
+              className={`${rowGrid} items-baseline gap-y-1 border-b border-line px-4 py-2 last:border-b-0`}
+            >
+              <Skeleton width="2.5rem" height={11} />
+              <Skeleton width="70%" height={13} />
+              <Skeleton width="1.5rem" height={13} className="justify-self-end" />
+              <Skeleton width="45%" height={11} className="col-span-3 sm:col-span-1" />
             </li>
           ))}
         </ul>
       ) : rows.length === 0 ? (
-        <p className="py-3 text-[13px] text-ink-soft">No stock movements yet.</p>
+        <EmptyState description="No stock movements yet." className="px-4 py-3" />
       ) : (
-        <ul className="divide-y divide-line text-[13px]">
+        <ul className="text-caption">
           {rows.map((movement) => (
             <li
               key={movement.id}
-              className={`${rowGrid} items-baseline gap-y-0.5 py-2`}
+              className={`${rowGrid} items-baseline gap-y-1 border-b border-line px-4 py-2 last:border-b-0`}
             >
-              <span className="truncate text-[11px] tabular-nums text-ink-soft">
+              <span className="truncate text-micro tabular-nums text-ink-soft">
                 {timeLabel(movement.createdAt)}
               </span>
-              <span className="min-w-0 truncate font-medium text-ink">
+              <span className="min-w-0 truncate font-semibold text-ink">
                 {movement.productName}
               </span>
               <span className="text-right font-semibold tabular-nums text-ink">
                 {deltaLabel(movement.delta)}
               </span>
-              <span className="col-span-3 min-w-0 truncate text-[11px] text-ink-soft sm:col-span-1">
+              <span className="col-span-3 min-w-0 truncate text-micro text-ink-soft sm:col-span-1">
                 {movement.reason}
               </span>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }
