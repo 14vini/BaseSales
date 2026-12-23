@@ -36,5 +36,7 @@
 | D30 | 2026-12-01 | Dark mode com paleta neutra projetada, não inversão literal; contraste reforçado em todas as telas | usuário achou o dark apagado e invertido demais | ativa |
 | D31 | 2026-12-01 | Catálogo sem cards internos; tabela pura com edição inline de preço | usuário quer controle rápido e leitura imediata | ativa |
 | D32 | 2026-12-01 | Sem top bar: busca flutuante e pagamento fixo no topo; controles na rail; fundo halftone do login com blur nas demais telas | usuário quer menos chrome e mais foco no caixa | ativa |
+| D33 | 2026-12-23 | Direção final: calm light + um único acento verde; 6 tamanhos de tipo, 5 espaçamentos, 2 sombras, motion curto; dark como tema derivado | auditoria apontou linguagens visuais misturadas | ativa |
+| D34 | 2026-12-23 | Primitivas compartilhadas (`Input`, `Panel`, `Row`, `Badge`, `Dialog`, `ToastHost`) e migração de todas as telas | consistência entre telas e estados explícitos | ativa |
 
 Decisões revertidas devem ser marcadas aqui, nunca apagadas.
