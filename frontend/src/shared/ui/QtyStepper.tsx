@@ -27,7 +27,7 @@ export default function QtyStepper({
           <path d="M5 12h14" strokeLinecap="round" />
         </svg>
       </IconButton>
-      <span aria-live="polite" className="min-w-5 text-center text-sm font-semibold text-ink">
+      <span aria-live="polite" className="min-w-5 text-center text-body-strong text-ink tabular-nums">
         {value}
       </span>
       <IconButton

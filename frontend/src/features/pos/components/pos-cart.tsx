@@ -664,9 +664,9 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
   const paymentPicker = (
     <section
       aria-label="Payment method"
-      className="dark-rail rounded-t-tile border-b border-rail-line bg-rail px-4 py-3"
+      className="rounded-card border border-line bg-surface px-4 py-3 shadow-1"
     >
-      <h2 className="mb-2 text-base font-semibold text-on-rail">Payment method</h2>
+      <h2 className="mb-2 text-body-strong text-ink">Payment method</h2>
       <div role="group" aria-label="Payment method" className="flex flex-wrap gap-2">
         {brandConfig.paymentMethods.map((method, index) => {
           const selected = method.id === paymentMethod;
@@ -680,10 +680,10 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 setPaymentMethod(method.id);
                 setMessage('');
               }}
-              className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors motion-reduce:transition-none ${
+              className={`rounded-full border px-3 py-1.5 text-caption font-medium transition-colors motion-reduce:transition-none ${
                 selected
                   ? 'border-brand bg-brand font-semibold text-on-brand'
-                  : 'border-rail-line bg-rail-soft text-on-rail-soft hover:border-rail-brand hover:text-on-rail'
+                  : 'border-line bg-surface text-ink-soft hover:border-line-strong hover:bg-surface-soft hover:text-ink'
               }`}
             >
               {method.label}
@@ -718,9 +718,9 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
       busy={isPending}
       success={checkoutSuccess}
     >
-      <div className="mt-1.5 flex items-center justify-between gap-3">
-        <span className="text-on-rail-soft">Discount</span>
-        <span className="text-on-rail">{formatCents(0)}</span>
+      <div className="flex items-center justify-between gap-3 py-1">
+        <span className="text-caption text-ink-soft">Discount</span>
+        <span className="text-ink tabular-nums">{formatCents(0)}</span>
       </div>
     </OrderPanel>
   );
@@ -742,214 +742,205 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
     >
       <div className="space-y-2 pb-24 xl:pb-0">
         <section
-          aria-label="Service details"
-          className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line pb-2"
+          aria-label="Order details"
+          className="rounded-card border border-line bg-surface px-3 py-2 shadow-1"
         >
-          <div role="group" aria-label="Service mode" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="border-b border-line pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-              Service
-            </span>
-            {serviceModes.map((mode) => {
-              const selected = mode.id === serviceType;
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setServiceType(mode.id);
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <div role="group" aria-label="Service mode" className="flex min-w-0 flex-wrap items-center gap-1">
+              <span className="text-micro uppercase text-ink-soft">Service</span>
+              {serviceModes.map((mode) => {
+                const selected = mode.id === serviceType;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setServiceType(mode.id);
+                      setTableNotice('');
+                    }}
+                    className={`rounded-full px-2 py-0.5 text-caption transition-colors motion-reduce:transition-none ${
+                      selected
+                        ? 'bg-brand font-semibold text-on-brand'
+                        : 'text-ink-soft hover:bg-surface-soft hover:text-ink'
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {serviceType === 'DINE_IN' && (
+              <div className="flex min-w-0 items-center gap-1">
+                <label htmlFor="pos-table" className="text-micro uppercase text-ink-soft">
+                  Table
+                </label>
+                <select
+                  id="pos-table"
+                  aria-label="Select a table"
+                  value={tableId}
+                  onChange={(event) => {
+                    setTableId(event.target.value);
                     setTableNotice('');
                   }}
-                  className={`px-1 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
-                    selected
-                      ? 'rounded-full bg-brand px-2 font-semibold text-on-brand'
-                      : 'text-ink-soft underline decoration-1 decoration-line underline-offset-4 hover:text-ink hover:decoration-ink'
-                  }`}
+                  className="max-w-[8rem] min-w-0 rounded-field border border-line bg-surface px-2 py-1 text-caption text-ink outline-none focus:border-brand"
                 >
-                  {mode.label}
-                </button>
-              );
-            })}
-          </div>
+                  <option value="">Select</option>
+                  {tables.map((table) => (
+                    <option key={table.id} value={table.id}>
+                      T{table.number} · {table.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
-          {serviceType === 'DINE_IN' && (
             <div className="flex min-w-0 items-center gap-1">
-              <label htmlFor="pos-table" className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-                Table
+              <label htmlFor="pos-customer-name" className="text-micro uppercase text-ink-soft">
+                Customer
               </label>
-              <select
-                id="pos-table"
-                aria-label="Select a table"
-                value={tableId}
-                onChange={(event) => {
-                  setTableId(event.target.value);
-                  setTableNotice('');
-                }}
-                className="max-w-[8rem] min-w-0 border-b border-line bg-transparent px-0 py-0.5 text-[11px] text-ink outline-none focus:border-brand"
-              >
-                <option value="">Select a table</option>
-                {tables.map((table) => (
-                  <option key={table.id} value={table.id}>
-                    T{table.number} · {table.label}
-                  </option>
-                ))}
-              </select>
+              <input
+                id="pos-customer-name"
+                type="text"
+                maxLength={80}
+                autoComplete="name"
+                aria-label="Customer name (optional)"
+                placeholder="Optional"
+                value={customerName}
+                onChange={(event) => setCustomerName(event.target.value)}
+                className="w-24 min-w-0 rounded-field border border-line bg-surface px-2 py-1 text-caption text-ink outline-none placeholder:text-ink-soft focus:border-brand"
+              />
             </div>
-          )}
 
-          <div className="flex min-w-0 items-center gap-1">
-            <label
-              htmlFor="pos-customer-name"
-              className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft"
+            <div role="group" aria-label="Size" className="flex min-w-0 flex-wrap items-center gap-1">
+              <span className="text-micro uppercase text-ink-soft">Size</span>
+              {sizes.map((option) => {
+                const selected = option === size;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setSize(option)}
+                    className={`rounded-full px-2 py-0.5 text-caption transition-colors motion-reduce:transition-none ${
+                      selected
+                        ? 'bg-ink font-semibold text-page'
+                        : 'text-ink-soft hover:bg-surface-soft hover:text-ink'
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={plantMilk}
+              onClick={() => setPlantMilk((current) => !current)}
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption transition-colors motion-reduce:transition-none ${
+                plantMilk
+                  ? 'bg-brand-soft font-semibold text-brand-ink'
+                  : 'text-ink-soft hover:bg-surface-soft hover:text-ink'
+              }`}
             >
-              Customer
-            </label>
-            <input
-              id="pos-customer-name"
-              type="text"
-              maxLength={80}
-              autoComplete="name"
-              aria-label="Customer name (optional)"
-              placeholder="Optional"
-              value={customerName}
-              onChange={(event) => setCustomerName(event.target.value)}
-              className="w-24 min-w-0 border-b border-line bg-transparent px-0 py-0.5 text-[11px] text-ink outline-none placeholder:text-ink-soft focus:border-brand"
-            />
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${plantMilk ? 'bg-brand' : 'bg-line-strong'}`}
+              />
+              Plant milk
+            </button>
+
+            <div className="flex min-w-0 items-center gap-1">
+              <label
+                htmlFor="customer-phone"
+                title="Customer phone (for stamps)"
+                className="text-micro uppercase text-ink-soft"
+              >
+                Phone
+              </label>
+              <input
+                id="customer-phone"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                aria-label="Customer phone (for stamps)"
+                placeholder="Optional"
+                value={customerPhone}
+                onChange={(event) =>
+                  setCustomerPhone(event.target.value.replace(/\D/g, '').slice(0, 15))
+                }
+                className="w-20 min-w-0 rounded-field border border-line bg-surface px-2 py-1 text-caption text-ink outline-none placeholder:text-ink-soft focus:border-brand"
+              />
+            </div>
+
+            {serviceType === 'DINE_IN' && tableNotice && (
+              <p role="status" className="w-full text-caption text-danger">
+                {tableNotice}
+              </p>
+            )}
           </div>
 
-          <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:block" />
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-1.5">
+            {favourites.length > 0 && (
+              <div role="group" aria-label="Quick add" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-micro uppercase text-ink-soft">Quick add</span>
+                {favourites.map((product) => (
+                  <button
+                    key={product.id}
+                    type="button"
+                    onClick={() => addProduct(product)}
+                    disabled={product.stockQty <= 0}
+                    aria-label={`Quick add ${product.name}`}
+                    className="group inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-0.5 text-caption text-ink transition-colors hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+                  >
+                    <span className="max-w-[6rem] truncate group-hover:text-brand-ink sm:max-w-none">
+                      {product.name}
+                    </span>
+                    <span className="hidden font-semibold text-ink-soft sm:inline">
+                      {formatCents(product.priceCents)}
+                    </span>
+                    <span aria-hidden="true" className="shrink-0 text-caption font-bold leading-none text-brand">
+                      +
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
 
-          <div role="group" aria-label="Size" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="border-b border-line pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-              Size
-            </span>
-            {sizes.map((option) => {
-              const selected = option === size;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setSize(option)}
-                  className={`px-1 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
-                    selected
-                      ? 'rounded-full bg-ink px-2 font-semibold text-white'
-                      : 'text-ink-soft underline decoration-1 decoration-line underline-offset-4 hover:text-ink hover:decoration-ink'
-                  }`}
-                >
-                  {option}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={plantMilk}
-            onClick={() => setPlantMilk((current) => !current)}
-            className={`inline-flex items-center gap-1 py-0.5 text-[11px] transition-colors motion-reduce:transition-none ${
-              plantMilk
-                ? 'font-semibold text-brand-ink'
-                : 'text-ink-soft hover:text-ink'
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${plantMilk ? 'bg-brand' : 'bg-line'}`}
-            />
-            Plant milk
-          </button>
-
-          <div className="flex min-w-0 items-center gap-1">
-            <label
-              htmlFor="customer-phone"
-              title="Customer phone (for stamps)"
-              className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft"
+            <button
+              type="button"
+              onClick={repeatLastSale}
+              disabled={!lastSale}
+              aria-label="Repeat last sale"
+              title={lastSale ? 'Restore your last sale' : 'No previous sale to repeat'}
+              className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-caption text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
             >
-              Phone
-            </label>
-            <input
-              id="customer-phone"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel"
-              aria-label="Customer phone (for stamps)"
-              placeholder="Optional"
-              value={customerPhone}
-              onChange={(event) =>
-                setCustomerPhone(event.target.value.replace(/\D/g, '').slice(0, 15))
-              }
-              className="w-20 min-w-0 border-b border-line bg-transparent px-0 py-0.5 text-[11px] text-ink outline-none placeholder:text-ink-soft focus:border-brand"
-            />
-          </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-3 w-3">
+                <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Repeat last sale
+            </button>
 
-          {serviceType === 'DINE_IN' && tableNotice && (
-            <p role="status" className="w-full text-[11px] text-danger">
-              {tableNotice}
-            </p>
-          )}
-        </section>
-
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {favourites.length > 0 && (
-            <div role="group" aria-label="Quick add" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="border-b border-line pb-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
-                Quick add
-              </span>
-              {favourites.map((product) => (
-                <button
-                  key={product.id}
-                  type="button"
-                  onClick={() => addProduct(product)}
-                  disabled={product.stockQty <= 0}
-                  aria-label={`Quick add ${product.name}`}
-                  className="group inline-flex max-w-full items-center gap-1 py-0.5 text-[11px] text-ink transition-colors hover:text-brand-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
-                >
-                  <span className="max-w-[6rem] truncate underline decoration-1 decoration-line underline-offset-4 group-hover:decoration-brand sm:max-w-none">
-                    {product.name}
-                  </span>
-                  <span className="hidden font-semibold text-ink-soft sm:inline">
-                    {formatCents(product.priceCents)}
-                  </span>
-                  <span aria-hidden="true" className="shrink-0 text-sm font-bold leading-none text-brand">
-                    +
-                  </span>
-                </button>
+            <div
+              role="group"
+              aria-label="Keyboard shortcuts"
+              className="ml-auto hidden flex-wrap items-center gap-x-2 text-micro font-normal tracking-normal text-ink-soft xl:flex"
+            >
+              <span className="font-semibold uppercase">Shortcuts</span>
+              {shortcutHints.map((hint) => (
+                <span key={hint.keys}>
+                  <kbd className="font-semibold text-ink">
+                    {hint.keys}
+                  </kbd>{' '}
+                  {hint.label}
+                </span>
               ))}
             </div>
-          )}
-
-          <button
-            type="button"
-            onClick={repeatLastSale}
-            disabled={!lastSale}
-            aria-label="Repeat last sale"
-            title={lastSale ? 'Restore your last sale' : 'No previous sale to repeat'}
-            className="inline-flex items-center gap-1 py-0.5 text-[11px] text-ink-soft transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-3 w-3">
-              <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Repeat last sale
-          </button>
-
-          <div
-            role="group"
-            aria-label="Keyboard shortcuts"
-            className="ml-auto flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-ink-soft"
-          >
-            <span className="font-semibold uppercase tracking-wide">Shortcuts</span>
-            {shortcutHints.map((hint) => (
-              <span key={hint.keys}>
-                <kbd className="font-semibold text-ink">
-                  {hint.keys}
-                </kbd>{' '}
-                {hint.label}
-              </span>
-            ))}
           </div>
-        </div>
+        </section>
 
         <CategoryTabs
           categories={categories}
@@ -987,7 +978,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             )}
           </section>
 
-          <aside className="sticky top-24 hidden self-start overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
+          <aside className="sticky top-24 hidden self-start space-y-3 overflow-y-auto xl:block xl:max-h-[calc(100vh-7rem)]">
             {paymentPicker}
             {orderPanel}
           </aside>
@@ -1009,18 +1000,18 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             type="button"
             aria-label={`Open cart, ${formatCents(subtotalCents)}, ${cart.length} item(s)`}
             onClick={() => setCartSheetOpen(true)}
-            className={`mx-auto h-14 w-full max-w-md items-center justify-between gap-3 rounded-full border border-line bg-surface px-5 shadow-card ${cartSheetOpen ? 'hidden' : 'flex'}`}
+            className={`mx-auto h-14 w-full max-w-md items-center justify-between gap-3 rounded-full border border-line bg-surface px-5 shadow-1 ${cartSheetOpen ? 'hidden' : 'flex'}`}
           >
             <span className="min-w-0 text-left">
-              <span className="block text-sm font-bold leading-tight text-ink">
+              <span className="block text-body-strong leading-tight text-ink">
                 {formatCents(subtotalCents)}
               </span>
-              <span className="block truncate text-[11px] text-ink-soft">
+              <span className="block truncate text-caption text-ink-soft">
                 {getPaymentMethodLabel(paymentMethod)} · {cart.length} item(s)
               </span>
             </span>
             <span className="flex shrink-0 items-center gap-2 text-ink">
-              <span className="text-xs font-semibold">Cart</span>
+              <span className="text-caption font-semibold">Cart</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="h-4 w-4">
                 <path d="m6 15 6-6 6 6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -1033,12 +1024,12 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
               role="dialog"
               aria-modal="true"
               aria-label="Cart checkout"
-              className="max-h-[80vh] overflow-y-auto rounded-tile border border-line bg-surface p-4 shadow-card"
+              className="max-h-[80vh] overflow-y-auto rounded-panel border border-line bg-surface p-4 shadow-1"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink">Current sale</p>
-                  <p className="truncate text-xs text-ink-soft">
+                  <p className="text-body-strong text-ink">Current sale</p>
+                  <p className="truncate text-caption text-ink-soft">
                     {getPaymentMethodLabel(paymentMethod)} · {cart.length} item(s)
                   </p>
                 </div>
@@ -1055,7 +1046,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
                 </button>
               </div>
 
-              <div className="mt-3">
+              <div className="mt-3 space-y-3">
                 {paymentPicker}
                 {orderPanel}
               </div>
@@ -1100,7 +1091,7 @@ export default function PosCart({ products }: { products: PosProduct[] }) {
             size="sm"
             onClick={printReceipt}
             aria-label="Print receipt"
-            className="shadow-soft"
+            className="shadow-1"
           >
             Print receipt
           </Button>

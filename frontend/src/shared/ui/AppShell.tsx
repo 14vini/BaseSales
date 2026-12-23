@@ -4,6 +4,8 @@ import { logout } from '@/app/actions';
 import OfflineBadge from '@/features/offline/offline-badge';
 import ThemeToggle from '@/features/theme/theme-toggle';
 import HalftoneBand from './halftone-background';
+import Panel from './Panel';
+import Row from './Row';
 
 type AppShellProps = {
   children: ReactNode;
@@ -106,67 +108,78 @@ export default function AppShell({ children, active, search }: AppShellProps) {
         <HalftoneBand />
       </div>
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1600px]">
-        <div
-          aria-hidden="true"
-          className="rail-glow pointer-events-none absolute left-2 top-[14vh] z-0 h-[68vh] w-12 rounded-rail sm:left-5 sm:w-36"
-        />
-        <aside className="relative z-20 flex w-16 shrink-0 flex-col rounded-r-rail bg-rail px-2 py-6 text-white shadow-[10px_0_34px_-12px_rgba(38,28,18,0.55)] sm:w-44 sm:px-3">
-          <div aria-hidden="true" className="mb-10 flex flex-col gap-1.5 px-1.5 sm:px-3">
-            <span className="h-0.5 w-6 rounded-full bg-white/70 sm:w-7" />
-            <span className="h-0.5 w-4 rounded-full bg-white/40 sm:w-5" />
-          </div>
-          <nav aria-label="Main" className="flex flex-col gap-1.5">
-            {navItems.map((item) => {
-              const selected = active === item.id;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-label={item.label}
-                  title={item.label}
-                  aria-current={selected ? 'page' : undefined}
-                  className={`flex items-center justify-center gap-2.5 rounded-field px-2 py-2.5 text-xs transition-colors sm:justify-start sm:px-3 sm:text-sm ${
-                    selected
-                      ? 'bg-white font-semibold text-ink dark:bg-surface-soft'
-                      : 'text-white/70 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {item.icon}
-                  <span className="hidden truncate sm:inline">{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="mt-auto flex flex-col gap-1.5 border-t border-white/10 pt-3">
-            <OfflineBadge />
-            <Link
-              href="/order"
-              aria-label="Order ahead"
-              title="Order ahead"
-              className="flex items-center justify-center gap-2 rounded-field px-2 py-2 text-[11px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white motion-reduce:transition-none sm:justify-start sm:px-3"
+        <aside className="relative z-20 flex w-16 shrink-0 flex-col sm:w-44">
+          <div className="sticky top-3 ml-2 mr-1 flex h-[calc(100dvh-1.5rem)] flex-col sm:ml-3 sm:mr-2">
+            <Panel
+              radius="panel"
+              className="flex h-full flex-col overflow-x-hidden overflow-y-auto p-1.5! sm:p-3!"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
-                <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="hidden truncate sm:inline">Order ahead</span>
-            </Link>
-            <div className="[&>button]:rounded-field [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:text-white [&>button]:hover:bg-white/20">
-              <ThemeToggle />
-            </div>
-            <form action={logout}>
-              <button
-                type="submit"
-                aria-label="Sign out"
-                title="Sign out"
-                className="flex w-full items-center justify-center gap-2 rounded-field px-2 py-2 text-[11px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white motion-reduce:transition-none sm:justify-start sm:px-3"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
-                  <path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span className="hidden truncate sm:inline">Sign out</span>
-              </button>
-            </form>
+              <div aria-hidden="true" className="mb-4 flex flex-col gap-1.5 px-1 sm:px-2">
+                <span className="h-0.5 w-6 rounded-full bg-brand/70 sm:w-7" />
+                <span className="h-0.5 w-4 rounded-full bg-brand/35 sm:w-5" />
+              </div>
+
+              <nav aria-label="Main" className="flex flex-col">
+                {navItems.map((item) => {
+                  const selected = active === item.id;
+                  return (
+                    <Row
+                      key={item.id}
+                      selected={selected}
+                      className="min-h-0! gap-0! border-b-0! px-1! py-0.5! sm:px-1.5!"
+                    >
+                      <Link
+                        href={item.href}
+                        aria-label={item.label}
+                        title={item.label}
+                        aria-current={selected ? 'page' : undefined}
+                        className={`flex w-full min-w-0 items-center justify-center gap-2 rounded-field px-1.5 py-1.5 text-caption font-medium transition-colors motion-reduce:transition-none sm:justify-start ${
+                          selected
+                            ? 'text-brand-ink'
+                            : 'text-ink-soft hover:bg-surface-soft hover:text-ink'
+                        }`}
+                      >
+                        {item.icon}
+                        <span className="hidden truncate sm:inline">{item.label}</span>
+                      </Link>
+                    </Row>
+                  );
+                })}
+              </nav>
+
+              <div className="mt-auto flex flex-col gap-1.5 border-t border-line pt-3">
+                <div className="min-w-0 overflow-hidden px-1 [&>div]:flex-col [&>div]:items-stretch [&>div]:gap-1 [&>div>*]:justify-center [&>div>span]:w-full [&>div>span]:truncate [&>div>button]:w-full">
+                  <OfflineBadge />
+                </div>
+                <Link
+                  href="/order"
+                  aria-label="Order ahead"
+                  title="Order ahead"
+                  className="flex items-center justify-center gap-2 rounded-field px-2 py-1.5 text-micro font-semibold text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink motion-reduce:transition-none sm:justify-start"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
+                    <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="hidden truncate sm:inline">Order ahead</span>
+                </Link>
+                <div className="sm:px-1">
+                  <ThemeToggle />
+                </div>
+                <form action={logout}>
+                  <button
+                    type="submit"
+                    aria-label="Sign out"
+                    title="Sign out"
+                    className="flex w-full items-center justify-center gap-2 rounded-field px-2 py-1.5 text-micro font-semibold text-ink-soft transition-colors hover:bg-surface-soft hover:text-ink motion-reduce:transition-none sm:justify-start"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="h-3.5 w-3.5 shrink-0">
+                      <path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span className="hidden truncate sm:inline">Sign out</span>
+                  </button>
+                </form>
+              </div>
+            </Panel>
           </div>
         </aside>
 
@@ -174,7 +187,7 @@ export default function AppShell({ children, active, search }: AppShellProps) {
           <div aria-hidden="true" className="h-[var(--halftone-band-height)]" />
 
           {search && (
-            <div className="app-shell-search-over-band sticky top-0 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-soft backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">
+            <div className="app-shell-search-over-band sticky top-0 z-30 mb-5 rounded-full border border-line/70 bg-surface/85 p-1 shadow-1 backdrop-blur-lg [&>label]:rounded-full [&>label]:border-0 [&>label]:bg-transparent [&>label]:shadow-none">
               {search}
             </div>
           )}

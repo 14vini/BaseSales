@@ -48,12 +48,12 @@ export default function ProductCard({
   const imageSrc = imageUrl || placeholderFor(product.category);
 
   return (
-    <article className="flex h-52 flex-col overflow-hidden rounded-card bg-transparent shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 motion-reduce:transform-none">
-      <div className="tile-gradient relative grid h-24 shrink-0 place-items-center overflow-hidden rounded-t-tile">
+    <article className="flex h-52 min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-1 transition duration-200 hover:-translate-y-0.5 hover:shadow-2 active:translate-y-0 motion-reduce:transform-none">
+      <div className="tile-gradient relative grid h-24 shrink-0 place-items-center overflow-hidden">
         {imageFailed ? (
           <span
             aria-hidden="true"
-            className="text-3xl leading-none text-ink/70"
+            className="text-display leading-none text-ink/70"
             style={{ fontFamily: 'var(--font-elegant), ui-serif, serif' }}
           >
             {initialFor(product.category)}
@@ -73,7 +73,7 @@ export default function ProductCard({
           disabled={isOutOfStock}
           aria-label={`Add ${product.name}`}
           style={ringStyle}
-          className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-brand text-on-brand ring-0 ring-[var(--add-ring)] transition-all duration-200 ease-out enabled:hover:bg-brand-deep enabled:hover:ring-[3px] enabled:active:scale-90 enabled:active:ring-4 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-ink-soft motion-reduce:transform-none"
+          className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-brand text-on-brand ring-0 ring-[var(--add-ring)] transition-all duration-200 ease-out enabled:hover:bg-brand-hover enabled:hover:ring-[3px] enabled:active:scale-90 enabled:active:ring-4 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-ink-soft motion-reduce:transform-none"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
             <path d="M12 5v14M5 12h14" strokeLinecap="round" />
@@ -82,10 +82,12 @@ export default function ProductCard({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 h-[2.25rem] shrink-0 text-[13px] font-semibold leading-snug text-ink">{product.name}</h3>
+        <h3 className="line-clamp-2 h-[2.25rem] shrink-0 text-caption font-semibold leading-snug text-ink">
+          {product.name}
+        </h3>
         <div className="mt-auto space-y-1">
-          <span className="block text-[13px] font-bold text-brand-ink">{priceLabel}</span>
-          <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
+          <span className="block text-caption font-bold text-ink tabular-nums">{priceLabel}</span>
+          <div className="flex items-center justify-between gap-2 text-micro font-normal tracking-normal text-ink-soft">
             <span className="truncate capitalize">{product.category}</span>
             {isOutOfStock ? (
               <span className="shrink-0">Out of stock</span>
