@@ -1,83 +1,17 @@
-/* Login-only backdrop, composition and motion. Colors come from the shared
-   global tokens; the .login-light marker in markup is now a no-op. */
+/* Login-only backdrop, composition and motion. Colours and type come from
+   the shared global tokens; this file only keeps the login-specific layout. */
 
 /* --- Backdrop ---------------------------------------------------------- */
 
+/* Plain fallback under the Hazeglow canvas; the canvas supplies the colour. */
 .login-fallback {
-  background:
-    radial-gradient(90% 70% at 15% 0%, rgba(255, 255, 255, 0.28), transparent 60%),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--color-brand) 78%, var(--color-surface)) 0%,
-      var(--color-brand) 48%,
-      var(--color-brand-pressed) 100%
-    );
-}
-
-.login-fallback::before,
-.login-fallback::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  border-radius: 50%;
-  filter: blur(64px);
-  will-change: transform;
-}
-
-.login-fallback::before {
-  top: -18rem;
-  left: -12rem;
-  width: 48rem;
-  height: 48rem;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-soft) 80%, white),
-    transparent 68%
-  );
-  opacity: 0.5;
-  animation: login-glow-a 24s ease-in-out infinite alternate;
-}
-
-.login-fallback::after {
-  right: -10rem;
-  bottom: -20rem;
-  width: 44rem;
-  height: 44rem;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-brand-ink) 45%, var(--color-brand-soft)),
-    transparent 70%
-  );
-  opacity: 0.45;
-  animation: login-glow-b 30s ease-in-out infinite alternate;
-}
-
-@keyframes login-glow-a {
-  from {
-    transform: translate3d(-10px, -12px, 0) scale(0.95);
-  }
-  to {
-    transform: translate3d(14px, 10px, 0) scale(1.08);
-  }
-}
-
-@keyframes login-glow-b {
-  from {
-    transform: translate3d(12px, 8px, 0) scale(1.05);
-  }
-  to {
-    transform: translate3d(-12px, -14px, 0) scale(0.94);
-  }
+  background-color: var(--color-page);
 }
 
 /* --- Presentation ------------------------------------------------------ */
 
 .login-presentation {
-  color: var(--color-ink);
-  text-shadow:
-    0 1px 1px rgba(255, 255, 255, 0.85),
-    0 2px 9px rgba(255, 255, 255, 0.4),
-    0 8px 26px rgba(255, 255, 255, 0.22);
+  color: var(--color-text-primary);
 }
 
 .login-wordmark {
@@ -91,12 +25,12 @@
   height: 2.9rem;
   flex: none;
   border-radius: var(--radius-chip);
-  border: 1px solid color-mix(in srgb, var(--color-brand-soft) 70%, white);
+  border: 1px solid var(--color-line-strong);
   font-family: var(--font-elegant), var(--font-display), ui-serif, serif;
-  font-size: 1.6rem;
+  font-size: var(--text-title);
   font-weight: 300;
   line-height: 1;
-  color: var(--color-ink);
+  color: var(--color-text-primary);
 }
 
 .login-brand {
@@ -105,26 +39,24 @@
   font-weight: 300;
   letter-spacing: 0.075em;
   line-height: 1;
+  color: var(--color-text-primary);
 }
 
 .login-rule {
   width: 3.75rem;
   height: 1px;
   margin-top: 3rem;
-  background: linear-gradient(
-    90deg,
-    var(--color-brand-soft),
-    transparent
-  );
+  background: linear-gradient(90deg, var(--color-brand), transparent);
 }
 
 .login-tagline {
   max-width: 26rem;
   margin-top: 2.25rem;
   font-family: var(--font-elegant), var(--font-display), ui-serif, serif;
-  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  font-size: var(--text-title);
   font-weight: 300;
   letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
 }
 
 /* --- Carousel ---------------------------------------------------------- */
@@ -132,12 +64,9 @@
 .login-carousel {
   position: relative;
   min-height: clamp(3.4rem, 5.9vw, 5.3rem);
-  text-shadow:
-    0 1px 1px rgba(255, 255, 255, 0.85),
-    0 2px 9px rgba(255, 255, 255, 0.4),
-    0 8px 26px rgba(255, 255, 255, 0.22);
 }
 
+/* The hero line is display typography, deliberately larger than the UI scale. */
 .login-carousel-line {
   position: absolute;
   inset: 0;
@@ -147,7 +76,7 @@
   font-size: clamp(2.5rem, 5.4vw, 4.75rem);
   line-height: 1.08;
   letter-spacing: -0.012em;
-  color: var(--color-ink);
+  color: var(--color-text-primary);
   opacity: 0;
   transform: translateY(20px);
   transition:
@@ -199,46 +128,40 @@
 }
 
 .login-card {
-  border-radius: var(--radius-shell);
-  border: 1px solid color-mix(in srgb, var(--color-surface) 70%, transparent);
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(115%);
-  backdrop-filter: blur(20px) saturate(115%);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
   box-shadow: var(--shadow-2);
 }
 
 .login-card-mark {
   width: 1.65rem;
   height: 1.65rem;
-  border-radius: 9px;
+  border-radius: var(--radius-field);
   font-family: var(--font-elegant), var(--font-display), ui-serif, serif;
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: 300;
   line-height: 1;
 }
 
 .login-card-brand {
   font-family: var(--font-elegant), var(--font-display), ui-serif, serif;
-  font-size: 1.15rem;
+  font-size: var(--text-body);
   font-weight: 300;
   letter-spacing: 0.06em;
-  color: var(--color-ink);
+  color: var(--color-text-primary);
 }
 
 .login-title {
   margin-top: 2.25rem;
   font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(1.9rem, 3vw, 2.35rem);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.1;
-  color: var(--color-ink);
 }
 
 .login-subtitle {
   margin-top: 0.6rem;
-  font-size: 0.9rem;
-  color: var(--color-ink-soft);
 }
 
 .login-card-footer {
@@ -246,217 +169,7 @@
   padding-top: 1.4rem;
   border-top: 1px solid var(--color-line);
   text-align: center;
-  font-size: 0.68rem;
   letter-spacing: 0.035em;
-  color: var(--color-ink-soft);
-}
-
-/* --- Form -------------------------------------------------------------- */
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.login-label {
-  display: block;
-}
-
-.login-label > span {
-  display: block;
-  margin-bottom: 0.55rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-ink-soft);
-}
-
-.login-field {
-  width: 100%;
-  border-radius: var(--radius-field);
-  border: 1px solid var(--color-line);
-  background: color-mix(in srgb, var(--color-surface-soft) 70%, transparent);
-  padding: 0.85rem 1rem;
-  font-size: 0.92rem;
-  color: var(--color-ink);
-  transition:
-    border-color var(--motion-hover) ease,
-    background-color var(--motion-hover) ease,
-    box-shadow var(--motion-hover) ease,
-    transform var(--motion-hover) cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.login-field::placeholder {
-  color: var(--color-text-tertiary);
-  opacity: 0.7;
-}
-
-.login-field:hover {
-  border-color: var(--color-line-strong);
-  background: var(--color-surface);
-}
-
-.login-field:focus {
-  outline: none;
-  border-color: var(--color-brand);
-  background: var(--color-surface);
-  box-shadow: 0 0 0 4px var(--color-brand-soft);
-  transform: translateY(-1px);
-}
-
-.login-field:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.login-submit {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: inline-flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 0.35rem;
-  border-radius: var(--radius-chip);
-  background-color: var(--color-brand);
-  color: var(--color-on-brand);
-  padding: 0.95rem 1.25rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--color-brand) 65%, transparent);
-  transition:
-    transform var(--motion-hover) cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow var(--motion-hover) ease,
-    background-color var(--motion-hover) ease;
-}
-
-.login-submit::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  background-color: var(--color-brand-pressed);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--motion-toast) cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.login-submit[data-state='sending']::before,
-.login-submit[data-state='sent']::before {
-  transform: scaleX(1);
-}
-
-.login-submit[data-state='sending'] {
-  cursor: progress;
-}
-
-.login-submit-label,
-.login-submit-check,
-.login-spinner {
-  position: relative;
-  z-index: 1;
-}
-
-.login-submit:not(:disabled):hover {
-  background-color: var(--color-brand-hover);
-  box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--color-brand) 75%, transparent);
-}
-
-.login-submit:not(:disabled):active {
-  background-color: var(--color-brand-pressed);
-  transform: scale(0.975);
-}
-
-.login-submit:disabled {
-  opacity: 0.85;
-}
-
-.login-submit-check {
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: none;
-}
-
-.login-submit-check path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-}
-
-.login-submit[data-state='sent'] .login-submit-check path {
-  animation: login-check-draw 0.35s ease-out forwards;
-}
-
-@keyframes login-check-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.login-spinner {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex: none;
-  border-radius: 999px;
-  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-top-color: currentColor;
-  animation: login-spin 0.7s linear infinite;
-}
-
-@keyframes login-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.login-alert {
-  border-radius: var(--radius-field);
-  border: 1px solid var(--color-line);
-  background: var(--color-surface-soft);
-  padding: 0.8rem 1rem;
-  font-size: 0.84rem;
-  color: var(--color-ink);
-  animation: login-alert-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes login-alert-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.login-signup {
-  margin-top: 1.5rem;
-  text-align: center;
-  font-size: 0.78rem;
-  color: var(--color-ink-soft);
-}
-
-.login-signup-link {
-  font-weight: 600;
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: color var(--motion-hover) ease;
-}
-
-.login-signup-link:hover {
-  color: var(--color-brand-ink);
 }
 
 /* --- Staggered reveal -------------------------------------------------- */
@@ -482,12 +195,7 @@
 @media (prefers-reduced-motion: reduce) {
   .login-reveal,
   .login-enter,
-  .login-alert,
-  .login-fallback::before,
-  .login-fallback::after,
-  .login-caret,
-  .login-spinner,
-  .login-submit-check path {
+  .login-caret {
     animation: none !important;
   }
 
@@ -495,18 +203,7 @@
     opacity: 0.6;
   }
 
-  .login-submit-check path {
-    stroke-dashoffset: 0;
-  }
-
   .login-carousel-line {
     transition: none;
-  }
-
-  .login-field,
-  .login-submit,
-  .login-submit::before,
-  .login-signup-link {
-    transition-duration: 0.01ms !important;
   }
 }

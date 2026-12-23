@@ -8,8 +8,19 @@ import './login.css';
 
 async function onUnsupported() {
   'use server';
-  // The CSS gradient behind the canvas remains visible.
+  // The plain CSS background remains visible.
 }
+
+/* Same halftone shape as the app band, retuned for a calm-light page: the
+   canvas background is the page token, so no blend mode is needed. */
+const loginGradient = {
+  ...halftoneGradient,
+  background: 'var(--color-page)',
+  effectAmount: 0.45,
+  grain: 0.03,
+  speed: 0.6,
+  hover: 0,
+};
 
 const presentationLines = [
   'Fresh bread.',
@@ -22,21 +33,17 @@ export default function LoginPage() {
   const initial = brandConfig.logoText.charAt(0);
 
   return (
-    <main className="login-light login-stage relative min-h-screen w-full overflow-x-hidden">
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-page">
       <div
         aria-hidden="true"
         className="login-fallback pointer-events-none fixed inset-0 -z-10 overflow-hidden"
       >
-        <Hazeglow
-          config={halftoneGradient}
-          onUnsupported={onUnsupported}
-          style={{ mixBlendMode: 'screen' }}
-        />
+        <Hazeglow config={loginGradient} onUnsupported={onUnsupported} />
       </div>
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center gap-16 px-6 py-16 sm:px-10 lg:flex-row lg:items-center lg:gap-24 lg:px-12 lg:py-20">
         <section className="login-presentation w-full max-w-xl">
-          <div className="login-reveal login-lockup flex items-center gap-4">
+          <div className="login-reveal flex items-center gap-4">
             <span aria-hidden="true" className="login-monogram grid place-items-center">
               {initial}
             </span>
@@ -76,14 +83,16 @@ export default function LoginPage() {
               <span className="login-card-brand">{brandConfig.logoText}</span>
             </div>
 
-            <h1 className="login-title">Welcome back</h1>
-            <p className="login-subtitle">Sign in to continue to your store.</p>
+            <h1 className="login-title text-display text-ink">Welcome back</h1>
+            <p className="login-subtitle text-caption text-ink-soft">
+              Sign in to continue to your store.
+            </p>
 
-            <div className="mt-9">
+            <div className="mt-8">
               <LoginForm />
             </div>
 
-            <p className="login-card-footer">
+            <p className="login-card-footer text-micro text-ink-soft">
               {brandConfig.storeName} · {brandConfig.tagline}
             </p>
           </section>

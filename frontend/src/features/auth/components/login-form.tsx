@@ -4,6 +4,8 @@ import { useState, useTransition, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { login } from '@/app/actions';
+import Button from '@/shared/ui/Button';
+import Input from '@/shared/ui/Input';
 
 type SubmitState = 'idle' | 'sending' | 'sent';
 
@@ -39,59 +41,75 @@ export default function LoginForm() {
 
   return (
     <div>
-      <form onSubmit={submit} className="login-form">
-        <label className="login-label">
-          <span>Username</span>
-          <input
-            name="username"
-            className="login-field"
-            required
-            autoComplete="username"
-            autoFocus
-            disabled={busy}
-          />
-        </label>
-
-        <label className="login-label">
-          <span>Password</span>
-          <input
-            name="password"
-            type="password"
-            className="login-field"
-            required
-            autoComplete="current-password"
-            disabled={busy}
-          />
-        </label>
-
-        <button
-          type="submit"
+      <form onSubmit={submit} className="flex flex-col gap-5">
+        <Input
+          label="Username"
+          name="username"
+          required
+          autoComplete="username"
+          autoFocus
           disabled={busy}
-          data-state={status}
-          className="login-submit"
+        />
+
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          disabled={busy}
+        />
+
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={busy}
+          loading={isPending && !sent}
+          className={`mt-1 w-full ${
+            sent
+              ? 'disabled:border-brand! disabled:bg-brand! disabled:text-on-brand!'
+              : ''
+          }`}
         >
           {sent ? (
-            <svg className="login-submit-check" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12.5l5 5L20 6.5" />
-            </svg>
+            <>
+              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 12.5l5 5L20 6.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Signed in
+            </>
           ) : isPending ? (
-            <span aria-hidden="true" className="login-spinner" />
-          ) : null}
-          <span className="login-submit-label">
-            {sent ? 'Signed in' : isPending ? 'Signing in…' : 'Sign in'}
-          </span>
-        </button>
+            'Signing in…'
+          ) : (
+            'Sign in'
+          )}
+        </Button>
 
         {message && (
-          <p role="alert" aria-live="polite" className="login-alert">
+          <p
+            role="alert"
+            aria-live="polite"
+            className="rounded-field bg-danger-soft px-3 py-2 text-caption text-danger"
+          >
             {message}
           </p>
         )}
       </form>
 
-      <p className="login-signup">
+      <p className="mt-6 text-center text-caption text-ink-soft">
         Need an account?{' '}
-        <Link href="/signup" className="login-signup-link">
+        <Link
+          href="/signup"
+          className="font-semibold text-ink underline underline-offset-2 transition-colors hover:text-brand-ink motion-reduce:transition-none"
+        >
           Sign up
         </Link>
       </p>

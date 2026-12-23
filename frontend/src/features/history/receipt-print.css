@@ -51,9 +51,15 @@
   }
 
   .history-receipt__meta {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 8px;
+    display: block !important;
+  }
+
+  /* On paper every value must stay readable: wrap instead of truncating. */
+  .history-receipt__meta-value,
+  .history-receipt__item-name {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
   }
 
   .history-receipt__items,
