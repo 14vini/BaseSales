@@ -1,12 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { formatCents } from '@basesales/backend/shared/money';
 import { closeCashSession, openCashSession } from '@/app/actions';
+import Button from '@/shared/ui/Button';
+import Input from '@/shared/ui/Input';
+import Panel from '@/shared/ui/Panel';
+import ToastHost, { type ToastItem } from '@/shared/ui/ToastHost';
 
 type Field = 'opening' | 'closing';
-type Tone = 'neutral' | 'error' | 'warning' | 'success';
-type Feedback = { text: string; tone: Tone };
+type FieldError = { field: Field; message: string };
 
 function parseAmount(value: string): number | null {
   const text = value.trim();
@@ -20,133 +23,142 @@ export default function CashPanel() {
   const [opening, setOpening] = useState('');
   const [closing, setClosing] = useState('');
   const [pending, setPending] = useState<Field | null>(null);
-  const [feedback, setFeedback] = useState<Feedback>({ text: '', tone: 'neutral' });
+  const [fieldError, setFieldError] = useState<FieldError | null>(null);
+  const [mismatch, setMismatch] = useState('');
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  function notify(tone: ToastItem['tone'], message: string) {
+    setToasts((current) => [
+      ...current,
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        tone,
+        message,
+      },
+    ]);
+  }
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id));
+  }, []);
 
   async function submit(field: Field) {
     const cents = parseAmount(field === 'opening' ? opening : closing);
     if (cents === null) {
-      setFeedback({ text: `Enter a valid ${field} amount.`, tone: 'error' });
+      setFieldError({ field, message: `Enter a valid ${field} amount.` });
       return;
     }
 
+    setFieldError(null);
+    setMismatch('');
     setPending(field);
-    setFeedback({ text: '', tone: 'neutral' });
     try {
       const response =
         field === 'opening' ? await openCashSession(cents) : await closeCashSession(cents);
       if (!response.ok) {
-        setFeedback({ text: response.error, tone: 'error' });
+        notify('error', response.error);
         return;
       }
       const data = response.data;
       if (field === 'opening') {
-        setFeedback({ text: `Opened ${formatCents(data.openingCents)}.`, tone: 'neutral' });
+        notify('success', `Opened ${formatCents(data.openingCents)}.`);
         return;
       }
 
       const difference = data.differenceCents ?? 0;
       if (difference !== 0) {
-        setFeedback({
-          text: `Drawer does not balance · Difference ${formatCents(difference)}.`,
-          tone: 'warning',
-        });
+        setMismatch(`Drawer does not balance · Difference ${formatCents(difference)}.`);
       } else {
-        setFeedback({
-          text: `Drawer balances · ${formatCents(data.closingCents ?? data.openingCents)} counted.`,
-          tone: 'success',
-        });
+        notify(
+          'success',
+          `Drawer balances · ${formatCents(data.closingCents ?? data.openingCents)} counted.`,
+        );
       }
     } finally {
       setPending(null);
     }
   }
 
-  const buttonClass =
-    'rounded-full border border-ink bg-ink px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none';
-  const inputClass =
-    'w-24 rounded-full border border-line bg-surface px-3 py-1.5 text-sm tabular-nums text-ink placeholder:text-ink-soft';
-
   return (
-    <section aria-label="Cash drawer" className="border border-line p-4 shadow-soft">
+    <Panel className="h-fit">
       <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
-          Cash drawer
-        </h2>
-        <span className="text-xs text-ink-soft">Amounts in major currency units</span>
+        <h2 className="text-micro text-ink-soft">Cash drawer</h2>
+        <span className="text-caption text-ink-soft">Amounts in major units</span>
       </header>
-      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
-        <label className="flex items-center gap-2 text-xs text-ink-soft">
-          Opening
-          <input
+
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Input
+            label="Opening"
             type="number"
             min="0"
             step="0.01"
             inputMode="decimal"
-            aria-label="Opening amount"
             placeholder="0.00"
             value={opening}
-            onChange={(event) => setOpening(event.target.value)}
+            onChange={(event) => {
+              setOpening(event.target.value);
+              if (fieldError?.field === 'opening') setFieldError(null);
+            }}
             disabled={pending !== null}
-            className={inputClass}
+            error={fieldError?.field === 'opening' ? fieldError.message : undefined}
+            className="tabular-nums"
           />
-        </label>
-        <button
-          type="button"
-          onClick={() => submit('opening')}
-          disabled={pending !== null}
-          className={buttonClass}
-        >
-          {pending === 'opening' ? 'Opening…' : 'Open'}
-        </button>
-        <span aria-hidden="true" className="mb-1.5 h-4 w-px bg-line" />
-        <label className="flex items-center gap-2 text-xs text-ink-soft">
-          Closing
-          <input
+          <Button
+            size="sm"
+            className="w-full"
+            onClick={() => submit('opening')}
+            disabled={pending !== null}
+            loading={pending === 'opening'}
+          >
+            Open drawer
+          </Button>
+        </div>
+
+        <div className="space-y-2 border-t border-line pt-4">
+          <Input
+            label="Closing"
             type="number"
             min="0"
             step="0.01"
             inputMode="decimal"
-            aria-label="Closing amount"
             placeholder="0.00"
             value={closing}
-            onChange={(event) => setClosing(event.target.value)}
+            onChange={(event) => {
+              setClosing(event.target.value);
+              if (fieldError?.field === 'closing') setFieldError(null);
+            }}
             disabled={pending !== null}
-            className={inputClass}
+            error={fieldError?.field === 'closing' ? fieldError.message : undefined}
+            className="tabular-nums"
           />
-        </label>
-        <button
-          type="button"
-          onClick={() => submit('closing')}
-          disabled={pending !== null}
-          className={buttonClass}
-        >
-          {pending === 'closing' ? 'Closing…' : 'Close'}
-        </button>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="w-full"
+            onClick={() => submit('closing')}
+            disabled={pending !== null}
+            loading={pending === 'closing'}
+          >
+            Close drawer
+          </Button>
+        </div>
       </div>
 
-      {feedback.tone === 'warning' ? (
+      {mismatch && (
         <p
           role="alert"
-          className="mt-2 flex min-h-4 items-center gap-2 border-l-2 border-warning pl-2 text-xs font-semibold text-warning"
+          className="mt-3 flex items-start gap-2 rounded-field border border-warning/30 bg-warning-soft px-3 py-2 text-caption font-semibold text-warning"
         >
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-warning" />
-          {feedback.text}
-        </p>
-      ) : feedback.tone === 'success' ? (
-        <p role="status" className="mt-2 flex min-h-4 items-center gap-2 text-xs text-success">
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" />
-          {feedback.text}
-        </p>
-      ) : (
-        <p
-          role={feedback.tone === 'error' ? 'alert' : 'status'}
-          className={`mt-2 min-h-4 text-xs tabular-nums ${
-            feedback.tone === 'error' ? 'font-semibold text-danger' : 'text-ink-soft'
-          }`}
-        >
-          {feedback.text}
+          <span
+            aria-hidden="true"
+            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-warning"
+          />
+          {mismatch}
         </p>
       )}
-    </section>
+
+      <ToastHost toasts={toasts} onDismiss={dismissToast} />
+    </Panel>
   );
 }

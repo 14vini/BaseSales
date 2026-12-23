@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { exportSales } from '@/app/actions';
+import Button from '@/shared/ui/Button';
 
 export default function ExportButton() {
   const [error, setError] = useState('');
@@ -29,16 +30,20 @@ export default function ExportButton() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <button
-        type="button"
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="secondary"
+        size="sm"
         onClick={download}
-        disabled={isPending}
-        className="inline-flex items-center rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-50"
+        loading={isPending}
       >
-        {isPending ? 'Exporting...' : 'Export CSV'}
-      </button>
-      {error && <span className="text-xs text-ink-soft">{error}</span>}
+        {isPending ? 'Exporting…' : 'Export CSV'}
+      </Button>
+      {error && (
+        <span role="alert" className="text-caption text-danger">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

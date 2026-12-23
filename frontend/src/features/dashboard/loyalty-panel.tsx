@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react';
 import type { LoyaltyCustomerView } from '@basesales/backend';
 import { getLoyalty } from '@/app/actions';
+import Badge from '@/shared/ui/Badge';
+import EmptyState from '@/shared/ui/EmptyState';
+import Panel from '@/shared/ui/Panel';
+import Row from '@/shared/ui/Row';
 import Skeleton from '@/shared/ui/Skeleton';
 
 export default function LoyaltyPanel() {
@@ -29,52 +33,50 @@ export default function LoyaltyPanel() {
     };
   }, []);
 
-  const labelClass =
-    'text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft';
-
   return (
-    <div className="mt-5 border-t border-line pt-4">
+    <Panel>
       <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className={labelClass}>Loyalty</h2>
-        <span className="text-xs text-ink-soft">Top customers · reward every 10 stamps</span>
+        <h2 className="text-micro text-ink-soft">Loyalty</h2>
+        <span className="text-caption text-ink-soft">
+          Top customers · reward every 10 stamps
+        </span>
       </header>
 
       {loading ? (
-        <ul className="divide-y divide-line" aria-label="Loading loyalty customers">
+        <div className="-mx-4 [&>div:last-child]:border-b-0" role="status">
+          <span className="sr-only">Loading loyalty customers…</span>
           {[0, 1, 2].map((row) => (
-            <li key={row} className="py-2.5">
-              <Skeleton variant="line" />
-            </li>
+            <Row key={row}>
+              <Skeleton variant="line" width="60%" />
+            </Row>
           ))}
-        </ul>
+        </div>
       ) : failed ? (
-        <p className="py-2.5 text-xs text-ink-soft">Loyalty is unavailable right now.</p>
+        <EmptyState title="Loyalty is unavailable right now." />
       ) : customers.length === 0 ? (
-        <p className="py-2.5 text-xs text-ink-soft">No loyalty customers yet.</p>
+        <EmptyState title="No loyalty customers yet." />
       ) : (
-        <ul className="divide-y divide-line text-[13px]">
+        <div className="-mx-4 [&>div:last-child]:border-b-0">
           {customers.map((customer) => (
-            <li
-              key={customer.id}
-              className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5"
-            >
+            <Row key={customer.id} className="justify-between gap-3">
               <span className="min-w-0">
-                <span className="font-medium text-ink">{customer.name}</span>
-                <span className="text-ink-soft"> · {customer.phone}</span>
+                <span className="block truncate text-body-strong text-ink">
+                  {customer.name}
+                </span>
+                <span className="text-caption text-ink-soft">{customer.phone}</span>
               </span>
-              <span className="shrink-0 text-xs text-ink-soft tabular-nums">
-                <span className="font-semibold text-ink">{customer.stamps}</span> / 10 stamps
+              <span className="flex shrink-0 items-center gap-2 text-caption tabular-nums text-ink-soft">
+                <span>{customer.stamps} / 10 stamps</span>
                 {customer.rewards > 0 && (
-                  <>
-                    {' · '}
-                    <span className="font-semibold text-ink">{customer.rewards}</span> reward(s)
-                  </>
+                  <Badge tone="brand">
+                    {customer.rewards} reward{customer.rewards === 1 ? '' : 's'}
+                  </Badge>
                 )}
               </span>
-            </li>
+            </Row>
           ))}
-        </ul>
+        </div>
       )}
-    </div>
+    </Panel>
   );
 }
